@@ -242,6 +242,11 @@ body.wr-auth-gate-open .rlyBtn,body.wr-auth-gate-open .rlyFull,body.wr-auth-gate
   function finish(): void {
     root.classList.remove('on');
     document.body.classList.remove('wr-auth-gate-open');
+    try {
+      const mc = document.getElementById('wrModeChooser');
+      const kidsActive = (window as any).__wrKids && (window as any).__wrKids.isActive && (window as any).__wrKids.isActive();
+      if (mc && !mc.classList.contains('on') && !kidsActive && (!rally.ui || rally.ui.screen !== 'hud')) mc.classList.add('on');
+    } catch {}
     try { window.dispatchEvent(new CustomEvent('wr-auth-done')); } catch {}
   }
 
@@ -314,21 +319,7 @@ body.wr-auth-gate-open .rlyBtn,body.wr-auth-gate-open .rlyFull,body.wr-auth-gate
   }
 
   renderLabels();
-  if (!skippedByHash) {
-    // Ensure chooser is shown underneath once gate closes
-    setTimeout(() => {
-      const mc = document.getElementById('wrModeChooser');
-      if (mc && !mc.classList.contains('on') && !(window as any).__wrKids?.isActive()) {
-        // Kids mode module opens chooser itself on normal start; only open if none open
-        try {
-          const kw = (window as any).__wrKids;
-          if (kw && kw.openChooser) kw.openChooser();
-          else mc.classList.add('on');
-        } catch { mc.classList.add('on'); }
-      }
-      open();
-    }, 0);
-  }
+  if (!skippedByHash) open();
 
   const api = {
     isOpen: () => root.classList.contains('on'),
