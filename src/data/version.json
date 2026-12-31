@@ -1,6 +1,14 @@
 {
-  "version": "1.7.1",
+  "version": "1.8.0",
   "history": [
+    {
+      "version": "1.8.0",
+      "date": "2026-12-31",
+      "title": "Bestenlisten speichern Classic- und Kids-Läufe zuverlässig, neue Top-10-Trophäe mit eigene",
+      "changes": [
+        "Bestenlisten speichern Classic- und Kids-Läufe zuverlässig, neue Top-10-Trophäe mit eigenem Namen direkt nach dem Rennen"
+      ]
+    },
     {
       "version": "1.7.1",
       "date": "2026-12-31",
