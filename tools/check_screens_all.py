@@ -6,6 +6,7 @@ mode chooser, language modal, kids menu, native menus, driving HUDs and credits.
 """
 import argparse
 import json
+import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 

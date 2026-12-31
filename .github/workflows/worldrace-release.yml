@@ -85,11 +85,8 @@ jobs:
           name: worldrace-test-fehler-artefakte
           path: |
             release-gate.log
-            artifacts/release_gate/
-            artifacts/release_stability/
-            artifacts/screens_audit/
-            artifacts/kids_check/
-          retention-days: 7
+            artifacts/release_gate/summary.json
+          retention-days: 3
           if-no-files-found: ignore
 
       - name: Versions-Commit und Tag nach grünen Tests nach GitHub pushen

@@ -137,18 +137,9 @@ def main():
         elif not has_ref:
             print('NOTE: reference/original not in checkout -> reference comparison skipped on CI runner; all functional, stability, cache, audio and 8-device screen suites still run.', flush=True)
 
-        all_suites = core + [('__parallel_screens__', [])] + tail_suites
+        screens_suite = [('screens-iphone-ipad-desktop', [py, '-u', 'tools/check_screens_all.py', base_no_slash + '/'])]
+        all_suites = core + screens_suite + tail_suites
         for name, cmd in all_suites:
-            if name == '__parallel_screens__':
-                if not (ok or args.keep_going):
-                    continue
-                ok_s, dur_s = run_parallel_screens(py, base_no_slash, gate_dir)
-                steps.append({'step': 'screens-iphone-ipad-desktop', 'ok': ok_s, 'seconds': dur_s})
-                if not ok_s and not args.keep_going:
-                    break
-                continue
-            if name in ('kids-mode',) and not (ok or args.keep_going):
-                continue
             ok, dur, rc = run_step(name, cmd, timeout_s=2400)
             steps.append({'step': name, 'ok': ok, 'seconds': dur, 'exitCode': rc})
             if not ok and not args.keep_going:
