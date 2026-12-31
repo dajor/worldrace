@@ -9,7 +9,8 @@ World Race is a 3D rally racing game built from a reverse-engineered Three.js ra
 - Courses: original forest (`forest`, `Kaarnajoki`), snow (`snow`), **Bavarian Alps** (`bavaria`, alpine hairpins, cows, chalets, panoramic peaks) and **Colombo–Galle, Sri Lanka** (`srilanka`, ocean surf, palms, traffic with tuk-tuks, express buses and trucks driving on the left).
 - Forest track variety (visual-only): waterfalls with mist and proximity roar, Scandinavian village along the road, clearings with cows/flowers/picnic tables, marked water fords with spray. Never adds extra physics colliders.
 - Account system on Cloudflare Workers KV: **Login/Register is the first screen at startup** (`src/ui/authGate.ts`) with Passkey (Face ID / Touch ID), username/password and guest option; then the Mode Chooser (`World Race` vs. `World Race Kids`).
-- Cloud saves, leaderboards, global and personal stats, touch controls for iPhone/iPad, Arcade menu theme, version badge and changelog in Credits.
+- Cloud saves, leaderboards (separate `classic` and `kids` boards per course via `mode` param; per-course dropdown includes `forest`/`snow`), global and personal stats, Top-10 trophy UI after real finishes (`#wrTrophyCard` on Classic results, `#krTrophySlot` inside `#wrKidsResult`, inline display-name editor via `PATCH /api/me` `contextBoard` that updates board rows without recounting runs), touch controls for iPhone/iPad, Arcade menu theme, version badge and changelog in Credits.
+- KV read pattern: use `kvJson()` (`cacheTtl: 30`, Cloudflare KV minimum) for hot keys (`lb:`, `stats:*`, `user:*`) so leaderboard/stats reads are not stale for the default 60s+ edge-cache window. Auto-upload of finished runs (`timeSec >= 15`, `Number.isFinite(me.time)`) runs in both Classic and Kids; Kids keys are `lb:<course>:kids`, Classic `lb:<course>:fwd|rev`.
 - Spoken co-driver: recorded English voice samples by default (with WebAudio intercom/radio filter), system TTS voices for `de`, `fr`, `it`, `es` (and optional English TTS voice override), selectable voice per language, 3 delivery styles and radio FX toggle.
 
 ## Tech stack
@@ -86,7 +87,7 @@ Browser test rules:
 1. Version consistency and Credits version history (`tools/check_version.py`).
 2. Release stability, cache headers and real HTTP/Cache-API reuse, OGG→`.m4a` fallback, touch audio unlock, 3× reload stability, Hybrid damage limits, repair/restart/manual-shift buttons, first-screen registration → Kids login persistence and German TTS non-overlap (`tools/check_release_stability.py`).
 3. Screen audit on **8 device profiles** (iPhone portrait/landscape with and without simulated Safari bars, iPad portrait/landscape, two desktop sizes) with zero overlaps/overflow and real-click modal stacking checks (`tools/check_screens_all.py`).
-4. Kids mode (`tools/check_kids.py`), Languages/TTS (`tools/check_languages.py`), Cloud/Passkey/password/touch (`tools/check_cloud_touch.py`).
+4. Kids mode (`tools/check_kids.py`), Languages/TTS (`tools/check_languages.py`), Cloud/Passkey/password/touch (`tools/check_cloud_touch.py`), leaderboard persistence & Top-10 trophy (`tools/check_leaderboard_trophy.py`).
 5. Reference comparison (`physics,crashes,keyboard,scene`) automatically only when `reference/original` exists locally (skipped on CI runner where `reference/` is gitignored).
 
 Run locally:

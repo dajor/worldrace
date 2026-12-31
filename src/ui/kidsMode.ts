@@ -93,9 +93,9 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
 
 #wrKidsResult{position:fixed;inset:0;height:var(--wr-vh,100dvh);z-index:112;background:rgba(7,18,28,.78);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding:18px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1b2530;overflow:auto}
 #wrKidsResult.on{display:flex}
-.kr-card{background:linear-gradient(165deg,#fffbe8,#ffe99a);border:4px solid #f2c230;border-radius:24px;padding:28px 26px;max-width:480px;width:100%;margin:auto;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.45)}
-.kr-star{font-size:52px;line-height:1;color:#f2a900;text-shadow:0 2px 0 #fff;margin-bottom:6px}
-.kr-card h2{margin:4px 0 8px;font-size:34px}
+.kr-card{background:linear-gradient(165deg,#fffbe8,#ffe99a);border:4px solid #f2c230;border-radius:24px;padding:20px 20px;max-width:480px;width:100%;margin:auto;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.45)}
+.kr-star{font-size:38px;line-height:1;color:#f2a900;text-shadow:0 2px 0 #fff;margin-bottom:6px}
+.kr-card h2{margin:2px 0 5px;font-size:28px}
 .kr-time{font-size:20px;font-weight:800;color:#226329;margin:0 0 20px}
 .kr-btns{display:grid;gap:10px}
 .kr-btns button{border:none;border-radius:12px;padding:15px;font:800 16px system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
@@ -276,6 +276,7 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
       <div class="kr-star">★</div>
       <h2>Geschafft!</h2>
       <p class="kr-time" id="krTime">Super gefahren!</p>
+      <div class="kr-trophy-slot" id="krTrophySlot"></div>
       <div class="kr-btns">
         <button type="button" class="kr-b1" id="krAgain">Nochmal fahren</button>
         <button type="button" class="kr-b2" id="krOther">Anderes Level wählen</button>
@@ -552,6 +553,7 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
       timeTxt = `Deine Zeit: ${m}:${rem} Min – starke Fahrt!`;
     }
     resultOverlay.querySelector('#krTime').textContent = timeTxt;
+    try { window.dispatchEvent(new CustomEvent('wr-trophy')); } catch {}
   }
 
   if (rally.ui && typeof rally.ui.show === 'function') {
@@ -584,7 +586,10 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
     try { (window as any).__wrCloud && (window as any).__wrCloud.openAccount(); } catch {}
   };
   const openKidsBoard = () => {
-    try { (window as any).__wrCloud && (window as any).__wrCloud.openLeaderboard(); } catch {}
+    try {
+      const c = (window as any).__wrCloud;
+      if (c) c.openLeaderboard('board', { course: kids.currentCourse || 'bavaria', reverse: '0', mode: 'kids' });
+    } catch {}
   };
   menu.querySelector('#kmAccountBtn').addEventListener('click', openKidsAccount);
   menu.querySelector('#kmBoardBtn').addEventListener('click', openKidsBoard);
@@ -678,6 +683,7 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
     openKidsMenu: () => openKidsMenu(true),
     setMode,
     startKidsLevel,
+    currentCourse: () => kids.currentCourse,
     tickRecovery,
     suppressSocialBar: () => kids.active || kids.chooserOpen,
     state: () => ({ ...kids }),

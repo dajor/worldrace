@@ -130,6 +130,7 @@ def main():
             ('kids-mode', [py, '-u', 'tools/check_kids.py', '--base', base_no_slash]),
             ('languages-tts', [py, '-u', 'tools/check_languages.py', '--base', base_no_slash]),
             ('cloud-auth-leaderboards-touch', [py, '-u', 'tools/check_cloud_touch.py', '--base', base_no_slash]),
+            ('leaderboard-persistence-top10-trophy', [py, '-u', 'tools/check_leaderboard_trophy.py', '--base', base_no_slash]),
         ]
         has_ref = (ROOT / 'reference' / 'original' / 'index.html').exists()
         if not args.skip_compare and has_ref:

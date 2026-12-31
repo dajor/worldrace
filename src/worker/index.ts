@@ -176,8 +176,14 @@ function rpInfo(request: Request, url: URL) {
   return { origin, rpID: host };
 }
 
+const KV_READ_OPTS = { cacheTtl: 30 };
+
+async function kvJson(key: string, env: Env) {
+  return env.WR_DATA.get(key, { type: 'json', ...KV_READ_OPTS });
+}
+
 async function bumpGlobalUsers(env: Env) {
-  const g = (await env.WR_DATA.get('stats:global', 'json')) || { totalRuns: 0, totalUsers: 0, totalKm: 0, totalSeconds: 0, byCourse: {} };
+  const g = (await kvJson('stats:global', env)) || { totalRuns: 0, totalUsers: 0, totalKm: 0, totalSeconds: 0, byCourse: {} };
   g.totalUsers = (g.totalUsers || 0) + 1;
   await env.WR_DATA.put('stats:global', JSON.stringify(g));
 }
@@ -191,11 +197,11 @@ async function createUserRecord(user: any, env: Env) {
 }
 
 async function getUserByName(usernameLower: string, env: Env) {
-  return (await env.WR_DATA.get(`user:name:${usernameLower}`, 'json')) as any;
+  return (await kvJson(`user:name:${usernameLower}`, env)) as any;
 }
 
 async function getUserById(id: string, env: Env) {
-  return (await env.WR_DATA.get(`user:id:${id}`, 'json')) as any;
+  return (await kvJson(`user:id:${id}`, env)) as any;
 }
 
 async function recordPasskey(userId: string, cred: { id: string; publicKey: Uint8Array; counter: number; transports?: string[] }, rpId: string, env: Env) {
@@ -228,13 +234,37 @@ function emptyUserStats() {
   return { runs: 0, totalKm: 0, totalSeconds: 0, bestTopSpeedKmh: 0, pb: {}, byCourse: {}, recent: [] };
 }
 
+const BOARD_COURSES = ['forest', 'snow', 'bavaria', 'srilanka', 'kaarnajoki', 'sarvaz'];
+
+function boardKeyFor(course: string, reverse: boolean, mode: string) {
+  return mode === 'kids' ? `lb:${course}:kids` : `lb:${course}:${reverse ? 'rev' : 'fwd'}`;
+}
+
+function publicBoardEntry(e: any, i: number) {
+  return {
+    id: e.id,
+    rank: i + 1,
+    userId: e.userId,
+    name: e.name,
+    guest: !!e.guest,
+    course: e.course,
+    reverse: !!e.reverse,
+    mode: e.mode === 'kids' ? 'kids' : 'classic',
+    condition: e.condition,
+    car: e.car,
+    timeSec: e.timeSec,
+    topSpeedKmh: e.topSpeedKmh,
+  };
+}
+
 async function submitRun(body: any, userSession: any, env: Env) {
   const cleanId = (v: any, max = 32) => (typeof v === 'string' && new RegExp(`^[a-z0-9_-]{1,${max}}$`, 'i').test(v) ? v.toLowerCase() : null);
   const course = cleanId(body.course);
+  const mode = body.mode === 'kids' ? 'kids' : 'classic';
   const condition = cleanId(body.condition || 'clear', 24) || 'clear';
   const car = cleanId(body.car || 'car', 32) || 'car';
   const tyre = typeof body.tyre === 'string' ? body.tyre.slice(0, 20) : '';
-  const reverse = !!body.reverse;
+  const reverse = mode === 'kids' ? false : !!body.reverse;
   const timeSec = Number(body.timeSec);
   const penaltySec = Number.isFinite(Number(body.penaltySec)) ? Math.max(0, Math.min(600, Number(body.penaltySec))) : 0;
   const topSpeedKmh = Math.max(0, Math.min(500, Number(body.topSpeedKmh) || 0));
@@ -244,20 +274,24 @@ async function submitRun(body: any, userSession: any, env: Env) {
     return { error: 'Ungültige Laufzeit oder Strecke.', status: 400 };
   }
 
-  const dirKey = reverse ? 'rev' : 'fwd';
-  const lbKey = `lb:${course}:${dirKey}`;
-  const lb = (await env.WR_DATA.get(lbKey, 'json')) || { entries: [] };
+  const dirKey = mode === 'kids' ? 'kids' : (reverse ? 'rev' : 'fwd');
+  const lbKey = boardKeyFor(course, reverse, mode);
+  const lb = (await kvJson(lbKey, env)) || { entries: [] };
   const entries: any[] = Array.isArray(lb.entries) ? lb.entries : [];
+  const freshUser = await getUserById(userSession.uid, env).catch(() => null);
+  const driverName = cleanDisplayName((freshUser && freshUser.displayName) || userSession.name, 'Fahrer');
+  const isGuest = freshUser ? !!freshUser.isGuest : !!userSession.guest;
   const existingIdx = entries.findIndex((e) => e.userId === userSession.uid);
   const prevBest = existingIdx >= 0 ? entries[existingIdx].timeSec : Infinity;
 
   const entry = {
     id: b64urlFromBytes(randBytes(8)),
     userId: userSession.uid,
-    name: cleanDisplayName(userSession.name, 'Fahrer'),
-    guest: !!userSession.guest,
+    name: driverName,
+    guest: isGuest,
     course,
     reverse,
+    mode,
     condition,
     car,
     tyre,
@@ -269,21 +303,28 @@ async function submitRun(body: any, userSession: any, env: Env) {
   };
 
   const nextEntries = entries.slice();
-  if (timeSec < prevBest) {
+  const improved = timeSec < prevBest;
+  if (improved) {
     if (existingIdx >= 0) nextEntries.splice(existingIdx, 1);
     nextEntries.push(entry);
-  } else if (existingIdx < 0) {
-    // Keep non-best runs out of PB board
+  } else if (existingIdx >= 0) {
+    // Keep best time, refresh name/car metadata on repeat runs
+    nextEntries[existingIdx] = {
+      ...nextEntries[existingIdx],
+      name: entry.name,
+      guest: entry.guest,
+      car: entry.car,
+      mode: entry.mode,
+    };
   }
   nextEntries.sort((a, b) => a.timeSec - b.timeSec);
   const capped = nextEntries.slice(0, 300);
 
   const statsKey = `stats:user:${userSession.uid}`;
-  const us = (await env.WR_DATA.get(statsKey, 'json')) || emptyUserStats();
+  const us = (await kvJson(statsKey, env)) || emptyUserStats();
   const prevPb = us.pb[`${course}:${dirKey}`];
-  const isPersonalBest = timeSec < prevBest && timeSec < (prevPb || Infinity);
+  const isPersonalBest = improved && timeSec < (prevPb || Infinity);
 
-  // Only count personal runs once per submission for stats totals
   us.runs = (us.runs || 0) + 1;
   us.totalKm = Math.round(((us.totalKm || 0) + lengthKm) * 100) / 100;
   us.totalSeconds = Math.round((us.totalSeconds || 0) + timeSec);
@@ -293,7 +334,7 @@ async function submitRun(body: any, userSession: any, env: Env) {
   if (timeSec < (prevPb || Infinity)) us.pb[`${course}:${dirKey}`] = entry.timeSec;
   us.recent = [entry, ...((us.recent || []).filter((r) => r.id !== entry.id))].slice(0, 12);
 
-  const g = (await env.WR_DATA.get('stats:global', 'json')) || { totalRuns: 0, totalUsers: 0, totalKm: 0, totalSeconds: 0, byCourse: {} };
+  const g = (await kvJson('stats:global', env)) || { totalRuns: 0, totalUsers: 0, totalKm: 0, totalSeconds: 0, byCourse: {} };
   g.totalRuns = (g.totalRuns || 0) + 1;
   g.totalKm = Math.round(((g.totalKm || 0) + lengthKm) * 10) / 10;
   g.totalSeconds = Math.round((g.totalSeconds || 0) + timeSec);
@@ -314,8 +355,11 @@ async function submitRun(body: any, userSession: any, env: Env) {
       entry,
       rank: rank || null,
       isPersonalBest,
-      isCourseRecord: rank === 1 && timeSec < prevBest,
+      isCourseRecord: rank === 1 && improved,
       totalEntries: capped.length,
+      topTen: capped.slice(0, 10).map((e, i) => publicBoardEntry(e, i)),
+      topTenCutoffSec: capped.length >= 10 ? capped[9].timeSec : null,
+      boardMode: mode,
     },
   };
 }
@@ -345,31 +389,47 @@ export default {
         const dirParam = url.searchParams.get('reverse');
         const dirKey = dirParam === '1' || dirParam === 'true' ? 'rev' : dirParam === '0' || dirParam === 'false' ? 'fwd' : null;
         const condition = url.searchParams.get('condition') || 'all';
+        const modeParam = url.searchParams.get('mode');
+        const modeFilter = modeParam === 'kids' || modeParam === 'classic' || modeParam === 'all' ? modeParam : 'classic';
         let entries: any[] = [];
-        if (dirKey) {
-          const lb = (await env.WR_DATA.get(`lb:${course}:${dirKey}`, 'json')) as any;
-          entries = ((lb && lb.entries) || []).filter((e: any) => condition === 'all' || e.condition === condition);
-        } else {
-          const [fwd, rev] = await Promise.all([
-            env.WR_DATA.get(`lb:${course}:fwd`, 'json'),
-            env.WR_DATA.get(`lb:${course}:rev`, 'json'),
-          ]);
+        const matchesCond = (e: any) => condition === 'all' || e.condition === condition;
+        const mergeBest = (lists: any[]) => {
           const map = new Map<string, any>();
-          for (const list of [(fwd as any)?.entries || [], (rev as any)?.entries || []]) {
-            for (const e of list) {
-              if (condition !== 'all' && e.condition !== condition) continue;
+          for (const list of lists) {
+            for (const e of list || []) {
+              if (!matchesCond(e)) continue;
               if (!map.has(e.userId) || e.timeSec < map.get(e.userId).timeSec) map.set(e.userId, e);
             }
           }
-          entries = [...map.values()].sort((a, b) => a.timeSec - b.timeSec);
+          return [...map.values()];
+        };
+        if (modeFilter === 'kids') {
+          const lb = await kvJson(`lb:${course}:kids`, env);
+          entries = mergeBest([(lb as any)?.entries || []]);
+        } else if (modeFilter === 'all') {
+          const [fwd, rev, kids] = await Promise.all([
+            kvJson(`lb:${course}:fwd`, env),
+            kvJson(`lb:${course}:rev`, env),
+            kvJson(`lb:${course}:kids`, env),
+          ]);
+          entries = mergeBest([(fwd as any)?.entries || [], (rev as any)?.entries || [], (kids as any)?.entries || []]);
+        } else if (dirKey) {
+          const lb = await kvJson(`lb:${course}:${dirKey}`, env);
+          entries = mergeBest([(lb as any)?.entries || []]);
+        } else {
+          const [fwd, rev] = await Promise.all([
+            kvJson(`lb:${course}:fwd`, env),
+            kvJson(`lb:${course}:rev`, env),
+          ]);
+          entries = mergeBest([(fwd as any)?.entries || [], (rev as any)?.entries || []]);
         }
         entries = entries.sort((a, b) => a.timeSec - b.timeSec);
-        const global = await env.WR_DATA.get('stats:global', 'json');
-        return send({ entries: entries.slice(0, 100).map((e, i) => ({ ...e, rank: i + 1 })), totalEntries: entries.length, global });
+        const global = await kvJson('stats:global', env);
+        return send({ entries: entries.slice(0, 100).map((e, i) => ({ ...e, rank: i + 1 })), totalEntries: entries.length, global, mode: modeFilter });
       }
 
       if (method === 'GET' && path === '/api/stats') {
-        const global = await env.WR_DATA.get('stats:global', 'json');
+        const global = await kvJson('stats:global', env);
         return send({ global });
       }
 
@@ -552,7 +612,53 @@ export default {
         user.displayName = cleanDisplayName(body.displayName, user.displayName);
         await env.WR_DATA.put(`user:id:${user.id}`, JSON.stringify(user));
         if (!user.isGuest && user.username) await env.WR_DATA.put(`user:name:${user.username}`, JSON.stringify(user));
-        return send({ user: publicUser(user), token: await issueSession(user, env) });
+
+        const ctxCourse = typeof body.context?.course === 'string' ? body.context.course.toLowerCase() : '';
+        const courses = Array.from(new Set(BOARD_COURSES.concat(BOARD_COURSES.includes(ctxCourse) ? [] : (ctxCourse ? [ctxCourse] : []))));
+        const lbKeys = courses.flatMap((c) => [`lb:${c}:fwd`, `lb:${c}:rev`, `lb:${c}:kids`]);
+        const lists = await Promise.all(lbKeys.map((k) => kvJson(k, env)));
+        const puts: Promise<any>[] = [];
+        let ctxBoardList: any[] | null = null;
+        let ctxReverse = true;
+        let ctxMode = 'classic';
+        for (let i = 0; i < lbKeys.length; i++) {
+          const list = (lists[i] as any)?.entries;
+          if (!Array.isArray(list) || !list.some((e: any) => e.userId === user.id)) continue;
+          for (const e of list) if (e.userId === user.id) e.name = user.displayName;
+          const updated = list.filter((e: any, idx: number, arr: any[]) => arr.findIndex((x: any) => x.userId === e.userId) === idx).sort((a: any, b: any) => a.timeSec - b.timeSec).slice(0, 300);
+          puts.push(env.WR_DATA.put(lbKeys[i], JSON.stringify({ entries: updated, updatedAt: Date.now() })));
+          if (ctxCourse && lbKeys[i].startsWith(`lb:${ctxCourse}:`)) {
+            const wantMode = body.context?.mode === 'kids' ? 'kids' : 'classic';
+            const wantRev = body.context?.reverse === '1' || body.context?.reverse === true || body.context?.reverse === 'true' ? 'rev' : 'fwd';
+            const wantKey = boardKeyFor(ctxCourse, wantRev !== 'fwd' && wantRev !== false, wantMode);
+            if (lbKeys[i] === wantKey) {
+              ctxBoardList = updated;
+              ctxReverse = wantRev === 'rev';
+              ctxMode = wantMode;
+            }
+          }
+        }
+        if (puts.length) await Promise.all(puts);
+        let contextBoard = null;
+        if (ctxCourse) {
+          const wantMode = ctxMode;
+          const wantRev = ctxReverse;
+          const k = boardKeyFor(ctxCourse, wantRev, wantMode);
+          if (!ctxBoardList) {
+            const lb = (await kvJson(k, env)) as any;
+            ctxBoardList = Array.isArray(lb?.entries) ? lb.entries : [];
+          }
+          const sorted = ctxBoardList.slice().sort((a: any, b: any) => a.timeSec - b.timeSec);
+          const myIdx = sorted.findIndex((e: any) => e.userId === user.id);
+          contextBoard = {
+            entries: sorted.slice(0, 100).map((e: any, i: number) => publicBoardEntry(e, i)),
+            topTen: sorted.slice(0, 10).map((e: any, i: number) => publicBoardEntry(e, i)),
+            rank: myIdx >= 0 ? myIdx + 1 : null,
+            totalEntries: sorted.length,
+            topTenCutoffSec: sorted.length >= 10 ? sorted[9].timeSec : null,
+          };
+        }
+        return send({ user: publicUser(user), token: await issueSession(user, env), contextBoard });
       }
 
       if (method === 'POST' && path === '/api/auth/logout') {
@@ -560,7 +666,7 @@ export default {
       }
 
       if (method === 'GET' && path === '/api/me/stats') {
-        const stats = (await env.WR_DATA.get(`stats:user:${sess.uid}`, 'json')) || emptyUserStats();
+        const stats = (await kvJson(`stats:user:${sess.uid}`, env)) || emptyUserStats();
         return send({ stats });
       }
 
