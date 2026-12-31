@@ -1,6 +1,21 @@
 {
-  "version": "1.6.0",
+  "version": "1.7.0",
   "history": [
+    {
+      "version": "1.7.0",
+      "date": "2026-12-31",
+      "title": "bounded per-attempt network timeouts for push/deploy and pre-test connectivity check [skip",
+      "changes": [
+        "bounded per-attempt network timeouts for push/deploy and pre-test connectivity check [skip ci]",
+        "retry network operations for release push, deploy and live verification [skip ci]",
+        "Fix sys import in screen audit, sequential screens and lightweight failure logs [skip ci]",
+        "CI gate: parallelize screen audit halves and keep localhost passkey runs [skip ci]",
+        "Make startup auth gate open synchronously to eliminate startup race [skip ci]",
+        "Test and touch polish: instant guest continue, locale-safe selectors, cancelable touch events [skip ci]",
+        "enforce automatic gearbox with Auto-Gas and reliable flow-based auto-rescue [skip ci]",
+        "use explicit runner toolchain paths without pyenv rehash or pip downloads [skip ci]"
+      ]
+    },
     {
       "version": "1.6.0",
       "date": "2026-12-31",
