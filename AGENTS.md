@@ -1,0 +1,120 @@
+# AGENTS.md – World Race
+
+## Project overview
+
+World Race is a 3D rally racing game built from a reverse-engineered Three.js rally engine plus custom World Race layers:
+
+- Classic rally mode (real vehicle physics, deformable car body, detailed damage model, co-driver pace notes).
+- **World Race Kids** (auto throttle, pure-pursuit smart steering, no time penalties, Mario-Kart-like toy graphics, item boxes, coins and turbo).
+- Courses: original forest (`forest`, `Kaarnajoki`), snow (`snow`), **Bavarian Alps** (`bavaria`, alpine hairpins, cows, chalets, panoramic peaks) and **Colombo–Galle, Sri Lanka** (`srilanka`, ocean surf, palms, traffic with tuk-tuks, express buses and trucks driving on the left).
+- Forest track variety (visual-only): waterfalls with mist and proximity roar, Scandinavian village along the road, clearings with cows/flowers/picnic tables, marked water fords with spray. Never adds extra physics colliders.
+- Account system on Cloudflare Workers KV: **Login/Register is the first screen at startup** (`src/ui/authGate.ts`) with Passkey (Face ID / Touch ID), username/password and guest option; then the Mode Chooser (`World Race` vs. `World Race Kids`).
+- Cloud saves, leaderboards, global and personal stats, touch controls for iPhone/iPad, Arcade menu theme, version badge and changelog in Credits.
+- Spoken co-driver: recorded English voice samples by default (with WebAudio intercom/radio filter), system TTS voices for `de`, `fr`, `it`, `es` (and optional English TTS voice override), selectable voice per language, 3 delivery styles and radio FX toggle.
+
+## Tech stack
+
+- Three.js engine (embedded revision in `src/vendor/threeCore.ts`), TypeScript, Vite.
+- Cloudflare Workers + Static Assets + Workers KV (`src/worker/index.ts`, `wrangler.jsonc`, Worker name `scandinavian-flick`).
+- Python + Playwright for browser E2E tests and release verification.
+
+## Live domains
+
+All three point to Worker `scandinavian-flick`:
+
+- `https://worldrace.danieljordan.de`
+- `https://c9n.app`
+- `https://www.c9n.app`
+
+Passkeys (`rpID`) are domain-specific – a passkey registered on one domain only works on that domain.
+
+## Important rules (read before editing)
+
+1. **Never import classes from npm `three` into engine rendering.** The engine uses its own embedded Three revision. Use constructors from `window.__engine` (`ctx.Ae`, `ctx.Vr`, `ctx.Sc`, `ctx.Ci`, `ctx.Xe`, `ctx.qs`, `ctx.Jo`, `ctx.In`, `ctx.vi`, `ctx.Pe`, `ctx._t`) or from existing scene objects. Plain `BufferGeometry` from `ctx.Ci` with `position`/`normal`/`color` attributes (like `PB.build()` in `src/world/customStages.ts`) is the proven safe pattern.
+2. **SemVer is mandatory and synchronized.** Never edit only `package.json` or only `src/data/version.json`. Use `tools/bump_version.mjs` (or `npm run version:patch|minor|major -- "Änderung A" ...`). It updates both files and prepends a dated `history` entry. `vite.config.ts` injects `version.json` into `index.html` (`__APP_VERSION__` meta and boot text).
+3. **Commit / release flow:** create new SemVer + history entry from commit changes first → run the full test suite against that versioned build → push version commit and deploy **only if all tests pass**.
+4. **Never commit secrets.** Cloudflare credentials belong only in GitHub Secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) or local env vars, never in tracked files, logs or commits.
+5. **`fresh` hash parameter is regression-test mode.** Features that intentionally differ from the original reference (extra forest landmarks, Arcade menu CSS, preseeded mobile settings) are gated off when URL hash has `fresh` so `tools/compare_all.py` can compare against the original. Do not remove those guards.
+6. **Original physics stay untouched on original routes.** Extra scenery on `forest`/`snow` must be visual-only (no `extraSolids`, no `stage.solids` wrapper). Verify with `python3 tools/compare_all.py --suite physics --no-build` when changing physics-adjacent code.
+7. **WebAudio on iOS needs gesture unlock and non-OGG fallback.** AudioContext resume must happen inside user gestures (touchstart/touchend/pointerdown/click). OGG decode failures fall back to `.m4a` files in `public/assets/audio/`. Never call `audio.init()` without the deduplication wrapper in `src/ui/soundPack.ts`.
+8. **Speech overlap rule:** when `lang !== 'en'` (and no English TTS override selected), `Ju` English sample queue must be cleared on `setLang` and inner `audio.voice.say` is blocked by `src/ui/i18nVoice.ts`. Keep that guard so English clips never speak over German TTS.
+9. **Fixed overlays on mobile Safari:** size overlays with `height: var(--wr-vh, 100dvh)` (tracked from `visualViewport` in `src/main.ts`), use safe centering (`margin: auto` on flex item with `flex-start` alignment), keep inputs at `font-size: 16px` minimum to prevent iOS focus zoom, and keep touch buttons ≥ 40 px high / ≥ 40 px wide. Login modal (`#wrModalRoot`, `z-index: 148`) must stay above Kids menu (`115`), Mode Chooser (`120`), Auth Gate (`126`) and Language modal (`135`).
+
+## Directory map
+
+- `src/bootstrap.ts` – engine boot, asset loading, game loop, renderer sizing, audio boot trigger.
+- `src/runtime/engineRuntime.ts` – initializes engine modules in original order into shared `ctx`.
+- `src/physics/`, `src/cars/` – vehicle physics and damage/fault model (`damageMode: 'hybrid'` guards in `src/cars/carCatalog.ts` `wu`).
+- `src/tracks/` – course layouts, terrain and stage builder.
+- `src/world/` – stage world, atmosphere, sky/vegetation, custom scenery (`customStages.ts`: Bavaria, Sri Lanka, Forest variety).
+- `src/ui/` – World Race extensions:
+  - `authGate.ts` – Login/Register first screen at startup (`window.__wrAuthGate`; skipped for `#drive=` and `fresh`).
+  - `kidsMode.ts` – Mode Chooser + Kids menu + Kids helpers.
+  - `kidsGraphics.ts` – toy shading, item boxes, coins, turbo, clouds, rainbow gates.
+  - `touchControls.ts` – multi-touch steering/gas/brake, measured non-overlapping clusters, manual `+`/`−` buttons, repair, restart, gearbox toggle, fullscreen, VisualViewport anchoring.
+  - `cloudSocial.ts` – auth API wrapper, account/leaderboard modals (`window.__wrCloud`), start social card.
+  - `i18nVoice.ts` – language selection, UI dictionary, TTS voice selection/style/radio queue (`window.__wrLang`).
+  - `soundPack.ts` – audio gesture unlock, radio chain, speed wind, waterfall roar, PTT clicks (`window.__wrSound`).
+  - `arcadeTheme.ts` – Russo One local font (files in `public/fonts/`) and Arcade menu skin.
+  - `chromeAndOverlays.ts` – native credits, version history and version line.
+
+## Local development and tests
+
+Local background servers may already exist on ports `5173` (Vite dev with `/api` proxy to `8788`), `8788` (Wrangler local dev) and `8471` (original reference build).
+
+```bash
+npm ci
+npm run build            # tsc --noEmit && vite build (output in dist/)
+python3 tools/check_screens_all.py http://127.0.0.1:5173/
+python3 tools/check_release_stability.py http://127.0.0.1:8791/   # needs Wrangler serving fresh dist
+python3 tools/check_version.py http://127.0.0.1:8788
+python3 tools/check_kids.py --base http://127.0.0.1:8788
+python3 tools/check_languages.py --base http://127.0.0.1:8788
+python3 tools/check_cloud_touch.py --base http://127.0.0.1:8788
+python3 tools/compare_all.py --suite physics,crashes,keyboard,scene --no-build   # needs reference/original locally
+```
+
+Browser test rules:
+
+- Always launch Chrome with `--disable-quic` and `--use-angle=metal` and `channel='chrome'` so tests use the installed Google Chrome and avoid QUIC errors on 70+ MB model downloads.
+- Use Playwright's `channel='chrome'`, not bundled Chromium revision downloads.
+
+## Pre-deploy release gate and CI
+
+`tools/release_gate.py` is the single source of truth for pre-deploy checks. It builds, starts an **isolated Wrangler with a temporary local KV** (never touches production KV), and runs in order:
+
+1. Version consistency and Credits version history (`tools/check_version.py`).
+2. Release stability, cache headers and real HTTP/Cache-API reuse, OGG→`.m4a` fallback, touch audio unlock, 3× reload stability, Hybrid damage limits, repair/restart/manual-shift buttons, first-screen registration → Kids login persistence and German TTS non-overlap (`tools/check_release_stability.py`).
+3. Screen audit on **8 device profiles** (iPhone portrait/landscape with and without simulated Safari bars, iPad portrait/landscape, two desktop sizes) with zero overlaps/overflow and real-click modal stacking checks (`tools/check_screens_all.py`).
+4. Kids mode (`tools/check_kids.py`), Languages/TTS (`tools/check_languages.py`), Cloud/Passkey/password/touch (`tools/check_cloud_touch.py`).
+5. Reference comparison (`physics,crashes,keyboard,scene`) automatically only when `reference/original` exists locally (skipped on CI runner where `reference/` is gitignored).
+
+Run locally:
+
+```bash
+PYTHON_BIN=python3 python3 tools/release_gate.py
+```
+
+### GitHub Actions workflow
+
+`.github/workflows/worldrace-release.yml` runs on the repository's self-hosted **Mac mini runner** (`runs-on: [self-hosted, macOS, worldrace-mac]`, never GitHub-hosted runners).
+
+Order of execution:
+
+1. Prepares SemVer bump and history from commits since the previous `chore(release):` commit via `tools/ci_release_prepare.mjs` (commit created locally, **not pushed yet**).
+2. Runs `tools/release_gate.py` on the versioned build.
+3. If **any** test fails: uploads logs/screenshots as an artifact and stops. **No push and no deployment.**
+4. If **all** tests pass and bump is not `none`: pushes `chore(release): vX.Y.Z [skip ci]` commit and tag `vX.Y.Z` to `main` and deploys via `npx wrangler deploy` using GitHub Secrets.
+5. Runs `tools/check_live_smoke.py` against all three live domains (non-destructive, creates no accounts and writes no KV data).
+
+Manual trigger in GitHub UI: **Actions → World Race – Version, alle Tests & Cloudflare Deploy → Run workflow**, with inputs `bump` (`patch`/`minor`/`major`/`none`) and `deploy` (`true`/`false`).
+
+Secrets configured on the repo (`dajor/worldrace`):
+
+- `CLOUDFLARE_API_TOKEN` (Workers Scripts Edit)
+- `CLOUDFLARE_ACCOUNT_ID` (`76316cf316787933908ca5a255d2069e`)
+
+## Caching
+
+- `public/_headers`: HTML `max-age=0, must-revalidate`, hashed JS/CSS bundles `immutable` (1 year), models/textures/audio/kids images 7 days with `stale-while-revalidate`, fonts 30 days.
+- `src/audio/audioEngine.ts` `createAssetStore` additionally caches files ≥ 150 KB in Cache Storage (`worldrace-assets-v1`) and validates cached byte length against `rally-files.json` before reuse. Old manifest entries are pruned on load.

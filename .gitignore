@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.wrangler/
+artifacts/
+reference/
+.venv-ci/
+.venv/
+.DS_Store
+*.log
+__pycache__/
+**/__pycache__/

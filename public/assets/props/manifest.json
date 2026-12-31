@@ -1,0 +1,5067 @@
+{
+ "units": "metres, +Y up, origin at ground, front faces +Z, +X is left; linear pieces (fences, tape, rails, walls, wire) run from the origin along +Z",
+ "vertex_colour": {
+  "props": "COLOR_0 is data: R ambient occlusion, G sway weight (0 rigid, 1 loose cloth or tape), B snow mask (use in winter)",
+  "people": "COLOR_0 is data: R ambient occlusion, G body motion weight (0 at the feet, up to 1 at raised hands), B cloth weight (hand flags)"
+ },
+ "reference_shader": "tools/veg/veglib.js: propMaterial for both, impostorMaterial(c,n,impostors.people,{trans:0,blend:false}) for the crowd billboards",
+ "solids": "upright cylinders x,z,r in the prop frame; mass 0 = immovable, otherwise kg",
+ "files": {
+  "props.glb": {
+   "bytes": 2233184,
+   "materials": [
+    "prop_struct",
+    "prop_sign",
+    "prop_paint",
+    "prop_screen"
+   ],
+   "textures": [
+    {
+     "size": [
+      2048,
+      2048
+     ],
+     "bytes": 272052
+    },
+    {
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 94658
+    },
+    {
+     "size": [
+      2048,
+      2048
+     ],
+     "bytes": 196400
+    }
+   ]
+  },
+  "people.glb": {
+   "bytes": 3486960,
+   "materials": [
+    "prop_people"
+   ],
+   "textures": [
+    {
+     "size": [
+      2048,
+      2048
+     ],
+     "bytes": 318140
+    }
+   ]
+  },
+  "impostor_people_c.webp": {
+   "bytes": 597644,
+   "size": [
+    2048,
+    2688
+   ]
+  },
+  "impostor_people_n.webp": {
+   "bytes": 191528,
+   "size": [
+    1024,
+    1344
+   ]
+  }
+ },
+ "props": [
+  {
+   "name": "arch_start",
+   "cat": "rally",
+   "desc": "inflatable start arch, 9.4 m clear width, 4.6 m clear height, spans X",
+   "lods": [
+    {
+     "node": "arch_start_LOD0",
+     "tris": 1476
+    },
+    {
+     "node": "arch_start_LOD1",
+     "tris": 368
+    },
+    {
+     "node": "arch_start_LOD2",
+     "tris": 96
+    }
+   ],
+   "size": [
+    15.05,
+    5.79,
+    5.15
+   ],
+   "min": [
+    -7.53,
+    -0.0,
+    -2.58
+   ],
+   "height": 5.78,
+   "solids": [
+    {
+     "x": -5.35,
+     "z": 0,
+     "r": 0.62
+    },
+    {
+     "x": 5.35,
+     "z": 0,
+     "r": 0.62
+    }
+   ],
+   "mass": 0,
+   "file": "props.glb"
+  },
+  {
+   "name": "gantry_finish",
+   "cat": "rally",
+   "desc": "truss finish gantry with banner, timing clock on both sides (nodes gantry_finish_screen_F/B carry a 0..1 uv for a live clock)",
+   "lods": [
+    {
+     "node": "gantry_finish_LOD0",
+     "tris": 1608
+    },
+    {
+     "node": "gantry_finish_LOD1",
+     "tris": 936
+    },
+    {
+     "node": "gantry_finish_LOD2",
+     "tris": 248
+    }
+   ],
+   "size": [
+    11.9,
+    6.03,
+    1.5
+   ],
+   "min": [
+    -5.95,
+    0.01,
+    -0.75
+   ],
+   "height": 6.04,
+   "solids": [
+    {
+     "x": -5.3,
+     "z": 0,
+     "r": 0.35
+    },
+    {
+     "x": 5.3,
+     "z": 0,
+     "r": 0.35
+    }
+   ],
+   "mass": 0,
+   "file": "props.glb"
+  },
+  {
+   "name": "dist_100m",
+   "cat": "rally",
+   "desc": "distance board",
+   "lods": [
+    {
+     "node": "dist_100m_LOD0",
+     "tris": 32
+    }
+   ],
+   "size": [
+    0.8,
+    1.55,
+    0.07
+   ],
+   "min": [
+    -0.4,
+    -0.12,
+    -0.06
+   ],
+   "height": 1.43,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.3
+    }
+   ],
+   "mass": 5,
+   "file": "props.glb"
+  },
+  {
+   "name": "dist_200m",
+   "cat": "rally",
+   "desc": "distance board",
+   "lods": [
+    {
+     "node": "dist_200m_LOD0",
+     "tris": 32
+    }
+   ],
+   "size": [
+    0.8,
+    1.55,
+    0.07
+   ],
+   "min": [
+    -0.4,
+    -0.12,
+    -0.06
+   ],
+   "height": 1.43,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.3
+    }
+   ],
+   "mass": 5,
+   "file": "props.glb"
+  },
+  {
+   "name": "dist_300m",
+   "cat": "rally",
+   "desc": "distance board",
+   "lods": [
+    {
+     "node": "dist_300m_LOD0",
+     "tris": 32
+    }
+   ],
+   "size": [
+    0.8,
+    1.55,
+    0.07
+   ],
+   "min": [
+    -0.4,
+    -0.12,
+    -0.06
+   ],
+   "height": 1.43,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.3
+    }
+   ],
+   "mass": 5,
+   "file": "props.glb"
+  },
+  {
+   "name": "dist_500m",
+   "cat": "rally",
+   "desc": "distance board",
+   "lods": [
+    {
+     "node": "dist_500m_LOD0",
+     "tris": 32
+    }
+   ],
+   "size": [
+    0.8,
+    1.55,
+    0.07
+   ],
+   "min": [
+    -0.4,
+    -0.12,
+    -0.06
+   ],
+   "height": 1.43,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.3
+    }
+   ],
+   "mass": 5,
+   "file": "props.glb"
+  },
+  {
+   "name": "dist_1k",
+   "cat": "rally",
+   "desc": "distance board",
+   "lods": [
+    {
+     "node": "dist_1k_LOD0",
+     "tris": 32
+    }
+   ],
+   "size": [
+    0.8,
+    1.55,
+    0.07
+   ],
+   "min": [
+    -0.4,
+    -0.12,
+    -0.06
+   ],
+   "height": 1.43,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.3
+    }
+   ],
+   "mass": 5,
+   "file": "props.glb"
+  },
+  {
+   "name": "dist_2k",
+   "cat": "rally",
+   "desc": "distance board",
+   "lods": [
+    {
+     "node": "dist_2k_LOD0",
+     "tris": 32
+    }
+   ],
+   "size": [
+    0.8,
+    1.55,
+    0.07
+   ],
+   "min": [
+    -0.4,
+    -0.12,
+    -0.06
+   ],
+   "height": 1.43,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.3
+    }
+   ],
+   "mass": 5,
+   "file": "props.glb"
+  },
+  {
+   "name": "dist_3k",
+   "cat": "rally",
+   "desc": "distance board",
+   "lods": [
+    {
+     "node": "dist_3k_LOD0",
+     "tris": 32
+    }
+   ],
+   "size": [
+    0.8,
+    1.55,
+    0.07
+   ],
+   "min": [
+    -0.4,
+    -0.12,
+    -0.06
+   ],
+   "height": 1.43,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.3
+    }
+   ],
+   "mass": 5,
+   "file": "props.glb"
+  },
+  {
+   "name": "dist_4k",
+   "cat": "rally",
+   "desc": "distance board",
+   "lods": [
+    {
+     "node": "dist_4k_LOD0",
+     "tris": 32
+    }
+   ],
+   "size": [
+    0.8,
+    1.55,
+    0.07
+   ],
+   "min": [
+    -0.4,
+    -0.12,
+    -0.06
+   ],
+   "height": 1.43,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.3
+    }
+   ],
+   "mass": 5,
+   "file": "props.glb"
+  },
+  {
+   "name": "ctrl_clock_y",
+   "cat": "rally",
+   "desc": "time control ahead (yellow)",
+   "lods": [
+    {
+     "node": "ctrl_clock_y_LOD0",
+     "tris": 43
+    }
+   ],
+   "size": [
+    0.72,
+    2.1,
+    0.55
+   ],
+   "min": [
+    -0.36,
+    -0.15,
+    -0.31
+   ],
+   "height": 1.95,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.25
+    }
+   ],
+   "mass": 6,
+   "file": "props.glb"
+  },
+  {
+   "name": "ctrl_clock_r",
+   "cat": "rally",
+   "desc": "time control (red)",
+   "lods": [
+    {
+     "node": "ctrl_clock_r_LOD0",
+     "tris": 43
+    }
+   ],
+   "size": [
+    0.72,
+    2.1,
+    0.55
+   ],
+   "min": [
+    -0.36,
+    -0.15,
+    -0.31
+   ],
+   "height": 1.95,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.25
+    }
+   ],
+   "mass": 6,
+   "file": "props.glb"
+  },
+  {
+   "name": "ctrl_flag_y",
+   "cat": "rally",
+   "desc": "start or finish ahead (yellow)",
+   "lods": [
+    {
+     "node": "ctrl_flag_y_LOD0",
+     "tris": 43
+    }
+   ],
+   "size": [
+    0.72,
+    2.1,
+    0.55
+   ],
+   "min": [
+    -0.36,
+    -0.15,
+    -0.31
+   ],
+   "height": 1.95,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.25
+    }
+   ],
+   "mass": 6,
+   "file": "props.glb"
+  },
+  {
+   "name": "ctrl_flag_r",
+   "cat": "rally",
+   "desc": "start or finish line (red)",
+   "lods": [
+    {
+     "node": "ctrl_flag_r_LOD0",
+     "tris": 43
+    }
+   ],
+   "size": [
+    0.72,
+    2.1,
+    0.55
+   ],
+   "min": [
+    -0.36,
+    -0.15,
+    -0.31
+   ],
+   "height": 1.95,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.25
+    }
+   ],
+   "mass": 6,
+   "file": "props.glb"
+  },
+  {
+   "name": "ctrl_stop_r",
+   "cat": "rally",
+   "desc": "stop control (red)",
+   "lods": [
+    {
+     "node": "ctrl_stop_r_LOD0",
+     "tris": 43
+    }
+   ],
+   "size": [
+    0.72,
+    2.1,
+    0.55
+   ],
+   "min": [
+    -0.36,
+    -0.15,
+    -0.31
+   ],
+   "height": 1.95,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.25
+    }
+   ],
+   "mass": 6,
+   "file": "props.glb"
+  },
+  {
+   "name": "ctrl_end",
+   "cat": "rally",
+   "desc": "end of control zone (beige)",
+   "lods": [
+    {
+     "node": "ctrl_end_LOD0",
+     "tris": 43
+    }
+   ],
+   "size": [
+    0.72,
+    2.1,
+    0.55
+   ],
+   "min": [
+    -0.36,
+    -0.15,
+    -0.31
+   ],
+   "height": 1.95,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.25
+    }
+   ],
+   "mass": 6,
+   "file": "props.glb"
+  },
+  {
+   "name": "ctrl_radio_y",
+   "cat": "rally",
+   "desc": "radio point ahead",
+   "lods": [
+    {
+     "node": "ctrl_radio_y_LOD0",
+     "tris": 43
+    }
+   ],
+   "size": [
+    0.72,
+    2.1,
+    0.55
+   ],
+   "min": [
+    -0.36,
+    -0.15,
+    -0.31
+   ],
+   "height": 1.95,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.25
+    }
+   ],
+   "mass": 6,
+   "file": "props.glb"
+  },
+  {
+   "name": "ctrl_radio_b",
+   "cat": "rally",
+   "desc": "radio point",
+   "lods": [
+    {
+     "node": "ctrl_radio_b_LOD0",
+     "tris": 43
+    }
+   ],
+   "size": [
+    0.72,
+    2.1,
+    0.55
+   ],
+   "min": [
+    -0.36,
+    -0.15,
+    -0.31
+   ],
+   "height": 1.95,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.25
+    }
+   ],
+   "mass": 6,
+   "file": "props.glb"
+  },
+  {
+   "name": "chevron_R",
+   "cat": "rally",
+   "desc": "corner board, points to the right as seen by the driver",
+   "lods": [
+    {
+     "node": "chevron_R_LOD0",
+     "tris": 32
+    }
+   ],
+   "size": [
+    1.8,
+    1.37,
+    0.07
+   ],
+   "min": [
+    -0.9,
+    -0.12,
+    -0.06
+   ],
+   "height": 1.25,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.9
+    }
+   ],
+   "mass": 6,
+   "file": "props.glb"
+  },
+  {
+   "name": "chevron_L",
+   "cat": "rally",
+   "desc": "corner board, points to the left as seen by the driver",
+   "lods": [
+    {
+     "node": "chevron_L_LOD0",
+     "tris": 32
+    }
+   ],
+   "size": [
+    1.8,
+    1.37,
+    0.07
+   ],
+   "min": [
+    -0.9,
+    -0.12,
+    -0.06
+   ],
+   "height": 1.25,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.9
+    }
+   ],
+   "mass": 6,
+   "file": "props.glb"
+  },
+  {
+   "name": "chevron1_R",
+   "cat": "rally",
+   "desc": "corner board, points to the right as seen by the driver",
+   "lods": [
+    {
+     "node": "chevron1_R_LOD0",
+     "tris": 22
+    }
+   ],
+   "size": [
+    0.6,
+    1.37,
+    0.07
+   ],
+   "min": [
+    -0.3,
+    -0.12,
+    -0.06
+   ],
+   "height": 1.25,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.3
+    }
+   ],
+   "mass": 6,
+   "file": "props.glb"
+  },
+  {
+   "name": "chevron1_L",
+   "cat": "rally",
+   "desc": "corner board, points to the left as seen by the driver",
+   "lods": [
+    {
+     "node": "chevron1_L_LOD0",
+     "tris": 22
+    }
+   ],
+   "size": [
+    0.6,
+    1.37,
+    0.07
+   ],
+   "min": [
+    -0.3,
+    -0.12,
+    -0.06
+   ],
+   "height": 1.25,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.3
+    }
+   ],
+   "mass": 6,
+   "file": "props.glb"
+  },
+  {
+   "name": "arrow_L",
+   "cat": "rally",
+   "desc": "corner board, points to the left as seen by the driver",
+   "lods": [
+    {
+     "node": "arrow_L_LOD0",
+     "tris": 22
+    }
+   ],
+   "size": [
+    0.6,
+    1.47,
+    0.07
+   ],
+   "min": [
+    -0.3,
+    -0.12,
+    -0.06
+   ],
+   "height": 1.35,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.3
+    }
+   ],
+   "mass": 6,
+   "file": "props.glb"
+  },
+  {
+   "name": "arrow_R",
+   "cat": "rally",
+   "desc": "corner board, points to the right as seen by the driver",
+   "lods": [
+    {
+     "node": "arrow_R_LOD0",
+     "tris": 22
+    }
+   ],
+   "size": [
+    0.6,
+    1.47,
+    0.07
+   ],
+   "min": [
+    -0.3,
+    -0.12,
+    -0.06
+   ],
+   "height": 1.35,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.3
+    }
+   ],
+   "mass": 6,
+   "file": "props.glb"
+  },
+  {
+   "name": "stake",
+   "cat": "rally",
+   "desc": "wooden stake 1.25 m for the tape",
+   "lods": [
+    {
+     "node": "stake_LOD0",
+     "tris": 20
+    }
+   ],
+   "size": [
+    0.07,
+    1.37,
+    0.06
+   ],
+   "min": [
+    -0.02,
+    -0.12,
+    -0.02
+   ],
+   "height": 1.25,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.05
+    }
+   ],
+   "mass": 1.5,
+   "file": "props.glb"
+  },
+  {
+   "name": "tape_red",
+   "cat": "rally",
+   "desc": "plastic tape, 4 m span between two stakes along +Z, G = sway weight",
+   "lods": [
+    {
+     "node": "tape_red_LOD0",
+     "tris": 56
+    },
+    {
+     "node": "tape_red_LOD1",
+     "tris": 20
+    }
+   ],
+   "size": [
+    0.14,
+    0.23,
+    4.0
+   ],
+   "min": [
+    -0.07,
+    0.93,
+    0.0
+   ],
+   "height": 1.16,
+   "solids": [],
+   "mass": 0,
+   "file": "props.glb"
+  },
+  {
+   "name": "tape_rally",
+   "cat": "rally",
+   "desc": "plastic tape, 4 m span between two stakes along +Z, G = sway weight",
+   "lods": [
+    {
+     "node": "tape_rally_LOD0",
+     "tris": 56
+    },
+    {
+     "node": "tape_rally_LOD1",
+     "tris": 20
+    }
+   ],
+   "size": [
+    0.14,
+    0.23,
+    4.0
+   ],
+   "min": [
+    -0.07,
+    0.93,
+    0.0
+   ],
+   "height": 1.16,
+   "solids": [],
+   "mass": 0,
+   "file": "props.glb"
+  },
+  {
+   "name": "bale",
+   "cat": "rally",
+   "desc": "small straw bale .92 x .38 x .47 m",
+   "lods": [
+    {
+     "node": "bale_LOD0",
+     "tris": 124
+    },
+    {
+     "node": "bale_LOD1",
+     "tris": 12
+    }
+   ],
+   "size": [
+    0.93,
+    0.41,
+    0.5
+   ],
+   "min": [
+    -0.46,
+    -0.02,
+    -0.25
+   ],
+   "height": 0.39,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.42
+    }
+   ],
+   "mass": 16,
+   "file": "props.glb"
+  },
+  {
+   "name": "bale_stack",
+   "cat": "rally",
+   "desc": "nine straw bales, 2.9 m wide, protects corners",
+   "lods": [
+    {
+     "node": "bale_stack_LOD0",
+     "tris": 1116
+    },
+    {
+     "node": "bale_stack_LOD1",
+     "tris": 108
+    }
+   ],
+   "size": [
+    2.86,
+    1.17,
+    0.62
+   ],
+   "min": [
+    -1.44,
+    -0.02,
+    -0.29
+   ],
+   "height": 1.16,
+   "solids": [
+    {
+     "x": -1,
+     "z": 0,
+     "r": 0.5
+    },
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.5
+    },
+    {
+     "x": 1,
+     "z": 0,
+     "r": 0.5
+    }
+   ],
+   "mass": 140,
+   "file": "props.glb"
+  },
+  {
+   "name": "bale_round",
+   "cat": "rally",
+   "desc": "round straw bale 1.24 m, axis along X",
+   "lods": [
+    {
+     "node": "bale_round_LOD0",
+     "tris": 140
+    },
+    {
+     "node": "bale_round_LOD1",
+     "tris": 76
+    }
+   ],
+   "size": [
+    1.18,
+    1.21,
+    1.24
+   ],
+   "min": [
+    -0.59,
+    -0.01,
+    -0.62
+   ],
+   "height": 1.2,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.62
+    }
+   ],
+   "mass": 0,
+   "file": "props.glb"
+  },
+  {
+   "name": "bale_wrapped",
+   "cat": "rally",
+   "desc": "round bale in white plastic, common beside Nordic fields",
+   "lods": [
+    {
+     "node": "bale_wrapped_LOD0",
+     "tris": 140
+    },
+    {
+     "node": "bale_wrapped_LOD1",
+     "tris": 76
+    }
+   ],
+   "size": [
+    1.18,
+    1.21,
+    1.24
+   ],
+   "min": [
+    -0.59,
+    -0.01,
+    -0.62
+   ],
+   "height": 1.2,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.62
+    }
+   ],
+   "mass": 0,
+   "file": "props.glb"
+  },
+  {
+   "name": "log_pile",
+   "cat": "rally",
+   "desc": "roadside timber stack, logs 4.6 m along X, front 4.2 m deep along Z",
+   "lods": [
+    {
+     "node": "log_pile_LOD0",
+     "tris": 1192
+    },
+    {
+     "node": "log_pile_LOD1",
+     "tris": 680
+    },
+    {
+     "node": "log_pile_LOD2",
+     "tris": 50
+    }
+   ],
+   "size": [
+    4.98,
+    2.13,
+    4.2
+   ],
+   "min": [
+    -2.53,
+    0.0,
+    -2.1
+   ],
+   "height": 2.13,
+   "solids": [
+    {
+     "x": -1.6,
+     "z": 0,
+     "r": 1.5
+    },
+    {
+     "x": 0,
+     "z": 0,
+     "r": 1.5
+    },
+    {
+     "x": 1.6,
+     "z": 0,
+     "r": 1.5
+    }
+   ],
+   "mass": 0,
+   "file": "props.glb"
+  },
+  {
+   "name": "fence_rail",
+   "cat": "fence",
+   "desc": "grey two-rail wooden fence, 3 m along +Z",
+   "lods": [
+    {
+     "node": "fence_rail_LOD0",
+     "tris": 44
+    },
+    {
+     "node": "fence_rail_LOD1",
+     "tris": 40
+    }
+   ],
+   "size": [
+    0.14,
+    1.22,
+    3.1
+   ],
+   "min": [
+    -0.05,
+    -0.12,
+    -0.05
+   ],
+   "height": 1.1,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.08
+    },
+    {
+     "x": 0,
+     "z": 1.5,
+     "r": 0.08
+    }
+   ],
+   "mass": 12,
+   "file": "props.glb"
+  },
+  {
+   "name": "fence_pole",
+   "cat": "fence",
+   "desc": "traditional Nordic round-pole fence with slanted poles, 3 m along +Z",
+   "lods": [
+    {
+     "node": "fence_pole_LOD0",
+     "tris": 220
+    },
+    {
+     "node": "fence_pole_LOD1",
+     "tris": 160
+    }
+   ],
+   "size": [
+    0.23,
+    1.61,
+    5.08
+   ],
+   "min": [
+    -0.11,
+    -0.1,
+    -1.01
+   ],
+   "height": 1.51,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.1
+    },
+    {
+     "x": 0,
+     "z": 1.5,
+     "r": 0.1
+    }
+   ],
+   "mass": 15,
+   "file": "props.glb"
+  },
+  {
+   "name": "snow_pole",
+   "cat": "snow",
+   "desc": "2.4 m snow pole with two reflector bands",
+   "lods": [
+    {
+     "node": "snow_pole_LOD0",
+     "tris": 118
+    },
+    {
+     "node": "snow_pole_LOD1",
+     "tris": 58
+    }
+   ],
+   "size": [
+    0.06,
+    2.6,
+    0.06
+   ],
+   "min": [
+    -0.03,
+    -0.2,
+    -0.03
+   ],
+   "height": 2.4,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.05
+    }
+   ],
+   "mass": 2,
+   "file": "props.glb"
+  },
+  {
+   "name": "snow_pole_y",
+   "cat": "snow",
+   "desc": "2.4 m snow pole with two reflector bands",
+   "lods": [
+    {
+     "node": "snow_pole_y_LOD0",
+     "tris": 118
+    },
+    {
+     "node": "snow_pole_y_LOD1",
+     "tris": 58
+    }
+   ],
+   "size": [
+    0.06,
+    2.6,
+    0.06
+   ],
+   "min": [
+    -0.03,
+    -0.2,
+    -0.03
+   ],
+   "height": 2.4,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.05
+    }
+   ],
+   "mass": 2,
+   "file": "props.glb"
+  },
+  {
+   "name": "marker_stick",
+   "cat": "snow",
+   "desc": "thin orange plough marker, 1.6 m, for the snow banks",
+   "lods": [
+    {
+     "node": "marker_stick_LOD0",
+     "tris": 33
+    }
+   ],
+   "size": [
+    0.06,
+    1.9,
+    0.03
+   ],
+   "min": [
+    -0.01,
+    -0.3,
+    -0.01
+   ],
+   "height": 1.6,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.03
+    }
+   ],
+   "mass": 0.5,
+   "file": "props.glb"
+  },
+  {
+   "name": "cone",
+   "cat": "rally",
+   "desc": "traffic cone .5 m",
+   "lods": [
+    {
+     "node": "cone_LOD0",
+     "tris": 142
+    },
+    {
+     "node": "cone_LOD1",
+     "tris": 76
+    }
+   ],
+   "size": [
+    0.36,
+    0.5,
+    0.36
+   ],
+   "min": [
+    -0.18,
+    0.0,
+    -0.18
+   ],
+   "height": 0.5,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.16
+    }
+   ],
+   "mass": 2,
+   "file": "props.glb"
+  },
+  {
+   "name": "barrier",
+   "cat": "rally",
+   "desc": "steel crowd barrier 2.3 m along +Z",
+   "lods": [
+    {
+     "node": "barrier_LOD0",
+     "tris": 232
+    },
+    {
+     "node": "barrier_LOD1",
+     "tris": 166
+    }
+   ],
+   "size": [
+    0.65,
+    1.11,
+    2.27
+   ],
+   "min": [
+    -0.33,
+    -0.01,
+    0.01
+   ],
+   "height": 1.1,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0.4,
+     "r": 0.15
+    },
+    {
+     "x": 0,
+     "z": 1.9,
+     "r": 0.15
+    }
+   ],
+   "mass": 18,
+   "file": "props.glb"
+  },
+  {
+   "name": "ad_talvio",
+   "cat": "rally",
+   "desc": "advert board 2.96 x .8 m (invented sponsor)",
+   "lods": [
+    {
+     "node": "ad_talvio_LOD0",
+     "tris": 42
+    }
+   ],
+   "size": [
+    2.96,
+    1.04,
+    0.09
+   ],
+   "min": [
+    -1.48,
+    -0.12,
+    -0.07
+   ],
+   "height": 0.92,
+   "solids": [
+    {
+     "x": -1,
+     "z": 0,
+     "r": 0.3
+    },
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.3
+    },
+    {
+     "x": 1,
+     "z": 0,
+     "r": 0.3
+    }
+   ],
+   "mass": 9,
+   "file": "props.glb"
+  },
+  {
+   "name": "ad_fjellbrus",
+   "cat": "rally",
+   "desc": "advert board 2.96 x .8 m (invented sponsor)",
+   "lods": [
+    {
+     "node": "ad_fjellbrus_LOD0",
+     "tris": 42
+    }
+   ],
+   "size": [
+    2.96,
+    1.04,
+    0.09
+   ],
+   "min": [
+    -1.48,
+    -0.12,
+    -0.07
+   ],
+   "height": 0.92,
+   "solids": [
+    {
+     "x": -1,
+     "z": 0,
+     "r": 0.3
+    },
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.3
+    },
+    {
+     "x": 1,
+     "z": 0,
+     "r": 0.3
+    }
+   ],
+   "mass": 9,
+   "file": "props.glb"
+  },
+  {
+   "name": "ad_lumenor",
+   "cat": "rally",
+   "desc": "advert board 2.96 x .8 m (invented sponsor)",
+   "lods": [
+    {
+     "node": "ad_lumenor_LOD0",
+     "tris": 42
+    }
+   ],
+   "size": [
+    2.96,
+    1.04,
+    0.09
+   ],
+   "min": [
+    -1.48,
+    -0.12,
+    -0.07
+   ],
+   "height": 0.92,
+   "solids": [
+    {
+     "x": -1,
+     "z": 0,
+     "r": 0.3
+    },
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.3
+    },
+    {
+     "x": 1,
+     "z": 0,
+     "r": 0.3
+    }
+   ],
+   "mass": 9,
+   "file": "props.glb"
+  },
+  {
+   "name": "ad_oktavin",
+   "cat": "rally",
+   "desc": "advert board 2.96 x .8 m (invented sponsor)",
+   "lods": [
+    {
+     "node": "ad_oktavin_LOD0",
+     "tris": 42
+    }
+   ],
+   "size": [
+    2.96,
+    1.04,
+    0.09
+   ],
+   "min": [
+    -1.48,
+    -0.12,
+    -0.07
+   ],
+   "height": 0.92,
+   "solids": [
+    {
+     "x": -1,
+     "z": 0,
+     "r": 0.3
+    },
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.3
+    },
+    {
+     "x": 1,
+     "z": 0,
+     "r": 0.3
+    }
+   ],
+   "mass": 9,
+   "file": "props.glb"
+  },
+  {
+   "name": "ad_hexolub",
+   "cat": "rally",
+   "desc": "advert board 2.96 x .8 m (invented sponsor)",
+   "lods": [
+    {
+     "node": "ad_hexolub_LOD0",
+     "tris": 42
+    }
+   ],
+   "size": [
+    2.96,
+    1.04,
+    0.09
+   ],
+   "min": [
+    -1.48,
+    -0.12,
+    -0.07
+   ],
+   "height": 0.92,
+   "solids": [
+    {
+     "x": -1,
+     "z": 0,
+     "r": 0.3
+    },
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.3
+    },
+    {
+     "x": 1,
+     "z": 0,
+     "r": 0.3
+    }
+   ],
+   "mass": 9,
+   "file": "props.glb"
+  },
+  {
+   "name": "ad_korvax",
+   "cat": "rally",
+   "desc": "advert board 2.96 x .8 m (invented sponsor)",
+   "lods": [
+    {
+     "node": "ad_korvax_LOD0",
+     "tris": 42
+    }
+   ],
+   "size": [
+    2.96,
+    1.04,
+    0.09
+   ],
+   "min": [
+    -1.48,
+    -0.12,
+    -0.07
+   ],
+   "height": 0.92,
+   "solids": [
+    {
+     "x": -1,
+     "z": 0,
+     "r": 0.3
+    },
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.3
+    },
+    {
+     "x": 1,
+     "z": 0,
+     "r": 0.3
+    }
+   ],
+   "mass": 9,
+   "file": "props.glb"
+  },
+  {
+   "name": "flag_talvio",
+   "cat": "rally",
+   "desc": "feather flag 3.6 m, G = sway weight",
+   "lods": [
+    {
+     "node": "flag_talvio_LOD0",
+     "tris": 98
+    },
+    {
+     "node": "flag_talvio_LOD1",
+     "tris": 78
+    }
+   ],
+   "size": [
+    1.1,
+    3.63,
+    0.6
+   ],
+   "min": [
+    -0.3,
+    0.0,
+    -0.3
+   ],
+   "height": 3.63,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.3
+    }
+   ],
+   "mass": 6,
+   "file": "props.glb"
+  },
+  {
+   "name": "flag_brenka",
+   "cat": "rally",
+   "desc": "feather flag 3.6 m, G = sway weight",
+   "lods": [
+    {
+     "node": "flag_brenka_LOD0",
+     "tris": 98
+    },
+    {
+     "node": "flag_brenka_LOD1",
+     "tris": 78
+    }
+   ],
+   "size": [
+    1.1,
+    3.63,
+    0.6
+   ],
+   "min": [
+    -0.3,
+    0.0,
+    -0.3
+   ],
+   "height": 3.63,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.3
+    }
+   ],
+   "mass": 6,
+   "file": "props.glb"
+  },
+  {
+   "name": "flag_solvane",
+   "cat": "rally",
+   "desc": "feather flag 3.6 m, G = sway weight",
+   "lods": [
+    {
+     "node": "flag_solvane_LOD0",
+     "tris": 98
+    },
+    {
+     "node": "flag_solvane_LOD1",
+     "tris": 78
+    }
+   ],
+   "size": [
+    1.1,
+    3.63,
+    0.6
+   ],
+   "min": [
+    -0.3,
+    0.0,
+    -0.3
+   ],
+   "height": 3.63,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.3
+    }
+   ],
+   "mass": 6,
+   "file": "props.glb"
+  },
+  {
+   "name": "flag_foreland",
+   "cat": "rally",
+   "desc": "feather flag 3.6 m, G = sway weight",
+   "lods": [
+    {
+     "node": "flag_foreland_LOD0",
+     "tris": 98
+    },
+    {
+     "node": "flag_foreland_LOD1",
+     "tris": 78
+    }
+   ],
+   "size": [
+    1.1,
+    3.63,
+    0.6
+   ],
+   "min": [
+    -0.3,
+    0.0,
+    -0.3
+   ],
+   "height": 3.63,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.3
+    }
+   ],
+   "mass": 6,
+   "file": "props.glb"
+  },
+  {
+   "name": "sign_curve",
+   "cat": "road",
+   "desc": "bend warning",
+   "lods": [
+    {
+     "node": "sign_curve_LOD0",
+     "tris": 27
+    },
+    {
+     "node": "sign_curve_LOD1",
+     "tris": 27
+    }
+   ],
+   "size": [
+    0.82,
+    2.58,
+    0.07
+   ],
+   "min": [
+    -0.41,
+    -0.15,
+    -0.07
+   ],
+   "height": 2.43,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.06
+    }
+   ],
+   "mass": 14,
+   "file": "props.glb"
+  },
+  {
+   "name": "sign_elk",
+   "cat": "road",
+   "desc": "elk warning",
+   "lods": [
+    {
+     "node": "sign_elk_LOD0",
+     "tris": 27
+    },
+    {
+     "node": "sign_elk_LOD1",
+     "tris": 27
+    }
+   ],
+   "size": [
+    0.82,
+    2.58,
+    0.07
+   ],
+   "min": [
+    -0.41,
+    -0.15,
+    -0.07
+   ],
+   "height": 2.43,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.06
+    }
+   ],
+   "mass": 14,
+   "file": "props.glb"
+  },
+  {
+   "name": "sign_snow",
+   "cat": "road",
+   "desc": "ice warning",
+   "lods": [
+    {
+     "node": "sign_snow_LOD0",
+     "tris": 27
+    },
+    {
+     "node": "sign_snow_LOD1",
+     "tris": 27
+    }
+   ],
+   "size": [
+    0.82,
+    2.58,
+    0.07
+   ],
+   "min": [
+    -0.41,
+    -0.15,
+    -0.07
+   ],
+   "height": 2.43,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.06
+    }
+   ],
+   "mass": 14,
+   "file": "props.glb"
+  },
+  {
+   "name": "sign_50",
+   "cat": "road",
+   "desc": "speed limit 50",
+   "lods": [
+    {
+     "node": "sign_50_LOD0",
+     "tris": 55
+    },
+    {
+     "node": "sign_50_LOD1",
+     "tris": 35
+    }
+   ],
+   "size": [
+    0.68,
+    2.49,
+    0.07
+   ],
+   "min": [
+    -0.34,
+    -0.15,
+    -0.07
+   ],
+   "height": 2.34,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.06
+    }
+   ],
+   "mass": 14,
+   "file": "props.glb"
+  },
+  {
+   "name": "sign_kaarnajoki",
+   "cat": "road",
+   "desc": "direction / pass sign",
+   "lods": [
+    {
+     "node": "sign_kaarnajoki_LOD0",
+     "tris": 50
+    }
+   ],
+   "size": [
+    1.9,
+    2.46,
+    0.09
+   ],
+   "min": [
+    -0.95,
+    -0.15,
+    -0.08
+   ],
+   "height": 2.31,
+   "solids": [
+    {
+     "x": -0.646,
+     "z": 0,
+     "r": 0.06
+    },
+    {
+     "x": 0.646,
+     "z": 0,
+     "r": 0.06
+    }
+   ],
+   "mass": 20,
+   "file": "props.glb"
+  },
+  {
+   "name": "sign_col",
+   "cat": "road",
+   "desc": "direction / pass sign",
+   "lods": [
+    {
+     "node": "sign_col_LOD0",
+     "tris": 50
+    }
+   ],
+   "size": [
+    1.5,
+    2.48,
+    0.09
+   ],
+   "min": [
+    -0.75,
+    -0.15,
+    -0.08
+   ],
+   "height": 2.33,
+   "solids": [
+    {
+     "x": -0.51,
+     "z": 0,
+     "r": 0.06
+    },
+    {
+     "x": 0.51,
+     "z": 0,
+     "r": 0.06
+    }
+   ],
+   "mass": 20,
+   "file": "props.glb"
+  },
+  {
+   "name": "guardrail",
+   "cat": "road",
+   "desc": "steel guard rail, 4 m along +Z, traffic side = -X",
+   "lods": [
+    {
+     "node": "guardrail_LOD0",
+     "tris": 68
+    },
+    {
+     "node": "guardrail_LOD1",
+     "tris": 32
+    }
+   ],
+   "size": [
+    0.21,
+    0.86,
+    4.01
+   ],
+   "min": [
+    -0.07,
+    -0.1,
+    -0.01
+   ],
+   "height": 0.76,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0.5,
+     "r": 0.15
+    },
+    {
+     "x": 0,
+     "z": 1.5,
+     "r": 0.15
+    },
+    {
+     "x": 0,
+     "z": 2.5,
+     "r": 0.15
+    },
+    {
+     "x": 0,
+     "z": 3.5,
+     "r": 0.15
+    }
+   ],
+   "mass": 0,
+   "file": "props.glb"
+  },
+  {
+   "name": "bridge_rail_wood",
+   "cat": "bridge",
+   "desc": "timber bridge railing, 4 m along +Z",
+   "lods": [
+    {
+     "node": "bridge_rail_wood_LOD0",
+     "tris": 78
+    },
+    {
+     "node": "bridge_rail_wood_LOD1",
+     "tris": 74
+    }
+   ],
+   "size": [
+    0.57,
+    1.3,
+    4.08
+   ],
+   "min": [
+    -0.11,
+    -0.12,
+    -0.07
+   ],
+   "height": 1.18,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.15
+    },
+    {
+     "x": 0,
+     "z": 1,
+     "r": 0.15
+    },
+    {
+     "x": 0,
+     "z": 2,
+     "r": 0.15
+    },
+    {
+     "x": 0,
+     "z": 3,
+     "r": 0.15
+    }
+   ],
+   "mass": 0,
+   "file": "props.glb"
+  },
+  {
+   "name": "parapet_stone",
+   "cat": "bridge",
+   "desc": "stone bridge parapet with cap stones, 4 m along +Z",
+   "lods": [
+    {
+     "node": "parapet_stone_LOD0",
+     "tris": 164
+    },
+    {
+     "node": "parapet_stone_LOD1",
+     "tris": 30
+    }
+   ],
+   "size": [
+    0.53,
+    1.28,
+    4.0
+   ],
+   "min": [
+    -0.26,
+    -0.35,
+    0.0
+   ],
+   "height": 0.93,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0.25,
+     "r": 0.28
+    },
+    {
+     "x": 0,
+     "z": 0.75,
+     "r": 0.28
+    },
+    {
+     "x": 0,
+     "z": 1.25,
+     "r": 0.28
+    },
+    {
+     "x": 0,
+     "z": 1.75,
+     "r": 0.28
+    },
+    {
+     "x": 0,
+     "z": 2.25,
+     "r": 0.28
+    },
+    {
+     "x": 0,
+     "z": 2.75,
+     "r": 0.28
+    },
+    {
+     "x": 0,
+     "z": 3.25,
+     "r": 0.28
+    },
+    {
+     "x": 0,
+     "z": 3.75,
+     "r": 0.28
+    }
+   ],
+   "mass": 0,
+   "file": "props.glb"
+  },
+  {
+   "name": "wall_dry",
+   "cat": "road",
+   "desc": "low uneven stone wall, 4 m along +Z",
+   "lods": [
+    {
+     "node": "wall_dry_LOD0",
+     "tris": 84
+    },
+    {
+     "node": "wall_dry_LOD1",
+     "tris": 22
+    }
+   ],
+   "size": [
+    0.66,
+    1.17,
+    4.0
+   ],
+   "min": [
+    -0.33,
+    -0.35,
+    0.0
+   ],
+   "height": 0.82,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0.25,
+     "r": 0.32
+    },
+    {
+     "x": 0,
+     "z": 0.75,
+     "r": 0.32
+    },
+    {
+     "x": 0,
+     "z": 1.25,
+     "r": 0.32
+    },
+    {
+     "x": 0,
+     "z": 1.75,
+     "r": 0.32
+    },
+    {
+     "x": 0,
+     "z": 2.25,
+     "r": 0.32
+    },
+    {
+     "x": 0,
+     "z": 2.75,
+     "r": 0.32
+    },
+    {
+     "x": 0,
+     "z": 3.25,
+     "r": 0.32
+    },
+    {
+     "x": 0,
+     "z": 3.75,
+     "r": 0.32
+    }
+   ],
+   "mass": 0,
+   "file": "props.glb"
+  },
+  {
+   "name": "parapet_concrete",
+   "cat": "bridge",
+   "desc": "concrete parapet with steel handrail, 4 m along +Z",
+   "lods": [
+    {
+     "node": "parapet_concrete_LOD0",
+     "tris": 60
+    },
+    {
+     "node": "parapet_concrete_LOD1",
+     "tris": 46
+    }
+   ],
+   "size": [
+    0.41,
+    1.37,
+    4.0
+   ],
+   "min": [
+    -0.2,
+    -0.35,
+    0.0
+   ],
+   "height": 1.02,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0.25,
+     "r": 0.25
+    },
+    {
+     "x": 0,
+     "z": 0.75,
+     "r": 0.25
+    },
+    {
+     "x": 0,
+     "z": 1.25,
+     "r": 0.25
+    },
+    {
+     "x": 0,
+     "z": 1.75,
+     "r": 0.25
+    },
+    {
+     "x": 0,
+     "z": 2.25,
+     "r": 0.25
+    },
+    {
+     "x": 0,
+     "z": 2.75,
+     "r": 0.25
+    },
+    {
+     "x": 0,
+     "z": 3.25,
+     "r": 0.25
+    },
+    {
+     "x": 0,
+     "z": 3.75,
+     "r": 0.25
+    }
+   ],
+   "mass": 0,
+   "file": "props.glb"
+  },
+  {
+   "name": "pole_wood",
+   "cat": "pole",
+   "desc": "tarred wooden power pole 9 m; wire anchors at y 8.72, x -.75 / 0 / .75 (y 9.1 for the middle)",
+   "lods": [
+    {
+     "node": "pole_wood_LOD0",
+     "tris": 376
+    },
+    {
+     "node": "pole_wood_LOD1",
+     "tris": 142
+    }
+   ],
+   "size": [
+    1.9,
+    9.6,
+    0.33
+   ],
+   "min": [
+    -0.95,
+    -0.4,
+    -0.15
+   ],
+   "height": 9.2,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.16
+    }
+   ],
+   "mass": 0,
+   "file": "props.glb"
+  },
+  {
+   "name": "pole_lattice",
+   "cat": "pole",
+   "desc": "steel lattice mast 14 m; wire anchors at y 12.3, x -1.75 / 1.75 and y 13.3, x 0",
+   "lods": [
+    {
+     "node": "pole_lattice_LOD0",
+     "tris": 1152
+    },
+    {
+     "node": "pole_lattice_LOD1",
+     "tris": 280
+    }
+   ],
+   "size": [
+    3.61,
+    14.14,
+    1.92
+   ],
+   "min": [
+    -1.81,
+    -0.13,
+    -0.96
+   ],
+   "height": 14.01,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.75
+    }
+   ],
+   "mass": 0,
+   "file": "props.glb"
+  },
+  {
+   "name": "wire",
+   "cat": "pole",
+   "desc": "one conductor, span 40 m along +Z, sag .9 m, both ends at y 0. Scale z for other spans",
+   "lods": [
+    {
+     "node": "wire_LOD0",
+     "tris": 72
+    }
+   ],
+   "size": [
+    0.02,
+    0.92,
+    40.0
+   ],
+   "min": [
+    -0.01,
+    -0.91,
+    -0.0
+   ],
+   "height": 0.01,
+   "solids": [],
+   "mass": 0,
+   "file": "props.glb"
+  },
+  {
+   "name": "house_red",
+   "cat": "building",
+   "desc": "Nordic red timber house 9.2 x 6.8 m, white trim, clay tile roof, porch towards +Z",
+   "lods": [
+    {
+     "node": "house_red_LOD0",
+     "tris": 1139
+    },
+    {
+     "node": "house_red_LOD1",
+     "tris": 391
+    },
+    {
+     "node": "house_red_LOD2",
+     "tris": 307
+    }
+   ],
+   "size": [
+    10.04,
+    7.38,
+    9.44
+   ],
+   "min": [
+    -5.02,
+    -0.4,
+    -3.9
+   ],
+   "height": 6.98,
+   "solids": [
+    {
+     "x": -2.6,
+     "z": 0,
+     "r": 3.4
+    },
+    {
+     "x": 0,
+     "z": 0,
+     "r": 3.4
+    },
+    {
+     "x": 2.6,
+     "z": 0,
+     "r": 3.4
+    }
+   ],
+   "mass": 0,
+   "file": "props.glb"
+  },
+  {
+   "name": "house_red_snow",
+   "cat": "building",
+   "desc": "snow layer for the roof of house_red (same origin)",
+   "lods": [
+    {
+     "node": "house_red_snow_LOD0",
+     "tris": 336
+    },
+    {
+     "node": "house_red_snow_LOD1",
+     "tris": 60
+    },
+    {
+     "node": "house_red_snow_LOD2",
+     "tris": 8
+    }
+   ],
+   "size": [
+    10.2,
+    3.67,
+    8.0
+   ],
+   "min": [
+    -5.1,
+    2.73,
+    -4.0
+   ],
+   "height": 6.4,
+   "solids": [],
+   "mass": 0,
+   "file": "props.glb"
+  },
+  {
+   "name": "barn_red",
+   "cat": "building",
+   "desc": "red barn 14 x 9 m with sheet roof, big doors towards +Z",
+   "lods": [
+    {
+     "node": "barn_red_LOD0",
+     "tris": 850
+    },
+    {
+     "node": "barn_red_LOD1",
+     "tris": 238
+    },
+    {
+     "node": "barn_red_LOD2",
+     "tris": 238
+    }
+   ],
+   "size": [
+    14.8,
+    8.39,
+    12.05
+   ],
+   "min": [
+    -7.4,
+    -0.4,
+    -4.95
+   ],
+   "height": 7.99,
+   "solids": [
+    {
+     "x": -4.8,
+     "z": 0,
+     "r": 4.4
+    },
+    {
+     "x": 0,
+     "z": 0,
+     "r": 4.4
+    },
+    {
+     "x": 4.8,
+     "z": 0,
+     "r": 4.4
+    }
+   ],
+   "mass": 0,
+   "file": "props.glb"
+  },
+  {
+   "name": "barn_red_snow",
+   "cat": "building",
+   "desc": "snow layer for the roof of barn_red",
+   "lods": [
+    {
+     "node": "barn_red_snow_LOD0",
+     "tris": 336
+    },
+    {
+     "node": "barn_red_snow_LOD1",
+     "tris": 60
+    },
+    {
+     "node": "barn_red_snow_LOD2",
+     "tris": 8
+    }
+   ],
+   "size": [
+    14.96,
+    4.67,
+    10.1
+   ],
+   "min": [
+    -7.48,
+    3.6,
+    -5.05
+   ],
+   "height": 8.27,
+   "solids": [],
+   "mass": 0,
+   "file": "props.glb"
+  },
+  {
+   "name": "shed",
+   "cat": "building",
+   "desc": "small grey log shed / sauna 4 x 3 m",
+   "lods": [
+    {
+     "node": "shed_LOD0",
+     "tris": 544
+    },
+    {
+     "node": "shed_LOD1",
+     "tris": 72
+    }
+   ],
+   "size": [
+    4.7,
+    4.23,
+    3.8
+   ],
+   "min": [
+    -2.35,
+    -0.3,
+    -1.9
+   ],
+   "height": 3.93,
+   "solids": [
+    {
+     "x": -0.8,
+     "z": 0,
+     "r": 1.6
+    },
+    {
+     "x": 0.8,
+     "z": 0,
+     "r": 1.6
+    }
+   ],
+   "mass": 0,
+   "file": "props.glb"
+  },
+  {
+   "name": "shed_snow",
+   "cat": "building",
+   "desc": "snow layer for the roof of shed",
+   "lods": [
+    {
+     "node": "shed_snow_LOD0",
+     "tris": 336
+    },
+    {
+     "node": "shed_snow_LOD1",
+     "tris": 60
+    }
+   ],
+   "size": [
+    4.86,
+    1.91,
+    4.0
+   ],
+   "min": [
+    -2.43,
+    1.83,
+    -2.0
+   ],
+   "height": 3.74,
+   "solids": [],
+   "mass": 0,
+   "file": "props.glb"
+  },
+  {
+   "name": "chalet",
+   "cat": "building",
+   "desc": "alpine chalet 11 x 9 m: stone ground floor, timber upper floor, balcony towards +Z, slate roof; the ridge runs along Z",
+   "lods": [
+    {
+     "node": "chalet_LOD0",
+     "tris": 1572
+    },
+    {
+     "node": "chalet_LOD1",
+     "tris": 512
+    },
+    {
+     "node": "chalet_LOD2",
+     "tris": 332
+    }
+   ],
+   "size": [
+    13.0,
+    8.68,
+    11.7
+   ],
+   "min": [
+    -6.5,
+    -0.4,
+    -5.85
+   ],
+   "height": 8.28,
+   "solids": [
+    {
+     "x": -2.6,
+     "z": -1.8,
+     "r": 3.1
+    },
+    {
+     "x": 2.6,
+     "z": -1.8,
+     "r": 3.1
+    },
+    {
+     "x": -2.6,
+     "z": 1.8,
+     "r": 3.1
+    },
+    {
+     "x": 2.6,
+     "z": 1.8,
+     "r": 3.1
+    }
+   ],
+   "mass": 0,
+   "file": "props.glb"
+  },
+  {
+   "name": "chalet_snow",
+   "cat": "building",
+   "desc": "snow layer for the roof of chalet",
+   "lods": [
+    {
+     "node": "chalet_snow_LOD0",
+     "tris": 336
+    },
+    {
+     "node": "chalet_snow_LOD1",
+     "tris": 60
+    },
+    {
+     "node": "chalet_snow_LOD2",
+     "tris": 8
+    }
+   ],
+   "size": [
+    13.2,
+    3.73,
+    11.86
+   ],
+   "min": [
+    -6.6,
+    4.48,
+    -5.93
+   ],
+   "height": 8.21,
+   "solids": [],
+   "mass": 0,
+   "file": "props.glb"
+  },
+  {
+   "name": "gazebo",
+   "cat": "rally",
+   "desc": "marshals 3 x 3 m folding tent with table, chairs and radio, open to +Z",
+   "lods": [
+    {
+     "node": "gazebo_LOD0",
+     "tris": 480
+    },
+    {
+     "node": "gazebo_LOD1",
+     "tris": 160
+    }
+   ],
+   "size": [
+    3.23,
+    3.07,
+    3.23
+   ],
+   "min": [
+    -1.62,
+    -0.0,
+    -1.62
+   ],
+   "height": 3.07,
+   "solids": [
+    {
+     "x": -1.45,
+     "z": -1.45,
+     "r": 0.1
+    },
+    {
+     "x": 1.45,
+     "z": -1.45,
+     "r": 0.1
+    },
+    {
+     "x": -1.45,
+     "z": 1.45,
+     "r": 0.1
+    },
+    {
+     "x": 1.45,
+     "z": 1.45,
+     "r": 0.1
+    }
+   ],
+   "mass": 60,
+   "file": "props.glb"
+  },
+  {
+   "name": "camera_tripod",
+   "cat": "rally",
+   "desc": "broadcast camera on a tripod, lens towards +Z; stand the person m02_operator behind it at z -0.85, same rotation",
+   "lods": [
+    {
+     "node": "camera_tripod_LOD0",
+     "tris": 284
+    },
+    {
+     "node": "camera_tripod_LOD1",
+     "tris": 182
+    }
+   ],
+   "size": [
+    0.89,
+    1.79,
+    1.04
+   ],
+   "min": [
+    -0.44,
+    -0.0,
+    -0.53
+   ],
+   "height": 1.79,
+   "solids": [
+    {
+     "x": 0,
+     "z": 0,
+     "r": 0.4
+    }
+   ],
+   "mass": 14,
+   "file": "props.glb"
+  },
+  {
+   "name": "van_service",
+   "cat": "vehicle",
+   "desc": "white service van (invented make), 5.4 m",
+   "lods": [
+    {
+     "node": "van_service_LOD0",
+     "tris": 820
+    },
+    {
+     "node": "van_service_LOD1",
+     "tris": 408
+    },
+    {
+     "node": "van_service_LOD2",
+     "tris": 256
+    }
+   ],
+   "size": [
+    2.31,
+    2.58,
+    5.4
+   ],
+   "min": [
+    -1.15,
+    0.01,
+    -2.55
+   ],
+   "height": 2.59,
+   "solids": [
+    {
+     "x": 0,
+     "z": -1.6,
+     "r": 1.05
+    },
+    {
+     "x": 0,
+     "z": 0,
+     "r": 1.05
+    },
+    {
+     "x": 0,
+     "z": 1.7,
+     "r": 1.0
+    }
+   ],
+   "mass": 0,
+   "file": "props.glb"
+  },
+  {
+   "name": "van_medical",
+   "cat": "vehicle",
+   "desc": "medical van with beacons, 5.4 m",
+   "lods": [
+    {
+     "node": "van_medical_LOD0",
+     "tris": 808
+    },
+    {
+     "node": "van_medical_LOD1",
+     "tris": 408
+    },
+    {
+     "node": "van_medical_LOD2",
+     "tris": 280
+    }
+   ],
+   "size": [
+    2.31,
+    2.48,
+    5.4
+   ],
+   "min": [
+    -1.15,
+    0.01,
+    -2.55
+   ],
+   "height": 2.49,
+   "solids": [
+    {
+     "x": 0,
+     "z": -1.6,
+     "r": 1.05
+    },
+    {
+     "x": 0,
+     "z": 0,
+     "r": 1.05
+    },
+    {
+     "x": 0,
+     "z": 1.7,
+     "r": 1.0
+    }
+   ],
+   "mass": 0,
+   "file": "props.glb"
+  },
+  {
+   "name": "pickup_recovery",
+   "cat": "vehicle",
+   "desc": "orange recovery pick-up with winch frame, 5.3 m",
+   "lods": [
+    {
+     "node": "pickup_recovery_LOD0",
+     "tris": 992
+    },
+    {
+     "node": "pickup_recovery_LOD1",
+     "tris": 596
+    },
+    {
+     "node": "pickup_recovery_LOD2",
+     "tris": 374
+    }
+   ],
+   "size": [
+    2.26,
+    2.09,
+    5.37
+   ],
+   "min": [
+    -1.13,
+    0.01,
+    -2.5
+   ],
+   "height": 2.09,
+   "solids": [
+    {
+     "x": 0,
+     "z": -1.6,
+     "r": 1.0
+    },
+    {
+     "x": 0,
+     "z": 0,
+     "r": 1.0
+    },
+    {
+     "x": 0,
+     "z": 1.6,
+     "r": 0.98
+    }
+   ],
+   "mass": 0,
+   "file": "props.glb"
+  },
+  {
+   "name": "tractor",
+   "cat": "vehicle",
+   "desc": "blue farm tractor (invented make) with front loader, 4.4 m",
+   "lods": [
+    {
+     "node": "tractor_LOD0",
+     "tris": 2266
+    },
+    {
+     "node": "tractor_LOD1",
+     "tris": 751
+    },
+    {
+     "node": "tractor_LOD2",
+     "tris": 624
+    }
+   ],
+   "size": [
+    2.1,
+    2.83,
+    4.77
+   ],
+   "min": [
+    -1.05,
+    -0.03,
+    -1.82
+   ],
+   "height": 2.8,
+   "solids": [
+    {
+     "x": 0,
+     "z": -1.0,
+     "r": 1.05
+    },
+    {
+     "x": 0,
+     "z": 0.4,
+     "r": 0.8
+    },
+    {
+     "x": 0,
+     "z": 1.6,
+     "r": 0.8
+    }
+   ],
+   "mass": 0,
+   "file": "props.glb"
+  }
+ ],
+ "people": [
+  {
+   "name": "s01",
+   "season": "summer",
+   "poses": [
+    {
+     "pose": "stand",
+     "lods": [
+      {
+       "node": "s01_stand_LOD0",
+       "tris": 1049
+      },
+      {
+       "node": "s01_stand_LOD1",
+       "tris": 330
+      }
+     ],
+     "height": 1.82,
+     "impostor": 0
+    },
+    {
+     "pose": "cheer",
+     "lods": [
+      {
+       "node": "s01_cheer_LOD0",
+       "tris": 1049
+      },
+      {
+       "node": "s01_cheer_LOD1",
+       "tris": 330
+      }
+     ],
+     "height": 2.12,
+     "impostor": 1
+    },
+    {
+     "pose": "look",
+     "lods": [
+      {
+       "node": "s01_look_LOD0",
+       "tris": 1049
+      },
+      {
+       "node": "s01_look_LOD1",
+       "tris": 330
+      }
+     ],
+     "height": 1.83,
+     "impostor": 2
+    }
+   ],
+   "file": "people.glb"
+  },
+  {
+   "name": "s02",
+   "season": "summer",
+   "poses": [
+    {
+     "pose": "crossed",
+     "lods": [
+      {
+       "node": "s02_crossed_LOD0",
+       "tris": 1173
+      },
+      {
+       "node": "s02_crossed_LOD1",
+       "tris": 387
+      }
+     ],
+     "height": 1.83,
+     "impostor": 3
+    },
+    {
+     "pose": "cheer",
+     "lods": [
+      {
+       "node": "s02_cheer_LOD0",
+       "tris": 1173
+      },
+      {
+       "node": "s02_cheer_LOD1",
+       "tris": 387
+      }
+     ],
+     "height": 2.11,
+     "impostor": 4
+    },
+    {
+     "pose": "phone",
+     "lods": [
+      {
+       "node": "s02_phone_LOD0",
+       "tris": 1197
+      },
+      {
+       "node": "s02_phone_LOD1",
+       "tris": 411
+      }
+     ],
+     "height": 1.83,
+     "impostor": 5
+    }
+   ],
+   "file": "people.glb"
+  },
+  {
+   "name": "s03",
+   "season": "summer",
+   "poses": [
+    {
+     "pose": "hips",
+     "lods": [
+      {
+       "node": "s03_hips_LOD0",
+       "tris": 1050
+      },
+      {
+       "node": "s03_hips_LOD1",
+       "tris": 329
+      }
+     ],
+     "height": 1.83,
+     "impostor": 6
+    },
+    {
+     "pose": "camera",
+     "lods": [
+      {
+       "node": "s03_camera_LOD0",
+       "tris": 1106
+      },
+      {
+       "node": "s03_camera_LOD1",
+       "tris": 353
+      }
+     ],
+     "height": 1.83,
+     "impostor": 7
+    },
+    {
+     "pose": "clap",
+     "lods": [
+      {
+       "node": "s03_clap_LOD0",
+       "tris": 1050
+      },
+      {
+       "node": "s03_clap_LOD1",
+       "tris": 329
+      }
+     ],
+     "height": 1.82,
+     "impostor": 8
+    }
+   ],
+   "file": "people.glb"
+  },
+  {
+   "name": "s04",
+   "season": "summer",
+   "poses": [
+    {
+     "pose": "pockets",
+     "lods": [
+      {
+       "node": "s04_pockets_LOD0",
+       "tris": 1049
+      },
+      {
+       "node": "s04_pockets_LOD1",
+       "tris": 329
+      }
+     ],
+     "height": 1.8,
+     "impostor": 9
+    },
+    {
+     "pose": "horn",
+     "lods": [
+      {
+       "node": "s04_horn_LOD0",
+       "tris": 1137
+      },
+      {
+       "node": "s04_horn_LOD1",
+       "tris": 353
+      }
+     ],
+     "height": 2.05,
+     "impostor": 10
+    },
+    {
+     "pose": "cheer1",
+     "lods": [
+      {
+       "node": "s04_cheer1_LOD0",
+       "tris": 1049
+      },
+      {
+       "node": "s04_cheer1_LOD1",
+       "tris": 329
+      }
+     ],
+     "height": 2.03,
+     "impostor": 11
+    }
+   ],
+   "file": "people.glb"
+  },
+  {
+   "name": "s05",
+   "season": "summer",
+   "poses": [
+    {
+     "pose": "stand",
+     "lods": [
+      {
+       "node": "s05_stand_LOD0",
+       "tris": 1174
+      },
+      {
+       "node": "s05_stand_LOD1",
+       "tris": 387
+      }
+     ],
+     "height": 1.82,
+     "impostor": 12
+    },
+    {
+     "pose": "phone",
+     "lods": [
+      {
+       "node": "s05_phone_LOD0",
+       "tris": 1198
+      },
+      {
+       "node": "s05_phone_LOD1",
+       "tris": 411
+      }
+     ],
+     "height": 1.82,
+     "impostor": 13
+    },
+    {
+     "pose": "cheer",
+     "lods": [
+      {
+       "node": "s05_cheer_LOD0",
+       "tris": 1174
+      },
+      {
+       "node": "s05_cheer_LOD1",
+       "tris": 387
+      }
+     ],
+     "height": 2.11,
+     "impostor": 14
+    }
+   ],
+   "file": "people.glb"
+  },
+  {
+   "name": "s06",
+   "season": "summer",
+   "poses": [
+    {
+     "pose": "crossed",
+     "lods": [
+      {
+       "node": "s06_crossed_LOD0",
+       "tris": 1049
+      },
+      {
+       "node": "s06_crossed_LOD1",
+       "tris": 330
+      }
+     ],
+     "height": 1.81,
+     "impostor": 15
+    },
+    {
+     "pose": "clap",
+     "lods": [
+      {
+       "node": "s06_clap_LOD0",
+       "tris": 1049
+      },
+      {
+       "node": "s06_clap_LOD1",
+       "tris": 330
+      }
+     ],
+     "height": 1.81,
+     "impostor": 16
+    },
+    {
+     "pose": "look",
+     "lods": [
+      {
+       "node": "s06_look_LOD0",
+       "tris": 1049
+      },
+      {
+       "node": "s06_look_LOD1",
+       "tris": 330
+      }
+     ],
+     "height": 1.81,
+     "impostor": 17
+    }
+   ],
+   "file": "people.glb"
+  },
+  {
+   "name": "s07",
+   "season": "summer",
+   "poses": [
+    {
+     "pose": "camera",
+     "lods": [
+      {
+       "node": "s07_camera_LOD0",
+       "tris": 1229
+      },
+      {
+       "node": "s07_camera_LOD1",
+       "tris": 411
+      }
+     ],
+     "height": 1.81,
+     "impostor": 18
+    },
+    {
+     "pose": "pockets",
+     "lods": [
+      {
+       "node": "s07_pockets_LOD0",
+       "tris": 1173
+      },
+      {
+       "node": "s07_pockets_LOD1",
+       "tris": 387
+      }
+     ],
+     "height": 1.81,
+     "impostor": 19
+    },
+    {
+     "pose": "flag",
+     "lods": [
+      {
+       "node": "s07_flag_LOD0",
+       "tris": 1213
+      },
+      {
+       "node": "s07_flag_LOD1",
+       "tris": 427
+      }
+     ],
+     "height": 2.58,
+     "impostor": 20
+    }
+   ],
+   "file": "people.glb"
+  },
+  {
+   "name": "s08",
+   "season": "summer",
+   "poses": [
+    {
+     "pose": "cheer",
+     "lods": [
+      {
+       "node": "s08_cheer_LOD0",
+       "tris": 1049
+      },
+      {
+       "node": "s08_cheer_LOD1",
+       "tris": 330
+      }
+     ],
+     "height": 2.11,
+     "impostor": 21
+    },
+    {
+     "pose": "hips",
+     "lods": [
+      {
+       "node": "s08_hips_LOD0",
+       "tris": 1049
+      },
+      {
+       "node": "s08_hips_LOD1",
+       "tris": 330
+      }
+     ],
+     "height": 1.81,
+     "impostor": 22
+    },
+    {
+     "pose": "phone",
+     "lods": [
+      {
+       "node": "s08_phone_LOD0",
+       "tris": 1073
+      },
+      {
+       "node": "s08_phone_LOD1",
+       "tris": 354
+      }
+     ],
+     "height": 1.81,
+     "impostor": 23
+    }
+   ],
+   "file": "people.glb"
+  },
+  {
+   "name": "s09",
+   "season": "summer",
+   "poses": [
+    {
+     "pose": "stand",
+     "lods": [
+      {
+       "node": "s09_stand_LOD0",
+       "tris": 1050
+      },
+      {
+       "node": "s09_stand_LOD1",
+       "tris": 329
+      }
+     ],
+     "height": 1.74,
+     "impostor": 24
+    },
+    {
+     "pose": "cheer",
+     "lods": [
+      {
+       "node": "s09_cheer_LOD0",
+       "tris": 1050
+      },
+      {
+       "node": "s09_cheer_LOD1",
+       "tris": 329
+      }
+     ],
+     "height": 2.01,
+     "impostor": 25
+    },
+    {
+     "pose": "phone",
+     "lods": [
+      {
+       "node": "s09_phone_LOD0",
+       "tris": 1074
+      },
+      {
+       "node": "s09_phone_LOD1",
+       "tris": 353
+      }
+     ],
+     "height": 1.74,
+     "impostor": 26
+    }
+   ],
+   "file": "people.glb"
+  },
+  {
+   "name": "s10",
+   "season": "summer",
+   "poses": [
+    {
+     "pose": "clap",
+     "lods": [
+      {
+       "node": "s10_clap_LOD0",
+       "tris": 1049
+      },
+      {
+       "node": "s10_clap_LOD1",
+       "tris": 330
+      }
+     ],
+     "height": 1.74,
+     "impostor": 27
+    },
+    {
+     "pose": "crossed",
+     "lods": [
+      {
+       "node": "s10_crossed_LOD0",
+       "tris": 1049
+      },
+      {
+       "node": "s10_crossed_LOD1",
+       "tris": 330
+      }
+     ],
+     "height": 1.74,
+     "impostor": 28
+    },
+    {
+     "pose": "flag",
+     "lods": [
+      {
+       "node": "s10_flag_LOD0",
+       "tris": 1089
+      },
+      {
+       "node": "s10_flag_LOD1",
+       "tris": 370
+      }
+     ],
+     "height": 2.49,
+     "impostor": 29
+    }
+   ],
+   "file": "people.glb"
+  },
+  {
+   "name": "s11",
+   "season": "summer",
+   "poses": [
+    {
+     "pose": "look",
+     "lods": [
+      {
+       "node": "s11_look_LOD0",
+       "tris": 1050
+      },
+      {
+       "node": "s11_look_LOD1",
+       "tris": 329
+      }
+     ],
+     "height": 1.73,
+     "impostor": 30
+    },
+    {
+     "pose": "cheer1",
+     "lods": [
+      {
+       "node": "s11_cheer1_LOD0",
+       "tris": 1050
+      },
+      {
+       "node": "s11_cheer1_LOD1",
+       "tris": 329
+      }
+     ],
+     "height": 1.95,
+     "impostor": 31
+    },
+    {
+     "pose": "hips",
+     "lods": [
+      {
+       "node": "s11_hips_LOD0",
+       "tris": 1050
+      },
+      {
+       "node": "s11_hips_LOD1",
+       "tris": 329
+      }
+     ],
+     "height": 1.73,
+     "impostor": 32
+    }
+   ],
+   "file": "people.glb"
+  },
+  {
+   "name": "s12",
+   "season": "summer",
+   "poses": [
+    {
+     "pose": "phone",
+     "lods": [
+      {
+       "node": "s12_phone_LOD0",
+       "tris": 1074
+      },
+      {
+       "node": "s12_phone_LOD1",
+       "tris": 353
+      }
+     ],
+     "height": 1.72,
+     "impostor": 33
+    },
+    {
+     "pose": "cheer",
+     "lods": [
+      {
+       "node": "s12_cheer_LOD0",
+       "tris": 1050
+      },
+      {
+       "node": "s12_cheer_LOD1",
+       "tris": 329
+      }
+     ],
+     "height": 2.01,
+     "impostor": 34
+    },
+    {
+     "pose": "pockets",
+     "lods": [
+      {
+       "node": "s12_pockets_LOD0",
+       "tris": 1050
+      },
+      {
+       "node": "s12_pockets_LOD1",
+       "tris": 329
+      }
+     ],
+     "height": 1.73,
+     "impostor": 35
+    }
+   ],
+   "file": "people.glb"
+  },
+  {
+   "name": "s13",
+   "season": "summer",
+   "poses": [
+    {
+     "pose": "crossed",
+     "lods": [
+      {
+       "node": "s13_crossed_LOD0",
+       "tris": 1173
+      },
+      {
+       "node": "s13_crossed_LOD1",
+       "tris": 386
+      }
+     ],
+     "height": 1.75,
+     "impostor": 36
+    },
+    {
+     "pose": "flag",
+     "lods": [
+      {
+       "node": "s13_flag_LOD0",
+       "tris": 1213
+      },
+      {
+       "node": "s13_flag_LOD1",
+       "tris": 426
+      }
+     ],
+     "height": 2.49,
+     "impostor": 37
+    },
+    {
+     "pose": "clap",
+     "lods": [
+      {
+       "node": "s13_clap_LOD0",
+       "tris": 1173
+      },
+      {
+       "node": "s13_clap_LOD1",
+       "tris": 386
+      }
+     ],
+     "height": 1.75,
+     "impostor": 38
+    }
+   ],
+   "file": "people.glb"
+  },
+  {
+   "name": "s14",
+   "season": "summer",
+   "poses": [
+    {
+     "pose": "stand",
+     "lods": [
+      {
+       "node": "s14_stand_LOD0",
+       "tris": 1050
+      },
+      {
+       "node": "s14_stand_LOD1",
+       "tris": 330
+      }
+     ],
+     "height": 1.76,
+     "impostor": 39
+    },
+    {
+     "pose": "camera",
+     "lods": [
+      {
+       "node": "s14_camera_LOD0",
+       "tris": 1106
+      },
+      {
+       "node": "s14_camera_LOD1",
+       "tris": 354
+      }
+     ],
+     "height": 1.76,
+     "impostor": 40
+    },
+    {
+     "pose": "cheer",
+     "lods": [
+      {
+       "node": "s14_cheer_LOD0",
+       "tris": 1050
+      },
+      {
+       "node": "s14_cheer_LOD1",
+       "tris": 330
+      }
+     ],
+     "height": 2.01,
+     "impostor": 41
+    }
+   ],
+   "file": "people.glb"
+  },
+  {
+   "name": "w01",
+   "season": "winter",
+   "poses": [
+    {
+     "pose": "stand",
+     "lods": [
+      {
+       "node": "w01_stand_LOD0",
+       "tris": 1181
+      },
+      {
+       "node": "w01_stand_LOD1",
+       "tris": 379
+      }
+     ],
+     "height": 1.87,
+     "impostor": 42
+    },
+    {
+     "pose": "cheer",
+     "lods": [
+      {
+       "node": "w01_cheer_LOD0",
+       "tris": 1181
+      },
+      {
+       "node": "w01_cheer_LOD1",
+       "tris": 379
+      }
+     ],
+     "height": 2.11,
+     "impostor": 43
+    },
+    {
+     "pose": "horn",
+     "lods": [
+      {
+       "node": "w01_horn_LOD0",
+       "tris": 1269
+      },
+      {
+       "node": "w01_horn_LOD1",
+       "tris": 403
+      }
+     ],
+     "height": 2.04,
+     "impostor": 44
+    }
+   ],
+   "file": "people.glb"
+  },
+  {
+   "name": "w02",
+   "season": "winter",
+   "poses": [
+    {
+     "pose": "pockets",
+     "lods": [
+      {
+       "node": "w02_pockets_LOD0",
+       "tris": 1182
+      },
+      {
+       "node": "w02_pockets_LOD1",
+       "tris": 379
+      }
+     ],
+     "height": 1.82,
+     "impostor": 45
+    },
+    {
+     "pose": "crossed",
+     "lods": [
+      {
+       "node": "w02_crossed_LOD0",
+       "tris": 1182
+      },
+      {
+       "node": "w02_crossed_LOD1",
+       "tris": 379
+      }
+     ],
+     "height": 1.83,
+     "impostor": 46
+    },
+    {
+     "pose": "camera",
+     "lods": [
+      {
+       "node": "w02_camera_LOD0",
+       "tris": 1238
+      },
+      {
+       "node": "w02_camera_LOD1",
+       "tris": 403
+      }
+     ],
+     "height": 1.82,
+     "impostor": 47
+    }
+   ],
+   "file": "people.glb"
+  },
+  {
+   "name": "w03",
+   "season": "winter",
+   "poses": [
+    {
+     "pose": "look",
+     "lods": [
+      {
+       "node": "w03_look_LOD0",
+       "tris": 1182
+      },
+      {
+       "node": "w03_look_LOD1",
+       "tris": 379
+      }
+     ],
+     "height": 1.84,
+     "impostor": 48
+    },
+    {
+     "pose": "cheer",
+     "lods": [
+      {
+       "node": "w03_cheer_LOD0",
+       "tris": 1182
+      },
+      {
+       "node": "w03_cheer_LOD1",
+       "tris": 379
+      }
+     ],
+     "height": 2.12,
+     "impostor": 49
+    },
+    {
+     "pose": "phone",
+     "lods": [
+      {
+       "node": "w03_phone_LOD0",
+       "tris": 1206
+      },
+      {
+       "node": "w03_phone_LOD1",
+       "tris": 403
+      }
+     ],
+     "height": 1.84,
+     "impostor": 50
+    }
+   ],
+   "file": "people.glb"
+  },
+  {
+   "name": "w04",
+   "season": "winter",
+   "poses": [
+    {
+     "pose": "crossed",
+     "lods": [
+      {
+       "node": "w04_crossed_LOD0",
+       "tris": 1196
+      },
+      {
+       "node": "w04_crossed_LOD1",
+       "tris": 379
+      }
+     ],
+     "height": 1.91,
+     "impostor": 51
+    },
+    {
+     "pose": "clap",
+     "lods": [
+      {
+       "node": "w04_clap_LOD0",
+       "tris": 1196
+      },
+      {
+       "node": "w04_clap_LOD1",
+       "tris": 379
+      }
+     ],
+     "height": 1.91,
+     "impostor": 52
+    },
+    {
+     "pose": "flag",
+     "lods": [
+      {
+       "node": "w04_flag_LOD0",
+       "tris": 1236
+      },
+      {
+       "node": "w04_flag_LOD1",
+       "tris": 419
+      }
+     ],
+     "height": 2.58,
+     "impostor": 53
+    }
+   ],
+   "file": "people.glb"
+  },
+  {
+   "name": "w05",
+   "season": "winter",
+   "poses": [
+    {
+     "pose": "cheer1",
+     "lods": [
+      {
+       "node": "w05_cheer1_LOD0",
+       "tris": 1181
+      },
+      {
+       "node": "w05_cheer1_LOD1",
+       "tris": 379
+      }
+     ],
+     "height": 2.02,
+     "impostor": 54
+    },
+    {
+     "pose": "pockets",
+     "lods": [
+      {
+       "node": "w05_pockets_LOD0",
+       "tris": 1181
+      },
+      {
+       "node": "w05_pockets_LOD1",
+       "tris": 379
+      }
+     ],
+     "height": 1.83,
+     "impostor": 55
+    },
+    {
+     "pose": "phone",
+     "lods": [
+      {
+       "node": "w05_phone_LOD0",
+       "tris": 1205
+      },
+      {
+       "node": "w05_phone_LOD1",
+       "tris": 403
+      }
+     ],
+     "height": 1.83,
+     "impostor": 56
+    }
+   ],
+   "file": "people.glb"
+  },
+  {
+   "name": "w06",
+   "season": "winter",
+   "poses": [
+    {
+     "pose": "stand",
+     "lods": [
+      {
+       "node": "w06_stand_LOD0",
+       "tris": 1182
+      },
+      {
+       "node": "w06_stand_LOD1",
+       "tris": 378
+      }
+     ],
+     "height": 1.84,
+     "impostor": 57
+    },
+    {
+     "pose": "camera",
+     "lods": [
+      {
+       "node": "w06_camera_LOD0",
+       "tris": 1238
+      },
+      {
+       "node": "w06_camera_LOD1",
+       "tris": 402
+      }
+     ],
+     "height": 1.84,
+     "impostor": 58
+    },
+    {
+     "pose": "clap",
+     "lods": [
+      {
+       "node": "w06_clap_LOD0",
+       "tris": 1182
+      },
+      {
+       "node": "w06_clap_LOD1",
+       "tris": 378
+      }
+     ],
+     "height": 1.84,
+     "impostor": 59
+    }
+   ],
+   "file": "people.glb"
+  },
+  {
+   "name": "w07",
+   "season": "winter",
+   "poses": [
+    {
+     "pose": "hips",
+     "lods": [
+      {
+       "node": "w07_hips_LOD0",
+       "tris": 1196
+      },
+      {
+       "node": "w07_hips_LOD1",
+       "tris": 378
+      }
+     ],
+     "height": 1.89,
+     "impostor": 60
+    },
+    {
+     "pose": "cheer",
+     "lods": [
+      {
+       "node": "w07_cheer_LOD0",
+       "tris": 1196
+      },
+      {
+       "node": "w07_cheer_LOD1",
+       "tris": 378
+      }
+     ],
+     "height": 2.11,
+     "impostor": 61
+    },
+    {
+     "pose": "horn",
+     "lods": [
+      {
+       "node": "w07_horn_LOD0",
+       "tris": 1284
+      },
+      {
+       "node": "w07_horn_LOD1",
+       "tris": 402
+      }
+     ],
+     "height": 2.04,
+     "impostor": 62
+    }
+   ],
+   "file": "people.glb"
+  },
+  {
+   "name": "w08",
+   "season": "winter",
+   "poses": [
+    {
+     "pose": "stand",
+     "lods": [
+      {
+       "node": "w08_stand_LOD0",
+       "tris": 1190
+      },
+      {
+       "node": "w08_stand_LOD1",
+       "tris": 377
+      }
+     ],
+     "height": 1.82,
+     "impostor": 63
+    },
+    {
+     "pose": "clap",
+     "lods": [
+      {
+       "node": "w08_clap_LOD0",
+       "tris": 1190
+      },
+      {
+       "node": "w08_clap_LOD1",
+       "tris": 377
+      }
+     ],
+     "height": 1.82,
+     "impostor": 64
+    },
+    {
+     "pose": "cheer",
+     "lods": [
+      {
+       "node": "w08_cheer_LOD0",
+       "tris": 1190
+      },
+      {
+       "node": "w08_cheer_LOD1",
+       "tris": 377
+      }
+     ],
+     "height": 2.01,
+     "impostor": 65
+    }
+   ],
+   "file": "people.glb"
+  },
+  {
+   "name": "w09",
+   "season": "winter",
+   "poses": [
+    {
+     "pose": "crossed",
+     "lods": [
+      {
+       "node": "w09_crossed_LOD0",
+       "tris": 1182
+      },
+      {
+       "node": "w09_crossed_LOD1",
+       "tris": 378
+      }
+     ],
+     "height": 1.75,
+     "impostor": 66
+    },
+    {
+     "pose": "phone",
+     "lods": [
+      {
+       "node": "w09_phone_LOD0",
+       "tris": 1206
+      },
+      {
+       "node": "w09_phone_LOD1",
+       "tris": 402
+      }
+     ],
+     "height": 1.76,
+     "impostor": 67
+    },
+    {
+     "pose": "flag",
+     "lods": [
+      {
+       "node": "w09_flag_LOD0",
+       "tris": 1222
+      },
+      {
+       "node": "w09_flag_LOD1",
+       "tris": 418
+      }
+     ],
+     "height": 2.49,
+     "impostor": 68
+    }
+   ],
+   "file": "people.glb"
+  },
+  {
+   "name": "w10",
+   "season": "winter",
+   "poses": [
+    {
+     "pose": "pockets",
+     "lods": [
+      {
+       "node": "w10_pockets_LOD0",
+       "tris": 1196
+      },
+      {
+       "node": "w10_pockets_LOD1",
+       "tris": 378
+      }
+     ],
+     "height": 1.81,
+     "impostor": 69
+    },
+    {
+     "pose": "cheer1",
+     "lods": [
+      {
+       "node": "w10_cheer1_LOD0",
+       "tris": 1196
+      },
+      {
+       "node": "w10_cheer1_LOD1",
+       "tris": 378
+      }
+     ],
+     "height": 1.95,
+     "impostor": 70
+    },
+    {
+     "pose": "look",
+     "lods": [
+      {
+       "node": "w10_look_LOD0",
+       "tris": 1196
+      },
+      {
+       "node": "w10_look_LOD1",
+       "tris": 378
+      }
+     ],
+     "height": 1.82,
+     "impostor": 71
+    }
+   ],
+   "file": "people.glb"
+  },
+  {
+   "name": "w11",
+   "season": "winter",
+   "poses": [
+    {
+     "pose": "phone",
+     "lods": [
+      {
+       "node": "w11_phone_LOD0",
+       "tris": 1205
+      },
+      {
+       "node": "w11_phone_LOD1",
+       "tris": 403
+      }
+     ],
+     "height": 1.77,
+     "impostor": 72
+    },
+    {
+     "pose": "cheer",
+     "lods": [
+      {
+       "node": "w11_cheer_LOD0",
+       "tris": 1181
+      },
+      {
+       "node": "w11_cheer_LOD1",
+       "tris": 379
+      }
+     ],
+     "height": 2.02,
+     "impostor": 73
+    },
+    {
+     "pose": "stand",
+     "lods": [
+      {
+       "node": "w11_stand_LOD0",
+       "tris": 1181
+      },
+      {
+       "node": "w11_stand_LOD1",
+       "tris": 379
+      }
+     ],
+     "height": 1.77,
+     "impostor": 74
+    }
+   ],
+   "file": "people.glb"
+  },
+  {
+   "name": "m01",
+   "season": "marshal",
+   "poses": [
+    {
+     "pose": "stand",
+     "lods": [
+      {
+       "node": "m01_stand_LOD0",
+       "tris": 1173
+      },
+      {
+       "node": "m01_stand_LOD1",
+       "tris": 387
+      }
+     ],
+     "height": 1.84,
+     "impostor": 75
+    },
+    {
+     "pose": "marshal",
+     "lods": [
+      {
+       "node": "m01_marshal_LOD0",
+       "tris": 1213
+      },
+      {
+       "node": "m01_marshal_LOD1",
+       "tris": 427
+      }
+     ],
+     "height": 1.84,
+     "impostor": 76
+    },
+    {
+     "pose": "radio",
+     "lods": [
+      {
+       "node": "m01_radio_LOD0",
+       "tris": 1201
+      },
+      {
+       "node": "m01_radio_LOD1",
+       "tris": 415
+      }
+     ],
+     "height": 1.84,
+     "impostor": 77
+    }
+   ],
+   "file": "people.glb"
+  },
+  {
+   "name": "m02",
+   "season": "marshal",
+   "poses": [
+    {
+     "pose": "stand",
+     "lods": [
+      {
+       "node": "m02_stand_LOD0",
+       "tris": 1049
+      },
+      {
+       "node": "m02_stand_LOD1",
+       "tris": 329
+      }
+     ],
+     "height": 1.78,
+     "impostor": 78
+    },
+    {
+     "pose": "marshal",
+     "lods": [
+      {
+       "node": "m02_marshal_LOD0",
+       "tris": 1089
+      },
+      {
+       "node": "m02_marshal_LOD1",
+       "tris": 369
+      }
+     ],
+     "height": 1.78,
+     "impostor": 79
+    },
+    {
+     "pose": "operator",
+     "lods": [
+      {
+       "node": "m02_operator_LOD0",
+       "tris": 1049
+      },
+      {
+       "node": "m02_operator_LOD1",
+       "tris": 329
+      }
+     ],
+     "height": 1.77,
+     "impostor": 80
+    }
+   ],
+   "file": "people.glb"
+  }
+ ],
+ "impostors": {
+  "people": {
+   "color": "impostor_people_c.webp",
+   "normal": "impostor_people_n.webp",
+   "cols": 8,
+   "rows": 21,
+   "blocks": 4,
+   "cell": [
+    64,
+    128
+   ],
+   "variants": [
+    {
+     "name": "s01_stand",
+     "person": "s01",
+     "pose": "stand",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s01_cheer",
+     "person": "s01",
+     "pose": "cheer",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s01_look",
+     "person": "s01",
+     "pose": "look",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s02_crossed",
+     "person": "s02",
+     "pose": "crossed",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s02_cheer",
+     "person": "s02",
+     "pose": "cheer",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s02_phone",
+     "person": "s02",
+     "pose": "phone",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s03_hips",
+     "person": "s03",
+     "pose": "hips",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s03_camera",
+     "person": "s03",
+     "pose": "camera",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s03_clap",
+     "person": "s03",
+     "pose": "clap",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s04_pockets",
+     "person": "s04",
+     "pose": "pockets",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s04_horn",
+     "person": "s04",
+     "pose": "horn",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s04_cheer1",
+     "person": "s04",
+     "pose": "cheer1",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s05_stand",
+     "person": "s05",
+     "pose": "stand",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s05_phone",
+     "person": "s05",
+     "pose": "phone",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s05_cheer",
+     "person": "s05",
+     "pose": "cheer",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s06_crossed",
+     "person": "s06",
+     "pose": "crossed",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s06_clap",
+     "person": "s06",
+     "pose": "clap",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s06_look",
+     "person": "s06",
+     "pose": "look",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s07_camera",
+     "person": "s07",
+     "pose": "camera",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s07_pockets",
+     "person": "s07",
+     "pose": "pockets",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s07_flag",
+     "person": "s07",
+     "pose": "flag",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s08_cheer",
+     "person": "s08",
+     "pose": "cheer",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s08_hips",
+     "person": "s08",
+     "pose": "hips",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s08_phone",
+     "person": "s08",
+     "pose": "phone",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s09_stand",
+     "person": "s09",
+     "pose": "stand",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s09_cheer",
+     "person": "s09",
+     "pose": "cheer",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s09_phone",
+     "person": "s09",
+     "pose": "phone",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s10_clap",
+     "person": "s10",
+     "pose": "clap",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s10_crossed",
+     "person": "s10",
+     "pose": "crossed",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s10_flag",
+     "person": "s10",
+     "pose": "flag",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s11_look",
+     "person": "s11",
+     "pose": "look",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s11_cheer1",
+     "person": "s11",
+     "pose": "cheer1",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s11_hips",
+     "person": "s11",
+     "pose": "hips",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s12_phone",
+     "person": "s12",
+     "pose": "phone",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s12_cheer",
+     "person": "s12",
+     "pose": "cheer",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s12_pockets",
+     "person": "s12",
+     "pose": "pockets",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s13_crossed",
+     "person": "s13",
+     "pose": "crossed",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s13_flag",
+     "person": "s13",
+     "pose": "flag",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s13_clap",
+     "person": "s13",
+     "pose": "clap",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s14_stand",
+     "person": "s14",
+     "pose": "stand",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s14_camera",
+     "person": "s14",
+     "pose": "camera",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "s14_cheer",
+     "person": "s14",
+     "pose": "cheer",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w01_stand",
+     "person": "w01",
+     "pose": "stand",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w01_cheer",
+     "person": "w01",
+     "pose": "cheer",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w01_horn",
+     "person": "w01",
+     "pose": "horn",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w02_pockets",
+     "person": "w02",
+     "pose": "pockets",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w02_crossed",
+     "person": "w02",
+     "pose": "crossed",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w02_camera",
+     "person": "w02",
+     "pose": "camera",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w03_look",
+     "person": "w03",
+     "pose": "look",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w03_cheer",
+     "person": "w03",
+     "pose": "cheer",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w03_phone",
+     "person": "w03",
+     "pose": "phone",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w04_crossed",
+     "person": "w04",
+     "pose": "crossed",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w04_clap",
+     "person": "w04",
+     "pose": "clap",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w04_flag",
+     "person": "w04",
+     "pose": "flag",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w05_cheer1",
+     "person": "w05",
+     "pose": "cheer1",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w05_pockets",
+     "person": "w05",
+     "pose": "pockets",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w05_phone",
+     "person": "w05",
+     "pose": "phone",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w06_stand",
+     "person": "w06",
+     "pose": "stand",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w06_camera",
+     "person": "w06",
+     "pose": "camera",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w06_clap",
+     "person": "w06",
+     "pose": "clap",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w07_hips",
+     "person": "w07",
+     "pose": "hips",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w07_cheer",
+     "person": "w07",
+     "pose": "cheer",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w07_horn",
+     "person": "w07",
+     "pose": "horn",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w08_stand",
+     "person": "w08",
+     "pose": "stand",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w08_clap",
+     "person": "w08",
+     "pose": "clap",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w08_cheer",
+     "person": "w08",
+     "pose": "cheer",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w09_crossed",
+     "person": "w09",
+     "pose": "crossed",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w09_phone",
+     "person": "w09",
+     "pose": "phone",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w09_flag",
+     "person": "w09",
+     "pose": "flag",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w10_pockets",
+     "person": "w10",
+     "pose": "pockets",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w10_cheer1",
+     "person": "w10",
+     "pose": "cheer1",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w10_look",
+     "person": "w10",
+     "pose": "look",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w11_phone",
+     "person": "w11",
+     "pose": "phone",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w11_cheer",
+     "person": "w11",
+     "pose": "cheer",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "w11_stand",
+     "person": "w11",
+     "pose": "stand",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "m01_stand",
+     "person": "m01",
+     "pose": "stand",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "m01_marshal",
+     "person": "m01",
+     "pose": "marshal",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "m01_radio",
+     "person": "m01",
+     "pose": "radio",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "m02_stand",
+     "person": "m02",
+     "pose": "stand",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "m02_marshal",
+     "person": "m02",
+     "pose": "marshal",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    },
+    {
+     "name": "m02_operator",
+     "person": "m02",
+     "pose": "operator",
+     "width": 1.36,
+     "height": 2.72,
+     "y0": -0.04
+    }
+   ],
+   "note": "variant i sits in row floor(i/4) and block i%4; a block is 8 azimuth columns, column k = seen from azimuth k*45 deg (k 0 = face); normal RG = view-space xy, B = AO"
+  }
+ },
+ "extra_nodes": [
+  "gantry_finish_screen_B",
+  "gantry_finish_screen_F"
+ ],
+ "total_bytes": 6509316
+}

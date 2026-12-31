@@ -1,0 +1,95 @@
+{
+  "version": "1.6.0",
+  "history": [
+    {
+      "version": "1.6.0",
+      "date": "2026-12-31",
+      "title": "Strecken-Abwechslung im Wald: zwei animierte Wasserfälle mit Nebel und Wasserfall-Rauschen",
+      "changes": [
+        "Login- und Registrieren-Bildschirm ist jetzt der erste Bildschirm beim Start (Passkey/Face ID, Benutzername & Passwort oder Weiter als Gast); danach erst die Auswahl World Race oder World Race Kids.",
+        "Sprachwechsel behebt gleichzeitig spielende Stimmen: englische Warteschlange wird beim Wechsel auf Deutsch sofort gestoppt und direkte englische Sample-Aufrufe sind blockiert, solange eine andere Sprache gewählt ist.",
+        "Schadensstufe „Hybrid“ ist für neue Spieler auf allen Geräten Standard (im Einstellungsmenü weiterhin „Full“, „Reduced“ und „Off“ wählbar); reale System-TTS-Stimmen werden bevorzugt und sind pro Sprache frei wählbar.",
+        "Strecken-Abwechslung im Wald: zwei animierte Wasserfälle mit Nebel und Wasserfall-Rauschen, skandinavisches Dorf mit Häusern und Zäunen entlang der Straße, zwei Lichtungen mit Kühen, Blumen und Hütten, markierte Wasserdurchfahrten mit Spritzwasser (keine zusätzlichen Kollisionen, Originalstrecken-Physik unverändert).",
+        "Sound & Immersion: Touch-Audio-Unlock repariert (AudioContext startet und erholt sich nach Suspend), AAC/.m4a-Fallback falls Safari OGG nicht dekodieren kann, Walkie-Talkie-Funkfilter für die Beifahrer-Stimme mit PTT-Klicks und Rauschen, Fahrtwind ab ~32 km/h.",
+        "Beifahrer-Stimme & TTS: Stimmen-Dropdown pro Sprache (Deutsch, Französisch, Italienisch, Spanisch, Englisch), 3 Stimmstile (Rallye-Beifahrer, ruhig/tief, hell/aufgeregt), schnellere energischere Aussprache und Funk-Effekt-Schalter; Englisch optional auch mit System-TTS-Stimme.",
+        "Schaden & Bedienung: neue Schadensstufe „Hybrid“ (Karosserie verformt sich, aber Motor, Bremsen und Lenkung fallen nicht mehr aus; auf Mobilgeräten Standard), Button zum sofortigen Reparieren des Autos und Button für kompletten Strecken-Neustart (Desktop auch Taste T bzw. Shift+R), Schaltung Auto/Manuell per Knopf und +/− Schalttasten im manuellen Modus, sichtbarer Vollbild-Knopf.",
+        "iPhone/iPad-Layout & Vollbild: Touch-Buttons dynamisch am sichtbaren VisualViewport verankert (Safari-Adressleiste schneidet keine Knöpfe mehr ab) und kollisionsfrei gegen Uhr, Tacho, Streifen und Pace Notes platziert; Top-Knöpfe links/rechts neben den Pace Notes statt in der Mitte.",
+        "Modus-Auswahl & Dialoge: Sprachleiste einzeilig (DE/FR/IT/ES/EN auf schmalen Displays), sichere Zentrierung ohne abgeschnittenen oberen Rand, kompakte Karten für Hoch- und Querformat, sicherer Scroll-Rahmen für Sprachdialog und Kids-Zielscreen.",
+        "Login in World Race Kids: Konto/Login-Button im Kids-Menü und auf dem Kids-Zielscreen sowie Bestenlisten-Knopf; Login-Modal liegt jetzt über dem Kids-Menü und der Modus-Auswahl.",
+        "Optik & Performance: neue Arcade-Optik mit lokal gehosteter Russo-One-Headline-Schrift, Rennfarben und Bestzeit-Trophäe; neues Grafikprofil „Mobile“ (ohne MSAA/AO/Volumetric/DOF, Pixeldichte gedeckelt, keine Vollbild-Shader-Vorkompilierung beim Start, kein Vollbild-Blur über dem WebGL-Canvas) zur Vermeidung von iPhone-Framerate-Einbrüchen und Safari-Speicher-Abstürzen.",
+        "Besserer Cache: neue _headers-Regeln für Audio, Himmel, Schriften, Kids-Bilder und gehashte JS-Bundles (HTML revalidiert immer); große Modelle >= 150 KB liegen zusätzlich in der Browser-Cache-API mit Byte-Längenprüfung (zweiter Ladevorgang nahezu ohne Netzwerkverkehr).",
+        "Pflicht-Release-Gate vor jedem Deploy: automatisierte Prüfung mit isoliertem Wrangler/KV (Cache, Stabilität/Reload-Schleife, Audio-Fallback, 8-Geräte-Screen-Audit, Kids-Login, Sprachen, Cloud/Touch und Referenz-Regression) sowie nicht-destruktiver Live-Smoke-Test."
+      ]
+    },
+    {
+      "version": "1.5.0",
+      "date": "2026-12-31",
+      "title": "Semantische Versionierung & Versionshistorie",
+      "changes": [
+        "Versionsnummer (SemVer MAJOR.MINOR.PATCH) zentral gepflegt und mit package.json synchronisiert.",
+        "Versionsanzeige bereits im Ladebildschirm sowie im Absturzdialog („The game has stopped“).",
+        "Versionsnummer im Credits-Fenster und neue Versionshistorie mit Datum und allen Änderungen je Version.",
+        "Automatisches Bump-Skript für jedes Update (patch / minor / major) plus automatischer Konsistenz- und Browser-Test.",
+        "Versions-Badge auf der Start-Auswahl und im Kids-Menü zum direkten Öffnen der Versionshistorie."
+      ]
+    },
+    {
+      "version": "1.4.0",
+      "date": "2026-12-31",
+      "title": "Sprachauswahl & mehrsprachige Stimme",
+      "changes": [
+        "Sprachauswahl (Deutsch, Französisch, Italiano, Español, English) direkt beim Laden, auf der Start-Karte und im Kids-Menü.",
+        "Beifahrer-Stimme und Spiel-Ansagen in Deutsch, Französisch, Italienisch und Spanisch per lokaler Systemstimme (offline, kostenlos); Englisch weiterhin Originalaufnahme.",
+        "Übersetzung aller 299 Stimm-Schlüssel inklusive Kurvenstärken, Ziehungen, Metern und Start-/Ziel-Rufen.",
+        "Übersetzte Hauptmenüs, Einstellungen, Pausen- und Ergebnis-Begriffe inklusive „Stimme testen“-Knopf im Sprachdialog.",
+        "Robuste Sprachwarteschlange mit Watchdog und Abbruch beim Pausieren."
+      ]
+    },
+    {
+      "version": "1.3.0",
+      "date": "2026-12-31",
+      "title": "Mario-Kart-Look für World Race Kids",
+      "changes": [
+        "Bunter, glänzender Kart-Look mit kräftigen Farben und Cartoon-Puffwolken am Himmel.",
+        "Regenbogen-Start- und Zieltore mit schwarz-weißem Karomuster über der Straße.",
+        "Rotierende Regenbogen-?-Itemboxen: Einsammeln gibt Turbo-Boost (~2,8 s), Jingle und TURBO-Banner; Boxen erscheinen nach 8 s neu.",
+        "Goldene rotierende Münzen zum Einsammeln mit Münzzähler im Kids-HUD und Münzklang.",
+        "Umschalter für den Kart-Look im Kids-Menü; klassischer Modus bleibt exakt unverändert."
+      ]
+    },
+    {
+      "version": "1.2.0",
+      "date": "2026-12-31",
+      "title": "World Race Kids & iPhone/iPad-Steuerung",
+      "changes": [
+        "Modus-Auswahl beim Laden zwischen World Race und World Race Kids.",
+        "Kids-Bildmenü mit 3 sonnigen Strecken (Bayerische Alpen, Colombo–Galle, Wald) und eigenem Kind-Startbildschirm sowie Zielbildschirm.",
+        "Kids-Fahrhilfen: Auto-Gas, Smart-Steering-Linienführung mit Kurvenabbremung, keine Zeitstrafen und Auto-Rettung.",
+        "Touch-Steuerung für iPhone/iPad mit nativen Touch Events und Multi-Touch (Lenker, GAS/Bremse unten rechts, Tacho verschoben) sowie direkter schneller Touch-Lenkkurve.",
+        "Großer Spiel-starten-Button, überlappungsfreie Platzierung der Bedienkarten, Vollbild-Hilfe und deutscher Hinweis im Absturzdialog."
+      ]
+    },
+    {
+      "version": "1.1.0",
+      "date": "2026-12-31",
+      "title": "Konten, Cloud-Spielstände & Bestenlisten",
+      "changes": [
+        "Konto-System über Cloudflare Worker mit Workers KV: Registrierung und Login per Passkey (Face ID / Touch ID), Benutzername & Passwort oder als Gast.",
+        "Cloud-Spielstände speichern, laden und löschen (bis zu 20 pro Spieler).",
+        "Automatischer Eintrag beendeter Läufe in die gemeinsamen Bestenlisten pro Strecke und Richtung.",
+        "Globale und persönliche Statistiken (Läufe, Distanz, Fahrzeit, Bestzeiten und letzte Läufe)."
+      ]
+    },
+    {
+      "version": "1.0.0",
+      "date": "2026-12-30",
+      "title": "World Race – erste Live-Version",
+      "changes": [
+        "Umbenennung in World Race auf c9n.app und www.c9n.app; Credits & Impressum mit Links auf danieljordan.de.",
+        "Zwei neue Level: Bavarian Alps (127 Kühe oben auf der Alm, Chalets, Alpenpanorama, Alpenglühen) und Colombo–Galle in Sri Lanka (Meer, Brandung, Palmen, Bootslife, Leuchtturm).",
+        "Neue detaillierte Tuk-Tuks (geschwungene Front, Stoffdach, Fahrer und Mitfahrer) und schnelle sri-lankische Expressbusse mit echtem Überholen.",
+        "Linksverkehr mit über 150 Fahrzeugen; Fahrphysik, Optik und Schaden im Vergleich gegen das Original bei jeweils 100,0 Punkten."
+      ]
+    }
+  ]
+}

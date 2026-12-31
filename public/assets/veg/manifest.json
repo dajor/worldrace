@@ -1,0 +1,1853 @@
+{
+ "units": "metres, +Y up, origin at ground",
+ "vertex_colour": "COLOR_0 is data: R ambient occlusion, G wind weight (rocks/deadwood/moss: cover mask for moss or snow), B per-card random on leaf_*, snow mask on bark_<tree>",
+ "alpha_cutoff": 0.4,
+ "reference_shader": "tools/veg/veglib.js",
+ "files": {
+  "spruce.glb": {
+   "bytes": 3842812,
+   "materials": [
+    "leaf_spruce",
+    "bark_spruce",
+    "leaf_spruce_snow"
+   ],
+   "textures": [
+    {
+     "size": [
+      2048,
+      2048
+     ],
+     "bytes": 604830
+    },
+    {
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 107002
+    },
+    {
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 119522
+    },
+    {
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 58408
+    },
+    {
+     "size": [
+      2048,
+      2048
+     ],
+     "bytes": 469112
+    },
+    {
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 100380
+    }
+   ]
+  },
+  "pine.glb": {
+   "bytes": 4028036,
+   "materials": [
+    "leaf_pine",
+    "bark_pine",
+    "leaf_pine_snow"
+   ],
+   "textures": [
+    {
+     "size": [
+      2048,
+      2048
+     ],
+     "bytes": 508622
+    },
+    {
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 93236
+    },
+    {
+     "size": [
+      1536,
+      1024
+     ],
+     "bytes": 237760
+    },
+    {
+     "size": [
+      768,
+      512
+     ],
+     "bytes": 48926
+    },
+    {
+     "size": [
+      2048,
+      2048
+     ],
+     "bytes": 440160
+    },
+    {
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 93368
+    }
+   ]
+  },
+  "birch.glb": {
+   "bytes": 1686428,
+   "materials": [
+    "leaf_birch",
+    "bark_birch"
+   ],
+   "textures": [
+    {
+     "size": [
+      2048,
+      2048
+     ],
+     "bytes": 420530
+    },
+    {
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 125866
+    },
+    {
+     "size": [
+      1792,
+      1024
+     ],
+     "bytes": 101324
+    },
+    {
+     "size": [
+      896,
+      512
+     ],
+     "bytes": 31026
+    }
+   ]
+  },
+  "undergrowth.glb": {
+   "bytes": 433296,
+   "materials": [
+    "leaf_under",
+    "rock_moss"
+   ],
+   "textures": [
+    {
+     "size": [
+      2048,
+      1024
+     ],
+     "bytes": 251080
+    },
+    {
+     "size": [
+      1024,
+      512
+     ],
+     "bytes": 40702
+    },
+    {
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 31400
+    },
+    {
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 44052
+    }
+   ]
+  },
+  "rocks.glb": {
+   "bytes": 1356876,
+   "materials": [
+    "rock_boulder",
+    "rock_face_a",
+    "rock_face_b",
+    "rock_cliff_a"
+   ],
+   "textures": [
+    {
+     "size": [
+      2048,
+      2048
+     ],
+     "bytes": 224086
+    },
+    {
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 120478
+    },
+    {
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 98060
+    },
+    {
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 38004
+    },
+    {
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 105046
+    },
+    {
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 41450
+    },
+    {
+     "size": [
+      2048,
+      2048
+     ],
+     "bytes": 250106
+    },
+    {
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 80780
+    }
+   ]
+  },
+  "deadwood.glb": {
+   "bytes": 563584,
+   "materials": [
+    "bark_stump_a",
+    "bark_log_a",
+    "bark_log_b",
+    "bark_branch"
+   ],
+   "textures": [
+    {
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 118052
+    },
+    {
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 65506
+    },
+    {
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 87318
+    },
+    {
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 40296
+    },
+    {
+     "size": [
+      1024,
+      1024
+     ],
+     "bytes": 41344
+    },
+    {
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 41312
+    },
+    {
+     "size": [
+      512,
+      512
+     ],
+     "bytes": 31690
+    },
+    {
+     "size": [
+      256,
+      256
+     ],
+     "bytes": 14986
+    }
+   ]
+  },
+  "impostor_birch_c.webp": {
+   "bytes": 490826,
+   "size": [
+    2112,
+    1536
+   ]
+  },
+  "impostor_birch_n.webp": {
+   "bytes": 64400,
+   "size": [
+    1056,
+    768
+   ]
+  },
+  "impostor_pine_c.webp": {
+   "bytes": 256678,
+   "size": [
+    1664,
+    1536
+   ]
+  },
+  "impostor_pine_n.webp": {
+   "bytes": 39344,
+   "size": [
+    832,
+    768
+   ]
+  },
+  "impostor_pine_snow_c.webp": {
+   "bytes": 326810,
+   "size": [
+    1664,
+    1536
+   ]
+  },
+  "impostor_pine_snow_n.webp": {
+   "bytes": 42728,
+   "size": [
+    832,
+    768
+   ]
+  },
+  "impostor_spruce_c.webp": {
+   "bytes": 268132,
+   "size": [
+    1152,
+    1536
+   ]
+  },
+  "impostor_spruce_n.webp": {
+   "bytes": 40910,
+   "size": [
+    576,
+    768
+   ]
+  },
+  "impostor_spruce_snow_c.webp": {
+   "bytes": 441672,
+   "size": [
+    1088,
+    1536
+   ]
+  },
+  "impostor_spruce_snow_n.webp": {
+   "bytes": 45196,
+   "size": [
+    544,
+    768
+   ]
+  },
+  "moss_tile.webp": {
+   "bytes": 31400,
+   "size": [
+    512,
+    512
+   ]
+  },
+  "moss_tile_n.webp": {
+   "bytes": 44052,
+   "size": [
+    512,
+    512
+   ]
+  }
+ },
+ "trees": [
+  {
+   "name": "pine_a",
+   "species": "pine",
+   "snow": false,
+   "file": "pine.glb",
+   "height": 20.5,
+   "trunk_radius": 0.188,
+   "crown_radius": 3.29,
+   "crown_base": 6.76,
+   "lods": [
+    {
+     "node": "pine_a_LOD0",
+     "tris": 9094
+    },
+    {
+     "node": "pine_a_LOD1",
+     "tris": 726
+    }
+   ],
+   "solid": true,
+   "impostor": {
+    "atlas": "pine",
+    "row": 0,
+    "width": 8.43,
+    "height": 20.75,
+    "y0": -0.05
+   }
+  },
+  {
+   "name": "pine_b",
+   "species": "pine",
+   "snow": false,
+   "file": "pine.glb",
+   "height": 17.0,
+   "trunk_radius": 0.159,
+   "crown_radius": 2.87,
+   "crown_base": 5.62,
+   "lods": [
+    {
+     "node": "pine_b_LOD0",
+     "tris": 9464
+    },
+    {
+     "node": "pine_b_LOD1",
+     "tris": 742
+    }
+   ],
+   "solid": true,
+   "impostor": {
+    "atlas": "pine",
+    "row": 1,
+    "width": 7.008,
+    "height": 17.25,
+    "y0": -0.05
+   }
+  },
+  {
+   "name": "pine_c",
+   "species": "pine",
+   "snow": false,
+   "file": "pine.glb",
+   "height": 23.0,
+   "trunk_radius": 0.209,
+   "crown_radius": 2.85,
+   "crown_base": 8.82,
+   "lods": [
+    {
+     "node": "pine_c_LOD0",
+     "tris": 7816
+    },
+    {
+     "node": "pine_c_LOD1",
+     "tris": 660
+    }
+   ],
+   "solid": true,
+   "impostor": {
+    "atlas": "pine",
+    "row": 2,
+    "width": 9.445,
+    "height": 23.25,
+    "y0": -0.05
+   }
+  },
+  {
+   "name": "pine_snow_a",
+   "species": "pine",
+   "snow": true,
+   "file": "pine.glb",
+   "height": 20.5,
+   "trunk_radius": 0.188,
+   "crown_radius": 3.37,
+   "crown_base": 6.78,
+   "lods": [
+    {
+     "node": "pine_snow_a_LOD0",
+     "tris": 9984
+    },
+    {
+     "node": "pine_snow_a_LOD1",
+     "tris": 1054
+    }
+   ],
+   "solid": true,
+   "impostor": {
+    "atlas": "pine_snow",
+    "row": 0,
+    "width": 8.43,
+    "height": 20.75,
+    "y0": -0.05
+   }
+  },
+  {
+   "name": "pine_snow_b",
+   "species": "pine",
+   "snow": true,
+   "file": "pine.glb",
+   "height": 17.0,
+   "trunk_radius": 0.159,
+   "crown_radius": 2.92,
+   "crown_base": 6.1,
+   "lods": [
+    {
+     "node": "pine_snow_b_LOD0",
+     "tris": 10410
+    },
+    {
+     "node": "pine_snow_b_LOD1",
+     "tris": 1086
+    }
+   ],
+   "solid": true,
+   "impostor": {
+    "atlas": "pine_snow",
+    "row": 1,
+    "width": 7.008,
+    "height": 17.25,
+    "y0": -0.05
+   }
+  },
+  {
+   "name": "pine_snow_c",
+   "species": "pine",
+   "snow": true,
+   "file": "pine.glb",
+   "height": 23.0,
+   "trunk_radius": 0.209,
+   "crown_radius": 2.92,
+   "crown_base": 8.95,
+   "lods": [
+    {
+     "node": "pine_snow_c_LOD0",
+     "tris": 8574
+    },
+    {
+     "node": "pine_snow_c_LOD1",
+     "tris": 940
+    }
+   ],
+   "solid": true,
+   "impostor": {
+    "atlas": "pine_snow",
+    "row": 2,
+    "width": 9.445,
+    "height": 23.25,
+    "y0": -0.05
+   }
+  },
+  {
+   "name": "spruce_a",
+   "species": "spruce",
+   "snow": false,
+   "file": "spruce.glb",
+   "height": 19.0,
+   "trunk_radius": 0.179,
+   "crown_radius": 2.3,
+   "crown_base": 0.12,
+   "lods": [
+    {
+     "node": "spruce_a_LOD0",
+     "tris": 9154
+    },
+    {
+     "node": "spruce_a_LOD1",
+     "tris": 1392
+    }
+   ],
+   "solid": true,
+   "impostor": {
+    "atlas": "spruce",
+    "row": 0,
+    "width": 5.414,
+    "height": 19.25,
+    "y0": -0.05
+   }
+  },
+  {
+   "name": "spruce_b",
+   "species": "spruce",
+   "snow": false,
+   "file": "spruce.glb",
+   "height": 14.5,
+   "trunk_radius": 0.14,
+   "crown_radius": 1.9,
+   "crown_base": -0.36,
+   "lods": [
+    {
+     "node": "spruce_b_LOD0",
+     "tris": 5924
+    },
+    {
+     "node": "spruce_b_LOD1",
+     "tris": 1024
+    }
+   ],
+   "solid": true,
+   "impostor": {
+    "atlas": "spruce",
+    "row": 1,
+    "width": 4.148,
+    "height": 14.75,
+    "y0": -0.05
+   }
+  },
+  {
+   "name": "spruce_c",
+   "species": "spruce",
+   "snow": false,
+   "file": "spruce.glb",
+   "height": 23.0,
+   "trunk_radius": 0.214,
+   "crown_radius": 2.02,
+   "crown_base": 2.99,
+   "lods": [
+    {
+     "node": "spruce_c_LOD0",
+     "tris": 7870
+    },
+    {
+     "node": "spruce_c_LOD1",
+     "tris": 1334
+    }
+   ],
+   "solid": true,
+   "impostor": {
+    "atlas": "spruce",
+    "row": 2,
+    "width": 6.539,
+    "height": 23.25,
+    "y0": -0.05
+   }
+  },
+  {
+   "name": "spruce_snow_a",
+   "species": "spruce",
+   "snow": true,
+   "file": "spruce.glb",
+   "height": 19.0,
+   "trunk_radius": 0.179,
+   "crown_radius": 2.15,
+   "crown_base": -0.12,
+   "lods": [
+    {
+     "node": "spruce_snow_a_LOD0",
+     "tris": 9210
+    },
+    {
+     "node": "spruce_snow_a_LOD1",
+     "tris": 2084
+    }
+   ],
+   "solid": true,
+   "impostor": {
+    "atlas": "spruce_snow",
+    "row": 0,
+    "width": 5.113,
+    "height": 19.25,
+    "y0": -0.05
+   }
+  },
+  {
+   "name": "spruce_snow_b",
+   "species": "spruce",
+   "snow": true,
+   "file": "spruce.glb",
+   "height": 14.5,
+   "trunk_radius": 0.14,
+   "crown_radius": 1.78,
+   "crown_base": -0.58,
+   "lods": [
+    {
+     "node": "spruce_snow_b_LOD0",
+     "tris": 6242
+    },
+    {
+     "node": "spruce_snow_b_LOD1",
+     "tris": 1542
+    }
+   ],
+   "solid": true,
+   "impostor": {
+    "atlas": "spruce_snow",
+    "row": 1,
+    "width": 3.918,
+    "height": 14.75,
+    "y0": -0.05
+   }
+  },
+  {
+   "name": "spruce_snow_c",
+   "species": "spruce",
+   "snow": true,
+   "file": "spruce.glb",
+   "height": 23.0,
+   "trunk_radius": 0.214,
+   "crown_radius": 1.92,
+   "crown_base": 2.97,
+   "lods": [
+    {
+     "node": "spruce_snow_c_LOD0",
+     "tris": 8240
+    },
+    {
+     "node": "spruce_snow_c_LOD1",
+     "tris": 1952
+    }
+   ],
+   "solid": true,
+   "impostor": {
+    "atlas": "spruce_snow",
+    "row": 2,
+    "width": 6.176,
+    "height": 23.25,
+    "y0": -0.05
+   }
+  },
+  {
+   "name": "birch_a",
+   "species": "birch",
+   "snow": false,
+   "file": "birch.glb",
+   "height": 16.0,
+   "trunk_radius": 0.133,
+   "crown_radius": 2.84,
+   "crown_base": 3.88,
+   "lods": [
+    {
+     "node": "birch_a_LOD0",
+     "tris": 7676
+    },
+    {
+     "node": "birch_a_LOD1",
+     "tris": 544
+    }
+   ],
+   "solid": true,
+   "impostor": {
+    "atlas": "birch",
+    "row": 0,
+    "width": 8.379,
+    "height": 16.25,
+    "y0": -0.05
+   }
+  },
+  {
+   "name": "birch_b",
+   "species": "birch",
+   "snow": false,
+   "file": "birch.glb",
+   "height": 12.5,
+   "trunk_radius": 0.108,
+   "crown_radius": 2.75,
+   "crown_base": 2.07,
+   "lods": [
+    {
+     "node": "birch_b_LOD0",
+     "tris": 6828
+    },
+    {
+     "node": "birch_b_LOD1",
+     "tris": 512
+    }
+   ],
+   "solid": true,
+   "impostor": {
+    "atlas": "birch",
+    "row": 1,
+    "width": 6.574,
+    "height": 12.75,
+    "y0": -0.05
+   }
+  },
+  {
+   "name": "birch_c",
+   "species": "birch",
+   "snow": false,
+   "file": "birch.glb",
+   "height": 18.5,
+   "trunk_radius": 0.151,
+   "crown_radius": 3.03,
+   "crown_base": 6.15,
+   "lods": [
+    {
+     "node": "birch_c_LOD0",
+     "tris": 7376
+    },
+    {
+     "node": "birch_c_LOD1",
+     "tris": 532
+    }
+   ],
+   "solid": true,
+   "impostor": {
+    "atlas": "birch",
+    "row": 2,
+    "width": 9.668,
+    "height": 18.75,
+    "y0": -0.05
+   }
+  }
+ ],
+ "saplings": [
+  {
+   "name": "pine_sap_a",
+   "species": "pine",
+   "snow": false,
+   "file": "pine.glb",
+   "height": 1.3,
+   "trunk_radius": 0.016,
+   "crown_radius": 0.48,
+   "lods": [
+    {
+     "node": "pine_sap_a_LOD0",
+     "tris": 404
+    },
+    {
+     "node": "pine_sap_a_LOD1",
+     "tris": 164
+    }
+   ],
+   "solid": false
+  },
+  {
+   "name": "pine_sap_b",
+   "species": "pine",
+   "snow": false,
+   "file": "pine.glb",
+   "height": 2.8,
+   "trunk_radius": 0.031,
+   "crown_radius": 0.79,
+   "lods": [
+    {
+     "node": "pine_sap_b_LOD0",
+     "tris": 764
+    },
+    {
+     "node": "pine_sap_b_LOD1",
+     "tris": 496
+    }
+   ],
+   "solid": false
+  },
+  {
+   "name": "pine_sap_c",
+   "species": "pine",
+   "snow": false,
+   "file": "pine.glb",
+   "height": 5.4,
+   "trunk_radius": 0.055,
+   "crown_radius": 1.2,
+   "lods": [
+    {
+     "node": "pine_sap_c_LOD0",
+     "tris": 1476
+    },
+    {
+     "node": "pine_sap_c_LOD1",
+     "tris": 1120
+    }
+   ],
+   "solid": true
+  },
+  {
+   "name": "pine_snow_sap_a",
+   "species": "pine",
+   "snow": true,
+   "file": "pine.glb",
+   "height": 1.3,
+   "trunk_radius": 0.016,
+   "crown_radius": 0.53,
+   "lods": [
+    {
+     "node": "pine_snow_sap_a_LOD0",
+     "tris": 484
+    },
+    {
+     "node": "pine_snow_sap_a_LOD1",
+     "tris": 220
+    }
+   ],
+   "solid": false
+  },
+  {
+   "name": "pine_snow_sap_b",
+   "species": "pine",
+   "snow": true,
+   "file": "pine.glb",
+   "height": 2.8,
+   "trunk_radius": 0.031,
+   "crown_radius": 0.88,
+   "lods": [
+    {
+     "node": "pine_snow_sap_b_LOD0",
+     "tris": 922
+    },
+    {
+     "node": "pine_snow_sap_b_LOD1",
+     "tris": 602
+    }
+   ],
+   "solid": false
+  },
+  {
+   "name": "pine_snow_sap_c",
+   "species": "pine",
+   "snow": true,
+   "file": "pine.glb",
+   "height": 5.4,
+   "trunk_radius": 0.055,
+   "crown_radius": 1.35,
+   "lods": [
+    {
+     "node": "pine_snow_sap_c_LOD0",
+     "tris": 1904
+    },
+    {
+     "node": "pine_snow_sap_c_LOD1",
+     "tris": 1408
+    }
+   ],
+   "solid": true
+  },
+  {
+   "name": "spruce_sap_a",
+   "species": "spruce",
+   "snow": false,
+   "file": "spruce.glb",
+   "height": 1.35,
+   "trunk_radius": 0.017,
+   "crown_radius": 0.69,
+   "lods": [
+    {
+     "node": "spruce_sap_a_LOD0",
+     "tris": 502
+    },
+    {
+     "node": "spruce_sap_a_LOD1",
+     "tris": 200
+    }
+   ],
+   "solid": false
+  },
+  {
+   "name": "spruce_sap_b",
+   "species": "spruce",
+   "snow": false,
+   "file": "spruce.glb",
+   "height": 2.9,
+   "trunk_radius": 0.032,
+   "crown_radius": 1.05,
+   "lods": [
+    {
+     "node": "spruce_sap_b_LOD0",
+     "tris": 896
+    },
+    {
+     "node": "spruce_sap_b_LOD1",
+     "tris": 400
+    }
+   ],
+   "solid": false
+  },
+  {
+   "name": "spruce_sap_c",
+   "species": "spruce",
+   "snow": false,
+   "file": "spruce.glb",
+   "height": 5.6,
+   "trunk_radius": 0.057,
+   "crown_radius": 1.76,
+   "lods": [
+    {
+     "node": "spruce_sap_c_LOD0",
+     "tris": 1154
+    },
+    {
+     "node": "spruce_sap_c_LOD1",
+     "tris": 470
+    }
+   ],
+   "solid": true
+  },
+  {
+   "name": "spruce_snow_sap_a",
+   "species": "spruce",
+   "snow": true,
+   "file": "spruce.glb",
+   "height": 1.35,
+   "trunk_radius": 0.017,
+   "crown_radius": 0.7,
+   "lods": [
+    {
+     "node": "spruce_snow_sap_a_LOD0",
+     "tris": 506
+    },
+    {
+     "node": "spruce_snow_sap_a_LOD1",
+     "tris": 304
+    }
+   ],
+   "solid": false
+  },
+  {
+   "name": "spruce_snow_sap_b",
+   "species": "spruce",
+   "snow": true,
+   "file": "spruce.glb",
+   "height": 2.9,
+   "trunk_radius": 0.032,
+   "crown_radius": 1.07,
+   "lods": [
+    {
+     "node": "spruce_snow_sap_b_LOD0",
+     "tris": 884
+    },
+    {
+     "node": "spruce_snow_sap_b_LOD1",
+     "tris": 660
+    }
+   ],
+   "solid": false
+  },
+  {
+   "name": "spruce_snow_sap_c",
+   "species": "spruce",
+   "snow": true,
+   "file": "spruce.glb",
+   "height": 5.6,
+   "trunk_radius": 0.057,
+   "crown_radius": 1.72,
+   "lods": [
+    {
+     "node": "spruce_snow_sap_c_LOD0",
+     "tris": 1338
+    },
+    {
+     "node": "spruce_snow_sap_c_LOD1",
+     "tris": 776
+    }
+   ],
+   "solid": true
+  },
+  {
+   "name": "birch_sap_a",
+   "species": "birch",
+   "snow": false,
+   "file": "birch.glb",
+   "height": 2.4,
+   "trunk_radius": 0.019,
+   "crown_radius": 0.68,
+   "lods": [
+    {
+     "node": "birch_sap_a_LOD0",
+     "tris": 776
+    },
+    {
+     "node": "birch_sap_a_LOD1",
+     "tris": 424
+    }
+   ],
+   "solid": false
+  },
+  {
+   "name": "birch_sap_b",
+   "species": "birch",
+   "snow": false,
+   "file": "birch.glb",
+   "height": 4.2,
+   "trunk_radius": 0.03,
+   "crown_radius": 0.92,
+   "lods": [
+    {
+     "node": "birch_sap_b_LOD0",
+     "tris": 1192
+    },
+    {
+     "node": "birch_sap_b_LOD1",
+     "tris": 732
+    }
+   ],
+   "solid": true
+  },
+  {
+   "name": "birch_sap_c",
+   "species": "birch",
+   "snow": false,
+   "file": "birch.glb",
+   "height": 6.6,
+   "trunk_radius": 0.045,
+   "crown_radius": 1.36,
+   "lods": [
+    {
+     "node": "birch_sap_c_LOD0",
+     "tris": 1228
+    },
+    {
+     "node": "birch_sap_c_LOD1",
+     "tris": 1012
+    }
+   ],
+   "solid": true
+  }
+ ],
+ "undergrowth": [
+  {
+   "name": "grass_green_a",
+   "node": "grass_green_a",
+   "file": "undergrowth.glb",
+   "tris": 90,
+   "height": 0.24,
+   "radius": 0.24,
+   "desc": "short fresh clump, blade geometry"
+  },
+  {
+   "name": "grass_green_b",
+   "node": "grass_green_b",
+   "file": "undergrowth.glb",
+   "tris": 80,
+   "height": 0.35,
+   "radius": 0.26,
+   "desc": "taller green clump"
+  },
+  {
+   "name": "grass_dry_a",
+   "node": "grass_dry_a",
+   "file": "undergrowth.glb",
+   "tris": 80,
+   "height": 0.33,
+   "radius": 0.31,
+   "desc": "straw coloured clump"
+  },
+  {
+   "name": "grass_tall_a",
+   "node": "grass_tall_a",
+   "file": "undergrowth.glb",
+   "tris": 81,
+   "height": 0.95,
+   "radius": 0.34,
+   "desc": "tall roadside grass with seed heads"
+  },
+  {
+   "name": "grass_tall_b",
+   "node": "grass_tall_b",
+   "file": "undergrowth.glb",
+   "tris": 79,
+   "height": 0.81,
+   "radius": 0.26,
+   "desc": "mostly dry, many seed heads"
+  },
+  {
+   "name": "grass_card_green",
+   "node": "grass_card_green",
+   "file": "undergrowth.glb",
+   "tris": 6,
+   "height": 0.31,
+   "radius": 0.38,
+   "desc": "three crossed cards of a dense 0.5 m tuft, for 12-60 m"
+  },
+  {
+   "name": "grass_card_tall",
+   "node": "grass_card_tall",
+   "file": "undergrowth.glb",
+   "tris": 6,
+   "height": 0.51,
+   "radius": 0.42,
+   "desc": "three crossed cards of a dense 0.5 m tuft, for 12-60 m"
+  },
+  {
+   "name": "grass_card_dry",
+   "node": "grass_card_dry",
+   "file": "undergrowth.glb",
+   "tris": 6,
+   "height": 0.45,
+   "radius": 0.37,
+   "desc": "three crossed cards of a dense 0.5 m tuft, for 12-60 m"
+  },
+  {
+   "name": "fern_a",
+   "node": "fern_a",
+   "file": "undergrowth.glb",
+   "tris": 144,
+   "height": 0.32,
+   "radius": 0.68,
+   "desc": "lady fern, bent fronds"
+  },
+  {
+   "name": "fern_b",
+   "node": "fern_b",
+   "file": "undergrowth.glb",
+   "tris": 112,
+   "height": 0.21,
+   "radius": 0.55,
+   "desc": "lady fern, bent fronds"
+  },
+  {
+   "name": "bilberry_a",
+   "node": "bilberry_a",
+   "file": "undergrowth.glb",
+   "tris": 12,
+   "height": 0.4,
+   "radius": 0.24,
+   "desc": "bilberry dwarf shrub"
+  },
+  {
+   "name": "bilberry_b",
+   "node": "bilberry_b",
+   "file": "undergrowth.glb",
+   "tris": 24,
+   "height": 0.44,
+   "radius": 0.43,
+   "desc": "bilberry dwarf shrub patch"
+  },
+  {
+   "name": "heather_a",
+   "node": "heather_a",
+   "file": "undergrowth.glb",
+   "tris": 12,
+   "height": 0.33,
+   "radius": 0.31,
+   "desc": "flowering heather"
+  },
+  {
+   "name": "heather_b",
+   "node": "heather_b",
+   "file": "undergrowth.glb",
+   "tris": 24,
+   "height": 0.33,
+   "radius": 0.51,
+   "desc": "flowering heather patch"
+  },
+  {
+   "name": "juniper_a",
+   "node": "juniper_a",
+   "file": "undergrowth.glb",
+   "tris": 64,
+   "height": 1.41,
+   "radius": 0.75,
+   "desc": "upright juniper bush"
+  },
+  {
+   "name": "juniper_b",
+   "node": "juniper_b",
+   "file": "undergrowth.glb",
+   "tris": 88,
+   "height": 0.78,
+   "radius": 1.19,
+   "desc": "spreading juniper bush"
+  },
+  {
+   "name": "fireweed_a",
+   "node": "fireweed_a",
+   "file": "undergrowth.glb",
+   "tris": 32,
+   "height": 1.15,
+   "radius": 0.31,
+   "desc": "group of four rosebay willowherb"
+  },
+  {
+   "name": "fireweed_b",
+   "node": "fireweed_b",
+   "file": "undergrowth.glb",
+   "tris": 8,
+   "height": 1.15,
+   "radius": 0.14,
+   "desc": "single stem"
+  },
+  {
+   "name": "daisy_a",
+   "node": "daisy_a",
+   "file": "undergrowth.glb",
+   "tris": 6,
+   "height": 0.42,
+   "radius": 0.24,
+   "desc": "oxeye daisies"
+  },
+  {
+   "name": "moss_a",
+   "node": "moss_a",
+   "file": "undergrowth.glb",
+   "tris": 77,
+   "height": 0.17,
+   "radius": 0.42,
+   "desc": "moss lump"
+  },
+  {
+   "name": "moss_b",
+   "node": "moss_b",
+   "file": "undergrowth.glb",
+   "tris": 45,
+   "height": 0.15,
+   "radius": 0.26,
+   "desc": "moss lump"
+  },
+  {
+   "name": "moss_c",
+   "node": "moss_c",
+   "file": "undergrowth.glb",
+   "tris": 91,
+   "height": 0.14,
+   "radius": 0.65,
+   "desc": "moss lump"
+  }
+ ],
+ "rocks": [
+  {
+   "name": "boulder_a",
+   "lods": [
+    {
+     "node": "boulder_a_LOD0",
+     "tris": 1100
+    },
+    {
+     "node": "boulder_a_LOD1",
+     "tris": 260
+    },
+    {
+     "node": "boulder_a_LOD2",
+     "tris": 60
+    }
+   ],
+   "size": [
+    3.0,
+    1.32,
+    2.15
+   ],
+   "radius": 1.31,
+   "height": 1.19,
+   "file": "rocks.glb"
+  },
+  {
+   "name": "boulder_b",
+   "lods": [
+    {
+     "node": "boulder_b_LOD0",
+     "tris": 1100
+    },
+    {
+     "node": "boulder_b_LOD1",
+     "tris": 260
+    },
+    {
+     "node": "boulder_b_LOD2",
+     "tris": 60
+    }
+   ],
+   "size": [
+    2.3,
+    1.38,
+    1.25
+   ],
+   "radius": 0.92,
+   "height": 1.24,
+   "file": "rocks.glb"
+  },
+  {
+   "name": "boulder_c",
+   "lods": [
+    {
+     "node": "boulder_c_LOD0",
+     "tris": 1100
+    },
+    {
+     "node": "boulder_c_LOD1",
+     "tris": 260
+    },
+    {
+     "node": "boulder_c_LOD2",
+     "tris": 60
+    }
+   ],
+   "size": [
+    1.7,
+    1.14,
+    1.33
+   ],
+   "radius": 0.73,
+   "height": 1.03,
+   "file": "rocks.glb"
+  },
+  {
+   "name": "boulder_d",
+   "lods": [
+    {
+     "node": "boulder_d_LOD0",
+     "tris": 1099
+    },
+    {
+     "node": "boulder_d_LOD1",
+     "tris": 259
+    },
+    {
+     "node": "boulder_d_LOD2",
+     "tris": 59
+    }
+   ],
+   "size": [
+    1.2,
+    0.56,
+    1.1
+   ],
+   "radius": 0.53,
+   "height": 0.5,
+   "file": "rocks.glb"
+  },
+  {
+   "name": "boulder_e",
+   "lods": [
+    {
+     "node": "boulder_e_LOD0",
+     "tris": 420
+    },
+    {
+     "node": "boulder_e_LOD1",
+     "tris": 120
+    },
+    {
+     "node": "boulder_e_LOD2",
+     "tris": 32
+    }
+   ],
+   "size": [
+    0.8,
+    0.28,
+    0.56
+   ],
+   "radius": 0.34,
+   "height": 0.25,
+   "file": "rocks.glb"
+  },
+  {
+   "name": "boulder_f",
+   "lods": [
+    {
+     "node": "boulder_f_LOD0",
+     "tris": 420
+    },
+    {
+     "node": "boulder_f_LOD1",
+     "tris": 120
+    },
+    {
+     "node": "boulder_f_LOD2",
+     "tris": 32
+    }
+   ],
+   "size": [
+    0.38,
+    0.17,
+    0.31
+   ],
+   "radius": 0.17,
+   "height": 0.15,
+   "file": "rocks.glb"
+  },
+  {
+   "name": "rock_face_a",
+   "lods": [
+    {
+     "node": "rock_face_a_LOD0",
+     "tris": 1798
+    },
+    {
+     "node": "rock_face_a_LOD1",
+     "tris": 419
+    },
+    {
+     "node": "rock_face_a_LOD2",
+     "tris": 90
+    }
+   ],
+   "size": [
+    5.0,
+    3.6,
+    3.86
+   ],
+   "mean_normal": [
+    0.06,
+    0.4,
+    0.57
+   ],
+   "file": "rocks.glb"
+  },
+  {
+   "name": "rock_face_b",
+   "lods": [
+    {
+     "node": "rock_face_b_LOD0",
+     "tris": 1300
+    },
+    {
+     "node": "rock_face_b_LOD1",
+     "tris": 320
+    },
+    {
+     "node": "rock_face_b_LOD2",
+     "tris": 69
+    }
+   ],
+   "size": [
+    3.4,
+    3.1,
+    2.67
+   ],
+   "mean_normal": [
+    0.0,
+    0.29,
+    0.62
+   ],
+   "file": "rocks.glb"
+  },
+  {
+   "name": "cliff_a",
+   "lods": [
+    {
+     "node": "cliff_a_LOD0",
+     "tris": 3599
+    },
+    {
+     "node": "cliff_a_LOD1",
+     "tris": 900
+    },
+    {
+     "node": "cliff_a_LOD2",
+     "tris": 199
+    }
+   ],
+   "size": [
+    30.0,
+    7.37,
+    6.34
+   ],
+   "mean_normal": [
+    -0.01,
+    0.14,
+    0.63
+   ],
+   "file": "rocks.glb"
+  }
+ ],
+ "deadwood": [
+  {
+   "name": "stump_a",
+   "lods": [
+    {
+     "node": "stump_a_LOD0",
+     "tris": 899
+    },
+    {
+     "node": "stump_a_LOD1",
+     "tris": 239
+    }
+   ],
+   "size": [
+    1.5,
+    0.6,
+    1.67
+   ],
+   "file": "deadwood.glb"
+  },
+  {
+   "name": "log_a",
+   "lods": [
+    {
+     "node": "log_a_LOD0",
+     "tris": 900
+    },
+    {
+     "node": "log_a_LOD1",
+     "tris": 260
+    }
+   ],
+   "size": [
+    4.6,
+    1.2,
+    1.2
+   ],
+   "file": "deadwood.glb"
+  },
+  {
+   "name": "log_b",
+   "lods": [
+    {
+     "node": "log_b_LOD0",
+     "tris": 520
+    },
+    {
+     "node": "log_b_LOD1",
+     "tris": 140
+    }
+   ],
+   "size": [
+    5.6,
+    0.53,
+    0.51
+   ],
+   "file": "deadwood.glb"
+  },
+  {
+   "name": "branch_a",
+   "lods": [
+    {
+     "node": "branch_a_LOD0",
+     "tris": 170
+    },
+    {
+     "node": "branch_a_LOD1",
+     "tris": 50
+    }
+   ],
+   "size": [
+    0.21,
+    0.23,
+    1.24
+   ],
+   "file": "deadwood.glb"
+  },
+  {
+   "name": "branch_b",
+   "lods": [
+    {
+     "node": "branch_b_LOD0",
+     "tris": 170
+    },
+    {
+     "node": "branch_b_LOD1",
+     "tris": 50
+    }
+   ],
+   "size": [
+    0.24,
+    0.23,
+    1.66
+   ],
+   "file": "deadwood.glb"
+  },
+  {
+   "name": "branch_c",
+   "lods": [
+    {
+     "node": "branch_c_LOD0",
+     "tris": 169
+    },
+    {
+     "node": "branch_c_LOD1",
+     "tris": 49
+    }
+   ],
+   "size": [
+    0.52,
+    0.55,
+    2.08
+   ],
+   "file": "deadwood.glb"
+  }
+ ],
+ "impostors": {
+  "pine": {
+   "color": "impostor_pine_c.webp",
+   "normal": "impostor_pine_n.webp",
+   "cols": 8,
+   "rows": 3,
+   "cell": [
+    208,
+    512
+   ],
+   "variants": [
+    {
+     "name": "pine_a",
+     "width": 8.43,
+     "height": 20.75,
+     "y0": -0.05,
+     "tree_height": 20.5
+    },
+    {
+     "name": "pine_b",
+     "width": 7.008,
+     "height": 17.25,
+     "y0": -0.05,
+     "tree_height": 17.0
+    },
+    {
+     "name": "pine_c",
+     "width": 9.445,
+     "height": 23.25,
+     "y0": -0.05,
+     "tree_height": 23.0
+    }
+   ],
+   "note": "column k = seen from azimuth k*45 deg (direction (sin a,0,cos a) from the tree); row = variant, top row first; normal RG = view-space normal xy *0.5+0.5, B = AO"
+  },
+  "spruce": {
+   "color": "impostor_spruce_c.webp",
+   "normal": "impostor_spruce_n.webp",
+   "cols": 8,
+   "rows": 3,
+   "cell": [
+    144,
+    512
+   ],
+   "variants": [
+    {
+     "name": "spruce_a",
+     "width": 5.414,
+     "height": 19.25,
+     "y0": -0.05,
+     "tree_height": 19.0
+    },
+    {
+     "name": "spruce_b",
+     "width": 4.148,
+     "height": 14.75,
+     "y0": -0.05,
+     "tree_height": 14.5
+    },
+    {
+     "name": "spruce_c",
+     "width": 6.539,
+     "height": 23.25,
+     "y0": -0.05,
+     "tree_height": 23.0
+    }
+   ],
+   "note": "column k = seen from azimuth k*45 deg (direction (sin a,0,cos a) from the tree); row = variant, top row first; normal RG = view-space normal xy *0.5+0.5, B = AO"
+  },
+  "birch": {
+   "color": "impostor_birch_c.webp",
+   "normal": "impostor_birch_n.webp",
+   "cols": 8,
+   "rows": 3,
+   "cell": [
+    264,
+    512
+   ],
+   "variants": [
+    {
+     "name": "birch_a",
+     "width": 8.379,
+     "height": 16.25,
+     "y0": -0.05,
+     "tree_height": 16.0
+    },
+    {
+     "name": "birch_b",
+     "width": 6.574,
+     "height": 12.75,
+     "y0": -0.05,
+     "tree_height": 12.5
+    },
+    {
+     "name": "birch_c",
+     "width": 9.668,
+     "height": 18.75,
+     "y0": -0.05,
+     "tree_height": 18.5
+    }
+   ],
+   "note": "column k = seen from azimuth k*45 deg (direction (sin a,0,cos a) from the tree); row = variant, top row first; normal RG = view-space normal xy *0.5+0.5, B = AO"
+  },
+  "pine_snow": {
+   "color": "impostor_pine_snow_c.webp",
+   "normal": "impostor_pine_snow_n.webp",
+   "cols": 8,
+   "rows": 3,
+   "cell": [
+    208,
+    512
+   ],
+   "variants": [
+    {
+     "name": "pine_snow_a",
+     "width": 8.43,
+     "height": 20.75,
+     "y0": -0.05,
+     "tree_height": 20.5
+    },
+    {
+     "name": "pine_snow_b",
+     "width": 7.008,
+     "height": 17.25,
+     "y0": -0.05,
+     "tree_height": 17.0
+    },
+    {
+     "name": "pine_snow_c",
+     "width": 9.445,
+     "height": 23.25,
+     "y0": -0.05,
+     "tree_height": 23.0
+    }
+   ],
+   "note": "column k = seen from azimuth k*45 deg (direction (sin a,0,cos a) from the tree); row = variant, top row first; normal RG = view-space normal xy *0.5+0.5, B = AO"
+  },
+  "spruce_snow": {
+   "color": "impostor_spruce_snow_c.webp",
+   "normal": "impostor_spruce_snow_n.webp",
+   "cols": 8,
+   "rows": 3,
+   "cell": [
+    136,
+    512
+   ],
+   "variants": [
+    {
+     "name": "spruce_snow_a",
+     "width": 5.113,
+     "height": 19.25,
+     "y0": -0.05,
+     "tree_height": 19.0
+    },
+    {
+     "name": "spruce_snow_b",
+     "width": 3.918,
+     "height": 14.75,
+     "y0": -0.05,
+     "tree_height": 14.5
+    },
+    {
+     "name": "spruce_snow_c",
+     "width": 6.176,
+     "height": 23.25,
+     "y0": -0.05,
+     "tree_height": 23.0
+    }
+   ],
+   "note": "column k = seen from azimuth k*45 deg (direction (sin a,0,cos a) from the tree); row = variant, top row first; normal RG = view-space normal xy *0.5+0.5, B = AO"
+  }
+ },
+ "total_bytes": 14003180
+}

@@ -1,0 +1,664 @@
+{
+"people": {
+"color": "impostor_people_c.webp",
+"normal": "impostor_people_n.webp",
+"cols": 8,
+"rows": 21,
+"blocks": 4,
+"cell": [
+64,
+128
+],
+"variants": [
+{
+"name": "s01_stand",
+"person": "s01",
+"pose": "stand",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s01_cheer",
+"person": "s01",
+"pose": "cheer",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s01_look",
+"person": "s01",
+"pose": "look",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s02_crossed",
+"person": "s02",
+"pose": "crossed",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s02_cheer",
+"person": "s02",
+"pose": "cheer",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s02_phone",
+"person": "s02",
+"pose": "phone",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s03_hips",
+"person": "s03",
+"pose": "hips",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s03_camera",
+"person": "s03",
+"pose": "camera",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s03_clap",
+"person": "s03",
+"pose": "clap",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s04_pockets",
+"person": "s04",
+"pose": "pockets",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s04_horn",
+"person": "s04",
+"pose": "horn",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s04_cheer1",
+"person": "s04",
+"pose": "cheer1",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s05_stand",
+"person": "s05",
+"pose": "stand",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s05_phone",
+"person": "s05",
+"pose": "phone",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s05_cheer",
+"person": "s05",
+"pose": "cheer",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s06_crossed",
+"person": "s06",
+"pose": "crossed",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s06_clap",
+"person": "s06",
+"pose": "clap",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s06_look",
+"person": "s06",
+"pose": "look",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s07_camera",
+"person": "s07",
+"pose": "camera",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s07_pockets",
+"person": "s07",
+"pose": "pockets",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s07_flag",
+"person": "s07",
+"pose": "flag",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s08_cheer",
+"person": "s08",
+"pose": "cheer",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s08_hips",
+"person": "s08",
+"pose": "hips",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s08_phone",
+"person": "s08",
+"pose": "phone",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s09_stand",
+"person": "s09",
+"pose": "stand",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s09_cheer",
+"person": "s09",
+"pose": "cheer",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s09_phone",
+"person": "s09",
+"pose": "phone",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s10_clap",
+"person": "s10",
+"pose": "clap",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s10_crossed",
+"person": "s10",
+"pose": "crossed",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s10_flag",
+"person": "s10",
+"pose": "flag",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s11_look",
+"person": "s11",
+"pose": "look",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s11_cheer1",
+"person": "s11",
+"pose": "cheer1",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s11_hips",
+"person": "s11",
+"pose": "hips",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s12_phone",
+"person": "s12",
+"pose": "phone",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s12_cheer",
+"person": "s12",
+"pose": "cheer",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s12_pockets",
+"person": "s12",
+"pose": "pockets",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s13_crossed",
+"person": "s13",
+"pose": "crossed",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s13_flag",
+"person": "s13",
+"pose": "flag",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s13_clap",
+"person": "s13",
+"pose": "clap",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s14_stand",
+"person": "s14",
+"pose": "stand",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s14_camera",
+"person": "s14",
+"pose": "camera",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "s14_cheer",
+"person": "s14",
+"pose": "cheer",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w01_stand",
+"person": "w01",
+"pose": "stand",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w01_cheer",
+"person": "w01",
+"pose": "cheer",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w01_horn",
+"person": "w01",
+"pose": "horn",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w02_pockets",
+"person": "w02",
+"pose": "pockets",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w02_crossed",
+"person": "w02",
+"pose": "crossed",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w02_camera",
+"person": "w02",
+"pose": "camera",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w03_look",
+"person": "w03",
+"pose": "look",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w03_cheer",
+"person": "w03",
+"pose": "cheer",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w03_phone",
+"person": "w03",
+"pose": "phone",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w04_crossed",
+"person": "w04",
+"pose": "crossed",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w04_clap",
+"person": "w04",
+"pose": "clap",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w04_flag",
+"person": "w04",
+"pose": "flag",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w05_cheer1",
+"person": "w05",
+"pose": "cheer1",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w05_pockets",
+"person": "w05",
+"pose": "pockets",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w05_phone",
+"person": "w05",
+"pose": "phone",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w06_stand",
+"person": "w06",
+"pose": "stand",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w06_camera",
+"person": "w06",
+"pose": "camera",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w06_clap",
+"person": "w06",
+"pose": "clap",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w07_hips",
+"person": "w07",
+"pose": "hips",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w07_cheer",
+"person": "w07",
+"pose": "cheer",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w07_horn",
+"person": "w07",
+"pose": "horn",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w08_stand",
+"person": "w08",
+"pose": "stand",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w08_clap",
+"person": "w08",
+"pose": "clap",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w08_cheer",
+"person": "w08",
+"pose": "cheer",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w09_crossed",
+"person": "w09",
+"pose": "crossed",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w09_phone",
+"person": "w09",
+"pose": "phone",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w09_flag",
+"person": "w09",
+"pose": "flag",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w10_pockets",
+"person": "w10",
+"pose": "pockets",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w10_cheer1",
+"person": "w10",
+"pose": "cheer1",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w10_look",
+"person": "w10",
+"pose": "look",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w11_phone",
+"person": "w11",
+"pose": "phone",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w11_cheer",
+"person": "w11",
+"pose": "cheer",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "w11_stand",
+"person": "w11",
+"pose": "stand",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "m01_stand",
+"person": "m01",
+"pose": "stand",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "m01_marshal",
+"person": "m01",
+"pose": "marshal",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "m01_radio",
+"person": "m01",
+"pose": "radio",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "m02_stand",
+"person": "m02",
+"pose": "stand",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "m02_marshal",
+"person": "m02",
+"pose": "marshal",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+},
+{
+"name": "m02_operator",
+"person": "m02",
+"pose": "operator",
+"width": 1.36,
+"height": 2.72,
+"y0": -0.04
+}
+],
+"note": "variant i sits in row floor(i/4) and block i%4; a block is 8 azimuth columns, column k = seen from azimuth k*45 deg (k 0 = face); normal RG = view-space xy, B = AO"
+}
+}

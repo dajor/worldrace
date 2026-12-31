@@ -1,0 +1,172 @@
+{
+ "pine": {
+  "color": "impostor_pine_c.webp",
+  "normal": "impostor_pine_n.webp",
+  "cols": 8,
+  "rows": 3,
+  "cell": [
+   208,
+   512
+  ],
+  "variants": [
+   {
+    "name": "pine_a",
+    "width": 8.43,
+    "height": 20.75,
+    "y0": -0.05,
+    "tree_height": 20.5
+   },
+   {
+    "name": "pine_b",
+    "width": 7.008,
+    "height": 17.25,
+    "y0": -0.05,
+    "tree_height": 17.0
+   },
+   {
+    "name": "pine_c",
+    "width": 9.445,
+    "height": 23.25,
+    "y0": -0.05,
+    "tree_height": 23.0
+   }
+  ],
+  "note": "column k = seen from azimuth k*45 deg (direction (sin a,0,cos a) from the tree); row = variant, top row first; normal RG = view-space normal xy *0.5+0.5, B = AO"
+ },
+ "spruce": {
+  "color": "impostor_spruce_c.webp",
+  "normal": "impostor_spruce_n.webp",
+  "cols": 8,
+  "rows": 3,
+  "cell": [
+   144,
+   512
+  ],
+  "variants": [
+   {
+    "name": "spruce_a",
+    "width": 5.414,
+    "height": 19.25,
+    "y0": -0.05,
+    "tree_height": 19.0
+   },
+   {
+    "name": "spruce_b",
+    "width": 4.148,
+    "height": 14.75,
+    "y0": -0.05,
+    "tree_height": 14.5
+   },
+   {
+    "name": "spruce_c",
+    "width": 6.539,
+    "height": 23.25,
+    "y0": -0.05,
+    "tree_height": 23.0
+   }
+  ],
+  "note": "column k = seen from azimuth k*45 deg (direction (sin a,0,cos a) from the tree); row = variant, top row first; normal RG = view-space normal xy *0.5+0.5, B = AO"
+ },
+ "birch": {
+  "color": "impostor_birch_c.webp",
+  "normal": "impostor_birch_n.webp",
+  "cols": 8,
+  "rows": 3,
+  "cell": [
+   264,
+   512
+  ],
+  "variants": [
+   {
+    "name": "birch_a",
+    "width": 8.379,
+    "height": 16.25,
+    "y0": -0.05,
+    "tree_height": 16.0
+   },
+   {
+    "name": "birch_b",
+    "width": 6.574,
+    "height": 12.75,
+    "y0": -0.05,
+    "tree_height": 12.5
+   },
+   {
+    "name": "birch_c",
+    "width": 9.668,
+    "height": 18.75,
+    "y0": -0.05,
+    "tree_height": 18.5
+   }
+  ],
+  "note": "column k = seen from azimuth k*45 deg (direction (sin a,0,cos a) from the tree); row = variant, top row first; normal RG = view-space normal xy *0.5+0.5, B = AO"
+ },
+ "pine_snow": {
+  "color": "impostor_pine_snow_c.webp",
+  "normal": "impostor_pine_snow_n.webp",
+  "cols": 8,
+  "rows": 3,
+  "cell": [
+   208,
+   512
+  ],
+  "variants": [
+   {
+    "name": "pine_snow_a",
+    "width": 8.43,
+    "height": 20.75,
+    "y0": -0.05,
+    "tree_height": 20.5
+   },
+   {
+    "name": "pine_snow_b",
+    "width": 7.008,
+    "height": 17.25,
+    "y0": -0.05,
+    "tree_height": 17.0
+   },
+   {
+    "name": "pine_snow_c",
+    "width": 9.445,
+    "height": 23.25,
+    "y0": -0.05,
+    "tree_height": 23.0
+   }
+  ],
+  "note": "column k = seen from azimuth k*45 deg (direction (sin a,0,cos a) from the tree); row = variant, top row first; normal RG = view-space normal xy *0.5+0.5, B = AO"
+ },
+ "spruce_snow": {
+  "color": "impostor_spruce_snow_c.webp",
+  "normal": "impostor_spruce_snow_n.webp",
+  "cols": 8,
+  "rows": 3,
+  "cell": [
+   136,
+   512
+  ],
+  "variants": [
+   {
+    "name": "spruce_snow_a",
+    "width": 5.113,
+    "height": 19.25,
+    "y0": -0.05,
+    "tree_height": 19.0
+   },
+   {
+    "name": "spruce_snow_b",
+    "width": 3.918,
+    "height": 14.75,
+    "y0": -0.05,
+    "tree_height": 14.5
+   },
+   {
+    "name": "spruce_snow_c",
+    "width": 6.176,
+    "height": 23.25,
+    "y0": -0.05,
+    "tree_height": 23.0
+   }
+  ],
+  "note": "column k = seen from azimuth k*45 deg (direction (sin a,0,cos a) from the tree); row = variant, top row first; normal RG = view-space normal xy *0.5+0.5, B = AO"
+ }
+}

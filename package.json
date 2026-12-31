@@ -1,0 +1,39 @@
+{
+  "name": "scandinavian-flick-rebuild",
+  "private": true,
+  "version": "1.6.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "test:compare": "python3 tools/compare_all.py",
+    "test:baseline": "python3 tools/compare_all.py --set-baseline",
+    "record:compare": "python3 tools/record_side_by_side.py",
+    "debundle": "node tools/debundle.mjs",
+    "cf:login": "wrangler login",
+    "cf:dry-run": "wrangler deploy --dry-run",
+    "gate": "python3 tools/release_gate.py",
+    "test:screens": "python3 tools/check_screens_all.py",
+    "test:stability": "python3 tools/check_release_stability.py",
+    "test:live": "python3 tools/check_live_smoke.py",
+    "cf:deploy": "python3 tools/release_gate.py && wrangler deploy",
+    "version:bump": "node tools/bump_version.mjs",
+    "version:patch": "node tools/bump_version.mjs patch",
+    "version:minor": "node tools/bump_version.mjs minor",
+    "version:major": "node tools/bump_version.mjs major"
+  },
+  "dependencies": {
+    "@simplewebauthn/browser": "^14.2.0",
+    "@simplewebauthn/server": "^14.2.1",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.18",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "wrangler": "4.135.0"
+  }
+}

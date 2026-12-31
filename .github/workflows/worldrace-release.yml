@@ -1,0 +1,137 @@
+name: World Race – Version, alle Tests & Cloudflare Deploy
+
+run-name: World Race · ${{ github.event_name == 'workflow_dispatch' && format('manuell ({0}, deploy={1})', inputs.bump, inputs.deploy) || 'push auf main' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: 'SemVer-Erhöhung (none = nur testen, Version unverändert)'
+        type: choice
+        options: [patch, minor, major, none]
+        default: patch
+      deploy:
+        description: 'Nach grünen Tests auf Cloudflare deployen (false = nur Tests)'
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+# Never overlap builds, browser tests or deploys on the local Mac mini runner.
+concurrency:
+  group: worldrace-local-runner-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: ${{ github.event_name == 'workflow_dispatch' || !startsWith(github.event.head_commit.message, 'chore(release):') }}
+    # Self-hosted Mac mini registered for this repository with label worldrace-mac (never GitHub-hosted cloud minutes).
+    runs-on: [self-hosted, macOS, worldrace-mac]
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Toolchain-Pfade des lokalen Mac-Runners setzen
+        run: |
+          for p in /opt/homebrew/bin /usr/local/bin; do
+            [ -d "$p" ] && echo "$p" >> "$GITHUB_PATH"
+          done
+          for p in "$HOME/.volta/bin" "$HOME"/.nvm/versions/node/v22*/bin; do
+            if [ -x "$p/node" ]; then echo "$p" >> "$GITHUB_PATH"; break; fi
+          done
+          found_py=""
+          for p in /opt/homebrew/opt/python@3.12/libexec/bin "$HOME"/.pyenv/versions/3.12*/bin; do
+            if [ -x "$p/python3" ]; then found_py="$p"; break; fi
+          done
+          if [ -n "$found_py" ]; then
+            echo "$found_py" >> "$GITHUB_PATH"
+            echo "Using Python from $found_py"
+          fi
+          echo "PATH exported"
+
+      - name: Umgebung prüfen und Python-Testumgebung installieren
+        run: |
+          for np in "$HOME"/.nvm/versions/node/v22*/bin; do [ -x "$np/node" ] && export PATH="$np:$PATH" && break; done
+          export PATH="/opt/homebrew/opt/python@3.12/libexec/bin:$HOME/.pyenv/shims:/opt/homebrew/bin:/usr/local/bin:$HOME/.volta/bin:$PATH"
+          eval "$(pyenv init - bash 2>/dev/null)" || true
+          python3 --version
+          node --version
+          npm --version
+          test -d "/Applications/Google Chrome.app" || (echo "::error::Google Chrome fehlt auf dem Mac Mini (/Applications/Google Chrome.app)"; exit 1)
+          free_kb=$(df -Pk /System/Volumes/Data | awk 'NR==2 {print $4}')
+          echo "Freier Platz auf Data: $((free_kb / 1048576)) GB"
+          if [ "$free_kb" -lt 2097152 ]; then echo "::error::Weniger als 2 GB freier Plattenplatz auf dem Mac Mini – bitte erst Cache-Platz freigeben."; exit 1; fi
+          python3 -m venv .venv-ci
+          .venv-ci/bin/python -m pip install --quiet --upgrade pip
+          .venv-ci/bin/python -m pip install --quiet playwright numpy pillow
+          npm ci
+
+      - name: SemVer & Versionshistorie aus Commits erzeugen (vor den Tests, noch nicht gepusht)
+        id: prep
+        run: |
+          BUMP="${{ github.event_name == 'workflow_dispatch' && inputs.bump || 'patch' }}"
+          node tools/ci_release_prepare.mjs "$BUMP"
+
+      - name: Komplette Test-Suite (Build, Stabilität, Cache, Audio, Sprache, Login, 8-Geräte-Layout, Kids, Cloud/Touch)
+        id: tests
+        run: |
+          eval "$(pyenv init - bash 2>/dev/null)" || true
+          for np in "$HOME"/.nvm/versions/node/v22*/bin; do [ -x "$np/node" ] && export PATH="$np:$PATH" && break; done
+          export PATH="/opt/homebrew/opt/python@3.12/libexec/bin:$HOME/.pyenv/shims:/opt/homebrew/bin:/usr/local/bin:$HOME/.volta/bin:$PATH"
+          set -o pipefail
+          PYTHON_BIN="$GITHUB_WORKSPACE/.venv-ci/bin/python" .venv-ci/bin/python tools/release_gate.py | tee "$GITHUB_WORKSPACE/release-gate.log"
+
+      - name: Fehlerbericht und Screenshots hochladen (kein Deploy!)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: worldrace-test-fehler-artefakte
+          path: |
+            release-gate.log
+            artifacts/release_gate/
+            artifacts/release_stability/
+            artifacts/screens_audit/
+            artifacts/kids_check/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Versions-Commit und Tag nach grünen Tests nach GitHub pushen
+        if: ${{ success() && (github.event_name == 'push' || inputs.deploy) && steps.prep.outputs.bumped == 'true' }}
+        run: |
+          VERSION="${{ steps.prep.outputs.version }}"
+          git push origin HEAD:main
+          git tag -f "v$VERSION"
+          git push -f origin "refs/tags/v$VERSION"
+
+      - name: Auf Cloudflare Workers deployen (nur wenn alle Tests grün waren)
+        if: ${{ success() && (github.event_name == 'push' || inputs.deploy) && steps.prep.outputs.bumped == 'true' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::error::GitHub Secret CLOUDFLARE_API_TOKEN fehlt."; exit 1; fi
+          npx wrangler deploy
+
+      - name: Live-Verifikation auf allen drei Domains (keine Testdaten in Produktions-KV)
+        if: ${{ success() && (github.event_name == 'push' || inputs.deploy) && steps.prep.outputs.bumped == 'true' }}
+        run: |
+          export PATH="/opt/homebrew/opt/python@3.12/libexec/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+          .venv-ci/bin/python tools/check_live_smoke.py
+
+      - name: Zusammenfassung im GitHub-Step-Report
+        if: always()
+        run: |
+          {
+            echo "## World Race Lauf-Ergebnis"
+            echo "- Version in package.json: **$(node -p 'require(\"./package.json\").version' 2>/dev/null || echo unbekannt)**"
+            echo "- Neue Version erzeugt: **${{ steps.prep.outputs.version || '-' }}**"
+            echo "- Alle Tests bestanden: **${{ steps.tests.outcome == 'success' }}**"
+            echo "- Runner: $RUNNER_NAME ($RUNNER_OS / $RUNNER_ARCH)"
+          } >> "$GITHUB_STEP_SUMMARY"
