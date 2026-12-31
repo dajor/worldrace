@@ -4,17 +4,14 @@
 Captures screenshots and measures overflow, overlaps and touch target sizes on
 mode chooser, language modal, kids menu, native menus, driving HUDs and credits.
 """
+import argparse
 import json
-import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:5173/'
-OUT = ROOT / 'artifacts' / 'screens_audit'
-OUT.mkdir(parents=True, exist_ok=True)
 
-DEVICES = [
+ALL_DEVICES = [
     {'name': 'iphone-portrait', 'w': 402, 'h': 874, 'dpr': 3, 'touch': True, 'iosBars': True},
     {'name': 'iphone-portrait-compact', 'w': 390, 'h': 690, 'dpr': 2, 'touch': True, 'iosBars': True},
     {'name': 'iphone-landscape', 'w': 844, 'h': 390, 'dpr': 3, 'touch': True, 'iosBars': False},
@@ -102,6 +99,17 @@ AUDIT_JS = r"""(opts) => {
 
   return { screen: (window.rally && rally.ui && rally.ui.screen) || null, vw, vh, issues, overlayInfo };
 }"""
+
+
+ap = argparse.ArgumentParser()
+ap.add_argument('base', nargs='?', default='http://127.0.0.1:5173/')
+ap.add_argument('--devices', default='', help='Comma-separated device names subset')
+ap.add_argument('--out', default=str(ROOT / 'artifacts' / 'screens_audit'))
+_args = ap.parse_args()
+BASE = _args.base
+OUT = Path(_args.out)
+OUT.mkdir(parents=True, exist_ok=True)
+DEVICES = [d for d in ALL_DEVICES if not _args.devices or d['name'] in _args.devices.split(',')]
 
 
 def run():

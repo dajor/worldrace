@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def free_port(preferred=8795):
-    for p in [preferred, preferred + 1, preferred + 2, 0]:
+    for p in [preferred, preferred + 1, preferred + 2, preferred + 3, 0]:
         try:
             with socket.socket() as s:
                 s.bind(('127.0.0.1', p))
@@ -30,7 +30,7 @@ def free_port(preferred=8795):
     raise RuntimeError('No free port')
 
 
-def run_step(label, cmd, timeout_s=1200):
+def run_step(label, cmd, timeout_s=1800):
     print(f'\n===== GATE STEP: {label} =====', flush=True)
     t0 = time.time()
     res = subprocess.run(cmd, cwd=str(ROOT), timeout=timeout_s)
@@ -40,7 +40,43 @@ def run_step(label, cmd, timeout_s=1200):
     return ok, dur, res.returncode
 
 
-def wait_http(url, timeout_s=90):
+def run_parallel_screens(py, base_url, gate_dir):
+    names = [
+        'iphone-portrait', 'iphone-portrait-compact', 'iphone-landscape', 'iphone-landscape-bars',
+        'ipad-portrait', 'ipad-landscape', 'desktop-1440', 'desktop-1280',
+    ]
+    parts = [','.join(names[:4]), ','.join(names[4:])]
+    print(f'\n===== GATE STEP: screens-iphone-ipad-desktop (2 parallel halves) =====', flush=True)
+    t0 = time.time()
+    handles = [open(gate_dir / f'screens_part{i + 1}.log', 'w') for i in range(2)]
+    procs = []
+    try:
+        for i in range(2):
+            cmd = [
+                py, '-u', 'tools/check_screens_all.py', base_url + '/',
+                '--devices', parts[i], '--out', str(gate_dir / f'screens_out_{i + 1}'),
+            ]
+            procs.append(subprocess.Popen(cmd, cwd=str(ROOT), stdout=handles[i], stderr=subprocess.STDOUT))
+        for pr in procs:
+            pr.wait(timeout=2400)
+    finally:
+        for h in handles:
+            try:
+                h.close()
+            except Exception:
+                pass
+    for i in range(2):
+        print(f'--- screens half {i + 1} tail ---', flush=True)
+        lines = (gate_dir / f'screens_part{i + 1}.log').read_text(errors='replace').splitlines()
+        for line in lines[-35:]:
+            print(line, flush=True)
+    ok = all(pr.returncode == 0 for pr in procs)
+    dur = round(time.time() - t0, 1)
+    print(f'===== GATE screens-iphone-ipad-desktop: {"PASS" if ok else "FAIL"} ({dur}s) =====\n', flush=True)
+    return ok, dur
+
+
+def wait_http(url, timeout_s=120):
     deadline = time.time() + timeout_s
     while time.time() < deadline:
         try:
@@ -54,11 +90,11 @@ def wait_http(url, timeout_s=90):
 
 
 def main():
-    py = os.environ.get('PYTHON_BIN', 'python3')
     ap = argparse.ArgumentParser()
-    ap.add_argument('--skip-compare', action='store_true', help='Skip reference physics/crash/UI regression comparison')
+    ap.add_argument('--skip-compare', action='store_true', help='Skip reference physics/crash/keyboard regression comparison')
     ap.add_argument('--keep-going', action='store_true', help='Run all suites even if an earlier one fails (report all failures)')
     args = ap.parse_args()
+    py = os.environ.get('PYTHON_BIN', 'python3')
 
     gate_dir = ROOT / 'artifacts' / 'release_gate'
     if gate_dir.exists():
@@ -72,11 +108,11 @@ def main():
     try:
         ok, dur, _ = run_step('build (tsc + vite build)', ['npm', 'run', 'build'], 300)
         steps.append({'step': 'build', 'ok': ok, 'seconds': dur})
-        if not ok and not args.keep_going:
+        if not ok:
             sys.exit(1)
 
         port = free_port(8795)
-        # Use localhost (not IP) so WebAuthn RP ID is a valid domain for passkey tests
+        # localhost (not IP) so WebAuthn RP ID is valid for passkey tests
         base_no_slash = f'http://localhost:{port}'
         log_f = open(log_path, 'w')
         proc = subprocess.Popen(
@@ -84,25 +120,35 @@ def main():
             cwd=str(ROOT), stdout=log_f, stderr=subprocess.STDOUT,
         )
         if not wait_http(base_no_slash + '/api/health', 120):
-            steps.append({'step': 'wrangler-up', 'ok': False, 'seconds': 120})
             raise RuntimeError(f'Gate Wrangler did not become healthy, see {log_path}')
-        print(f'Gate Wrangler healthy on {base_no_slash} (isolated KV)', flush=True)
 
-        suites = [
+        core = [
             ('version-consistency', [py, '-u', 'tools/check_version.py', base_no_slash]),
             ('release-stability-cache-audio', [py, '-u', 'tools/check_release_stability.py', base_no_slash + '/']),
-            ('screens-iphone-ipad-desktop', [py, '-u', 'tools/check_screens_all.py', base_no_slash + '/']),
+        ]
+        tail_suites = [
             ('kids-mode', [py, '-u', 'tools/check_kids.py', '--base', base_no_slash]),
             ('languages-tts', [py, '-u', 'tools/check_languages.py', '--base', base_no_slash]),
             ('cloud-auth-leaderboards-touch', [py, '-u', 'tools/check_cloud_touch.py', '--base', base_no_slash]),
         ]
         has_ref = (ROOT / 'reference' / 'original' / 'index.html').exists()
         if not args.skip_compare and has_ref:
-            suites.append(('physics-damage-keyboard-scene-reference', [py, 'tools/compare_all.py', '--suite', 'physics,crashes,keyboard,scene', '--no-build']))
+            tail_suites.append(('physics-damage-keyboard-scene-reference', [py, '-u', 'tools/compare_all.py', '--suite', 'physics,crashes,keyboard,scene', '--no-build']))
         elif not has_ref:
-            print('NOTE: reference/original not present in this checkout -> reference comparison skipped on CI runner; full functional, stability, cache, audio and 8-device screen suites still run.', flush=True)
+            print('NOTE: reference/original not in checkout -> reference comparison skipped on CI runner; all functional, stability, cache, audio and 8-device screen suites still run.', flush=True)
 
-        for name, cmd in suites:
+        all_suites = core + [('__parallel_screens__', [])] + tail_suites
+        for name, cmd in all_suites:
+            if name == '__parallel_screens__':
+                if not (ok or args.keep_going):
+                    continue
+                ok_s, dur_s = run_parallel_screens(py, base_no_slash, gate_dir)
+                steps.append({'step': 'screens-iphone-ipad-desktop', 'ok': ok_s, 'seconds': dur_s})
+                if not ok_s and not args.keep_going:
+                    break
+                continue
+            if name in ('kids-mode',) and not (ok or args.keep_going):
+                continue
             ok, dur, rc = run_step(name, cmd, timeout_s=2400)
             steps.append({'step': name, 'ok': ok, 'seconds': dur, 'exitCode': rc})
             if not ok and not args.keep_going:
