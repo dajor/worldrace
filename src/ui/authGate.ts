@@ -284,14 +284,13 @@ body.wr-auth-gate-open .rlyBtn,body.wr-auth-gate-open .rlyFull,body.wr-auth-gate
     if (u.length < 3) return showMsg(t().needUser);
     runAuth(() => cloud.passkeyRegister(u, u));
   });
-  root.querySelector('#wrAuthSkip').addEventListener('click', async () => {
+  root.querySelector('#wrAuthSkip').addEventListener('click', () => {
     if (busy) return;
-    const u = cloud.getUser && cloud.getUser();
-    if (u) return finish();
-    setBusy(true);
-    try { await cloud.loginGuest(); } catch {}
-    setBusy(false);
     finish();
+    try {
+      const u = cloud.getUser && cloud.getUser();
+      if (!u) Promise.resolve(cloud.loginGuest()).catch(() => {});
+    } catch {}
   });
   root.querySelector('#wrAuthContinue').addEventListener('click', finish);
   root.querySelector('#agSwitchUser').addEventListener('click', () => {

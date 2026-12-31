@@ -256,7 +256,7 @@ def run():
                     page.evaluate("() => document.getElementById('wrModeChooser').classList.add('on')")
             if page.evaluate("() => window.__wrAuthGate && window.__wrAuthGate.isOpen()"):
                 page.click('#wrAuthSkip')
-                page.wait_for_timeout(350)
+                page.wait_for_function("() => !window.__wrAuthGate.isOpen()", timeout=15000)
             page.click('#mcPickClassic')
             page.wait_for_timeout(1500)
 

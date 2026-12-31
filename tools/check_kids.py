@@ -175,12 +175,13 @@ def main():
         check('classic_mode_no_auto_gas_regression', classic_th < 0.05, classic_th)
 
         # Fresh load -> choose Classic in chooser
+        pg.close()
         pg2 = ctx.new_page()
         pg2.goto(args.base, wait_until='domcontentloaded')
         pg2.wait_for_function("() => window.rally && window.rally.ready === true && window.__wrKids", timeout=180000)
         if pg2.evaluate("() => window.__wrAuthGate && window.__wrAuthGate.isOpen()"):
             pg2.click('#wrAuthSkip')
-            pg2.wait_for_timeout(300)
+            pg2.wait_for_function("() => !window.__wrAuthGate.isOpen()", timeout=15000)
         pg2.click('#mcPickClassic')
         pg2.wait_for_function("() => window.rally.ui.screen === 'menu' && !window.__wrKids.isActive()", timeout=30000)
         sw_visible = pg2.evaluate("() => { const b = document.getElementById('wrBtnModeSwitch'); return b && b.textContent; }")
@@ -194,7 +195,7 @@ def main():
         mpg.wait_for_timeout(600)
         if mpg.evaluate("() => window.__wrAuthGate && window.__wrAuthGate.isOpen()"):
             mpg.tap('#wrAuthSkip')
-            mpg.wait_for_timeout(300)
+            mpg.wait_for_function("() => !window.__wrAuthGate.isOpen()", timeout=15000)
         mpg.screenshot(path=str(out / 'chooser_iphone_portrait.png'))
         mpg.tap('#mcPickKids')
         mpg.wait_for_selector('#wrKidsMenu.on', timeout=10000)

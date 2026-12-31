@@ -76,7 +76,7 @@ jobs:
         id: tests
         run: |
           set -o pipefail
-          python3 -u tools/release_gate.py | tee "$GITHUB_WORKSPACE/release-gate.log"
+          python3 -u tools/release_gate.py 2>&1 | tee "$GITHUB_WORKSPACE/release-gate.log"
 
       - name: Fehlerbericht und Screenshots hochladen (kein Deploy!)
         if: failure()

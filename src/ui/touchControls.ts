@@ -262,7 +262,7 @@ body.wr-kids-active.wr-touch-on #wtTopBar [data-cmd="repair"],body.wr-kids-activ
     touchIds.set(act, ids);
 
     btn.addEventListener('touchstart', (ev: TouchEvent) => {
-      ev.preventDefault();
+      if (ev.cancelable) ev.preventDefault();
       ev.stopPropagation();
       const wasEmpty = ids.size === 0;
       for (let i = 0; i < ev.changedTouches.length; i++) ids.add(ev.changedTouches[i].identifier);
@@ -274,7 +274,7 @@ body.wr-kids-active.wr-touch-on #wtTopBar [data-cmd="repair"],body.wr-kids-activ
     }, { passive: false });
 
     const handleEnd = (ev: TouchEvent) => {
-      ev.preventDefault();
+      if (ev.cancelable) ev.preventDefault();
       ev.stopPropagation();
       for (let i = 0; i < ev.changedTouches.length; i++) ids.delete(ev.changedTouches[i].identifier);
       if (ev.type === 'touchcancel') diag.touchCancel++; else diag.touchEnd++;
@@ -317,12 +317,12 @@ body.wr-kids-active.wr-touch-on #wtTopBar [data-cmd="repair"],body.wr-kids-activ
       setTimeout(syncGearButtons, 120);
     };
     btn.addEventListener('touchstart', (ev: TouchEvent) => {
-      ev.preventDefault();
+      if (ev.cancelable) ev.preventDefault();
       ev.stopPropagation();
       trigger();
     }, { passive: false });
     const end = (ev: TouchEvent) => {
-      ev.preventDefault();
+      if (ev.cancelable) ev.preventDefault();
       ev.stopPropagation();
       btn.classList.remove('pressed');
     };

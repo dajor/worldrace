@@ -55,7 +55,7 @@ def main():
         pg.wait_for_timeout(1500)
         if pg.evaluate("() => window.__wrAuthGate && window.__wrAuthGate.isOpen()"):
             pg.click('#wrAuthSkip')
-            pg.wait_for_timeout(400)
+            pg.wait_for_function("() => !window.__wrAuthGate.isOpen()", timeout=15000)
         if pg.evaluate("() => document.getElementById('wrModeChooser') && document.getElementById('wrModeChooser').classList.contains('on')"):
             pg.click('#mcPickClassic')
             pg.wait_for_function("() => !document.getElementById('wrModeChooser').classList.contains('on')", timeout=30000)
@@ -187,7 +187,7 @@ def main():
             tpg.wait_for_function("() => window.rally && window.rally.ready === true && window.__wrTouch", timeout=180000)
         if tpg.evaluate("() => window.__wrAuthGate && window.__wrAuthGate.isOpen()"):
             tpg.click('#wrAuthSkip')
-            tpg.wait_for_timeout(400)
+            tpg.wait_for_function("() => !window.__wrAuthGate.isOpen()", timeout=15000)
             tpg.evaluate("() => window.__wrKids && window.__wrKids.setMode('classic')")
             tpg.wait_for_timeout(300)
             tpg.evaluate("""async () => { await window.rally.drive({ course: 'srilanka', reverse: false, condition: 'clear', car: 'vesper', s: 1500 }); }""")
@@ -310,7 +310,7 @@ def main():
             upg.wait_for_timeout(1000)
             if upg.evaluate("() => window.__wrAuthGate && window.__wrAuthGate.isOpen()"):
                 upg.click('#wrAuthSkip')
-                upg.wait_for_timeout(400)
+                upg.wait_for_function("() => !window.__wrAuthGate.isOpen()", timeout=15000)
             if upg.evaluate("() => document.getElementById('wrModeChooser') && document.getElementById('wrModeChooser').classList.contains('on')"):
                 upg.click('#mcPickClassic')
                 upg.wait_for_function("() => !document.getElementById('wrModeChooser').classList.contains('on')", timeout=30000)
@@ -354,7 +354,7 @@ def main():
             upg.wait_for_function("() => window.rally.ui.screen === 'select'", timeout=30000)
             # Pause between transitions so UI settles for touch tap
             upg.wait_for_timeout(600)
-            upg.evaluate("() => { const els = [...document.querySelectorAll('div, span, button')].filter(el => el.children.length === 0 && el.textContent.trim() === 'Drive this stage'); (els[0].closest('button') || els[0].parentElement || els[0]).click(); }")
+            upg.tap('[data-id="start"]')
             upg.wait_for_function("() => window.rally.ui.screen === 'briefing'", timeout=90000)
             upg.wait_for_timeout(600)
             upg.tap('[data-id="go"]')

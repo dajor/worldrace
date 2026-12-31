@@ -89,12 +89,12 @@ def main():
         print(f'Gate Wrangler healthy on {base_no_slash} (isolated KV)', flush=True)
 
         suites = [
-            ('version-consistency', [py, 'tools/check_version.py', base_no_slash]),
-            ('release-stability-cache-audio', [py, 'tools/check_release_stability.py', base_no_slash + '/']),
-            ('screens-iphone-ipad-desktop', [py, 'tools/check_screens_all.py', base_no_slash + '/']),
-            ('kids-mode', [py, 'tools/check_kids.py', '--base', base_no_slash]),
-            ('languages-tts', [py, 'tools/check_languages.py', '--base', base_no_slash]),
-            ('cloud-auth-leaderboards-touch', [py, 'tools/check_cloud_touch.py', '--base', base_no_slash]),
+            ('version-consistency', [py, '-u', 'tools/check_version.py', base_no_slash]),
+            ('release-stability-cache-audio', [py, '-u', 'tools/check_release_stability.py', base_no_slash + '/']),
+            ('screens-iphone-ipad-desktop', [py, '-u', 'tools/check_screens_all.py', base_no_slash + '/']),
+            ('kids-mode', [py, '-u', 'tools/check_kids.py', '--base', base_no_slash]),
+            ('languages-tts', [py, '-u', 'tools/check_languages.py', '--base', base_no_slash]),
+            ('cloud-auth-leaderboards-touch', [py, '-u', 'tools/check_cloud_touch.py', '--base', base_no_slash]),
         ]
         has_ref = (ROOT / 'reference' / 'original' / 'index.html').exists()
         if not args.skip_compare and has_ref:
