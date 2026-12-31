@@ -18,7 +18,7 @@ EXPECTED = json.loads((ROOT / 'src' / 'data' / 'version.json').read_text())['ver
 DOMAINS = sys.argv[1:] or ['https://worldrace.danieljordan.de', 'https://c9n.app', 'https://www.c9n.app']
 
 
-def fetch(url, retries=5):
+def fetch(url, retries=15):
     last = None
     for _ in range(retries):
         try:
@@ -27,7 +27,7 @@ def fetch(url, retries=5):
                 return r.status, dict(r.headers), r.read()
         except Exception as e:
             last = e
-            time.sleep(3)
+            time.sleep(5)
     raise RuntimeError(f'Fetch failed {url}: {last}')
 
 
@@ -50,7 +50,7 @@ def run():
             ('m4a', domain + '/assets/audio/voice.m4a', 'max-age=604800'),
             ('font', domain + '/fonts/russo-one-latin.woff2', 'max-age=2592000'),
         ]:
-            _, h, _ = fetch(url, 2)
+            _, h, _ = fetch(url, 8)
             cc = h.get('Cache-Control') or h.get('cache-control') or ''
             cache_checks[label] = {'cc': cc, 'ok': needle in cc}
 
@@ -61,7 +61,13 @@ def run():
             errs = []
             page.on('pageerror', lambda e: errs.append(str(e)[:200]))
             page.on('console', lambda m: errs.append('console.error: ' + m.text[:200]) if m.type == 'error' else None)
-            page.goto(domain + '/', wait_until='domcontentloaded')
+            for attempt in range(4):
+                try:
+                    page.goto(domain + '/', wait_until='domcontentloaded', timeout=90000)
+                    break
+                except Exception as e:
+                    if attempt == 3: raise
+                    print('goto retry landscape', attempt, str(e)[:100], flush=True)
             page.wait_for_function('window.rally && window.rally.ready === true && window.__wrTouch', timeout=180000)
             page.wait_for_timeout(1500)
             st1 = page.evaluate("""() => {
@@ -93,7 +99,12 @@ def run():
 
             ctx2 = b.new_context(viewport={'width': 402, 'height': 874}, has_touch=True, is_mobile=True, device_scale_factor=3, locale='de-DE')
             pg2 = ctx2.new_page()
-            pg2.goto(domain + '/', wait_until='domcontentloaded')
+            for attempt in range(4):
+                try:
+                    pg2.goto(domain + '/', wait_until='domcontentloaded', timeout=90000)
+                    break
+                except Exception as e:
+                    if attempt == 3: raise
             pg2.wait_for_function('window.rally && window.rally.ready === true', timeout=180000)
             pg2.wait_for_timeout(1200)
             st2 = pg2.evaluate("""() => {

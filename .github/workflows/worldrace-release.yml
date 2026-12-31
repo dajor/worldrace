@@ -89,13 +89,22 @@ jobs:
           retention-days: 3
           if-no-files-found: ignore
 
-      - name: Versions-Commit und Tag nach grünen Tests nach GitHub pushen
+      - name: Versions-Commit und Tag nach grünen Tests nach GitHub pushen (mit Netzwerk-Retries)
         if: ${{ success() && (github.event_name == 'push' || inputs.deploy) && steps.prep.outputs.bumped == 'true' }}
         run: |
+          retry_net() {
+            n=1
+            until "$@"; do
+              if [ "$n" -ge 12 ]; then echo "::error::Nach $n Versuchen fehlgeschlagen: $*"; exit 1; fi
+              echo "::warning::Netzwerkversuch $n fehlgeschlagen – neuer Versuch in 10 s"
+              sleep 10
+              n=$((n + 1))
+            done
+          }
           VERSION="${{ steps.prep.outputs.version }}"
-          git push origin HEAD:main
+          retry_net git push origin HEAD:main
           git tag -f "v$VERSION"
-          git push -f origin "refs/tags/v$VERSION"
+          retry_net git push -f origin "refs/tags/v$VERSION"
 
       - name: Auf Cloudflare Workers deployen (nur wenn alle Tests grün waren)
         if: ${{ success() && (github.event_name == 'push' || inputs.deploy) && steps.prep.outputs.bumped == 'true' }}
@@ -105,7 +114,13 @@ jobs:
           WRANGLER_SEND_METRICS: 'false'
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::error::GitHub Secret CLOUDFLARE_API_TOKEN fehlt."; exit 1; fi
-          npx wrangler deploy
+          n=1
+          until npx wrangler deploy; do
+            if [ "$n" -ge 8 ]; then echo "::error::wrangler deploy nach $n Versuchen fehlgeschlagen"; exit 1; fi
+            echo "::warning::wrangler deploy Versuch $n fehlgeschlagen – neuer Versuch in 15 s"
+            sleep 15
+            n=$((n + 1))
+          done
 
       - name: Live-Verifikation auf allen drei Domains (keine Testdaten in Produktions-KV)
         if: ${{ success() && (github.event_name == 'push' || inputs.deploy) && steps.prep.outputs.bumped == 'true' }}
