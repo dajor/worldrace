@@ -37,40 +37,34 @@ jobs:
           fetch-depth: 0
           persist-credentials: true
 
-      - name: Toolchain-Pfade des lokalen Mac-Runners setzen
+      - name: Toolchain-Pfade und Python-Umgebung des lokalen Mac-Runners setzen
         run: |
-          for p in /opt/homebrew/bin /usr/local/bin; do
-            [ -d "$p" ] && echo "$p" >> "$GITHUB_PATH"
+          PY_BIN=""
+          for p in "$HOME"/.pyenv/versions/3.12*/bin; do
+            if [ -x "$p/python3" ]; then PY_BIN="$p"; break; fi
           done
-          for p in "$HOME/.volta/bin" "$HOME"/.nvm/versions/node/v22*/bin; do
-            if [ -x "$p/node" ]; then echo "$p" >> "$GITHUB_PATH"; break; fi
+          if [ -z "$PY_BIN" ] && [ -d /opt/homebrew/opt/python@3.12/libexec/bin ]; then PY_BIN="/opt/homebrew/opt/python@3.12/libexec/bin"; fi
+          NODE_BIN=""
+          for p in "$HOME"/.nvm/versions/node/v22*/bin "$HOME/.volta/bin"; do
+            if [ -x "$p/node" ]; then NODE_BIN="$p"; break; fi
           done
-          found_py=""
-          for p in /opt/homebrew/opt/python@3.12/libexec/bin "$HOME"/.pyenv/versions/3.12*/bin; do
-            if [ -x "$p/python3" ]; then found_py="$p"; break; fi
-          done
-          if [ -n "$found_py" ]; then
-            echo "$found_py" >> "$GITHUB_PATH"
-            echo "Using Python from $found_py"
-          fi
-          echo "PATH exported"
-
-      - name: Umgebung prüfen und Python-Testumgebung installieren
-        run: |
-          for np in "$HOME"/.nvm/versions/node/v22*/bin; do [ -x "$np/node" ] && export PATH="$np:$PATH" && break; done
-          export PATH="/opt/homebrew/opt/python@3.12/libexec/bin:$HOME/.pyenv/shims:/opt/homebrew/bin:/usr/local/bin:$HOME/.volta/bin:$PATH"
-          eval "$(pyenv init - bash 2>/dev/null)" || true
+          RUN_PATH="${PY_BIN}:${NODE_BIN}:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+          echo "PATH=$RUN_PATH" >> "$GITHUB_ENV"
+          export PATH="$RUN_PATH"
           python3 --version
           node --version
           npm --version
-          test -d "/Applications/Google Chrome.app" || (echo "::error::Google Chrome fehlt auf dem Mac Mini (/Applications/Google Chrome.app)"; exit 1)
+          test -d "/Applications/Google Chrome.app" || (echo "::error::Google Chrome fehlt auf dem Mac Runner (/Applications/Google Chrome.app)"; exit 1)
           free_kb=$(df -Pk /System/Volumes/Data | awk 'NR==2 {print $4}')
           echo "Freier Platz auf Data: $((free_kb / 1048576)) GB"
-          if [ "$free_kb" -lt 2097152 ]; then echo "::error::Weniger als 2 GB freier Plattenplatz auf dem Mac Mini – bitte erst Cache-Platz freigeben."; exit 1; fi
-          python3 -m venv .venv-ci
-          .venv-ci/bin/python -m pip install --quiet --upgrade pip
-          .venv-ci/bin/python -m pip install --quiet playwright numpy pillow
-          npm ci
+          if [ "$free_kb" -lt 2097152 ]; then echo "::error::Weniger als 2 GB freier Plattenplatz – bitte erst Cache-Platz freigeben."; exit 1; fi
+          if ! python3 -c "import playwright, numpy, PIL" 2>/dev/null; then
+            if ! python3 -c "import playwright" 2>/dev/null; then
+              python3 -m pip install --user playwright --retries 5 --timeout 60
+            fi
+          fi
+          python3 -c "import playwright; print('Playwright bereit:', playwright.__file__)"
+          npm ci --no-audit --no-fund
 
       - name: SemVer & Versionshistorie aus Commits erzeugen (vor den Tests, noch nicht gepusht)
         id: prep
@@ -81,11 +75,8 @@ jobs:
       - name: Komplette Test-Suite (Build, Stabilität, Cache, Audio, Sprache, Login, 8-Geräte-Layout, Kids, Cloud/Touch)
         id: tests
         run: |
-          eval "$(pyenv init - bash 2>/dev/null)" || true
-          for np in "$HOME"/.nvm/versions/node/v22*/bin; do [ -x "$np/node" ] && export PATH="$np:$PATH" && break; done
-          export PATH="/opt/homebrew/opt/python@3.12/libexec/bin:$HOME/.pyenv/shims:/opt/homebrew/bin:/usr/local/bin:$HOME/.volta/bin:$PATH"
           set -o pipefail
-          PYTHON_BIN="$GITHUB_WORKSPACE/.venv-ci/bin/python" .venv-ci/bin/python tools/release_gate.py | tee "$GITHUB_WORKSPACE/release-gate.log"
+          python3 -u tools/release_gate.py | tee "$GITHUB_WORKSPACE/release-gate.log"
 
       - name: Fehlerbericht und Screenshots hochladen (kein Deploy!)
         if: failure()
@@ -122,8 +113,7 @@ jobs:
       - name: Live-Verifikation auf allen drei Domains (keine Testdaten in Produktions-KV)
         if: ${{ success() && (github.event_name == 'push' || inputs.deploy) && steps.prep.outputs.bumped == 'true' }}
         run: |
-          export PATH="/opt/homebrew/opt/python@3.12/libexec/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
-          .venv-ci/bin/python tools/check_live_smoke.py
+          python3 -u tools/check_live_smoke.py
 
       - name: Zusammenfassung im GitHub-Step-Report
         if: always()

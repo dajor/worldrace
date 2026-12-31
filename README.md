@@ -125,6 +125,24 @@ Dabei wird auf allen drei Domains (`worldrace.danieljordan.de`, `c9n.app`, `www.
 
 Cache-Regeln liegen in `public/_headers`: HTML mit `must-revalidate`, gehashte JS-/CSS-Bundles `immutable` (1 Jahr), Modelle/Texturen/Audio/Kids-Bilder 7 Tage mit `stale-while-revalidate`, Schriften 30 Tage. Große Modelldateien (>= 150 KB) legt der Asset-Loader zusätzlich in der Cache API ab und prüft beim Treffer die exakte Byte-Länge gegen `rally-files.json`.
 
+## GitHub Actions auf lokalem Mac-Runner
+
+Der Workflow `.github/workflows/worldrace-release.yml` läuft ausschließlich auf einem self-hosted Mac-Runner mit Label `worldrace-mac` (nicht auf GitHub-Cloud-Runnern). Erzeugt wird: erst SemVer + Versionshistorie aus den Commits seit dem letzten Release-Commit, dann die komplette Test-Suite (`tools/release_gate.py` mit isoliertem Wrangler und frischem lokalem KV). Nur wenn **alle** Tests grün sind, werden Release-Commit und Tag nach `main` gepusht, auf Cloudflare Workers deployt und alle drei Domains live geprüft.
+
+Startbildschirm beim normalen Öffnen: zuerst **Login / Registrieren** (Passkey/Face ID, Passwort oder Gast-Weiter ohne Konto), danach die Auswahl `World Race` / `World Race Kids`.
+
+Aufruf per CLI (oder in GitHub unter **Actions → Run workflow**):
+
+```bash
+# Reiner Testlauf ohne Push/Tag/Deploy
+gh workflow run "World Race – Version, alle Tests & Cloudflare Deploy" -f bump=none -f deploy=false
+
+# Version aus Commits erhöhen, alle Tests, danach Release-Commit + Deploy + Live-Smoke
+gh workflow run "World Race – Version, alle Tests & Cloudflare Deploy" -f bump=minor -f deploy=true
+```
+
+Hinweis Passkey-Tests lokal: immer `http://localhost:<port>` verwenden (WebAuthn akzeptiert `127.0.0.1` nicht als RP-ID).
+
 ## Rechtliche Hinweise
 
 Der Nachbau dient privatem Reverse Engineering, Analyse und lokalen Vergleichstests. Wiederverwendete Fremd-Assets stehen unter ihren Original-Lizenzen (Poly Haven / ambientCG CC0, Microsoft Rocketbox MIT, Archivo OFL, Kokoro-82M Apache 2.0, three.js MIT — die vollständigen Lizenzen sind im Spiel unter **F1** hinterlegt). Code und Modelle des Originalspiels gehören dem jeweiligen Autor (`chippingaround`) und dürfen nicht ungefragt als eigenes kommerzielles Produkt veröffentlicht werden.
