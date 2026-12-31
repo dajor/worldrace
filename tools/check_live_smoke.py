@@ -22,7 +22,7 @@ def fetch(url, retries=15):
     last = None
     for _ in range(retries):
         try:
-            req = urllib.request.Request(url, headers={'Cache-Control': 'no-cache'})
+            req = urllib.request.Request(url, headers={'Cache-Control': 'no-cache', 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36', 'Accept': 'text/html,application/xhtml+xml,*/*;q=0.8'})
             with urllib.request.urlopen(req, timeout=30) as r:
                 return r.status, dict(r.headers), r.read()
         except Exception as e:

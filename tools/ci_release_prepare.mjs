@@ -35,7 +35,7 @@ if (bump !== 'none') {
     subjects = [];
   }
   for (const s of subjects) {
-    const clean = s.replace(/^\w+(\([^)]*\))?!?:\s*/, '').trim();
+    const clean = s.replace(/^\w+(\([^)]*\))?!?:\s*/, '').replace(/\s*\[skip ci\]\s*/gi, '').trim();
     const text = clean || s;
     if (text && !changes.includes(text)) changes.push(text);
     if (changes.length >= 8) break;
