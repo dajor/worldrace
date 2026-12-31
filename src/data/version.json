@@ -1,6 +1,14 @@
 {
-  "version": "1.7.0",
+  "version": "1.7.1",
   "history": [
+    {
+      "version": "1.7.1",
+      "date": "2026-12-31",
+      "title": "use browser User-Agent in live smoke fetch and clean release changelog strings",
+      "changes": [
+        "use browser User-Agent in live smoke fetch and clean release changelog strings"
+      ]
+    },
     {
       "version": "1.7.0",
       "date": "2026-12-31",
