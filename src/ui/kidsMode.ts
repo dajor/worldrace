@@ -391,6 +391,7 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
             cap = boost > 0 ? Math.max(curveCap * 1.3, 24) : curveCap;
           }
           if (kids.autoGas && (out.brake || 0) < 0.1) {
+            if (v.settings && v.settings.autoGear === false) v.settings.autoGear = true;
             const thr = boost > 0 ? Math.max(0.7, speedCapThrottle(v.speed || 0, cap)) : speedCapThrottle(v.speed || 0, cap);
             out.throttle = Math.max(out.throttle || 0, thr);
             out.analog = true;
@@ -400,6 +401,23 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
       return out;
     };
     input.__wrKidsWrapped = true;
+  }
+
+  let lastPersistedAutoGear = true;
+  function ensureKidsAutoGear(persist = false) {
+    if (!kids.autoGas) return;
+    try {
+      if (rally.ui && rally.ui.settings) rally.ui.settings.autoGear = true;
+      const v = rally.g && rally.g.actor && rally.g.actor.v;
+      if (v && v.settings) v.settings.autoGear = true;
+      if (persist || lastPersistedAutoGear !== true) {
+        lastPersistedAutoGear = true;
+        if (rally.store && rally.store.settings && rally.store.saveSettings) {
+          const cur = Object.assign({}, rally.store.settings(), { autoGear: true });
+          rally.store.saveSettings(cur);
+        }
+      }
+    } catch {}
   }
 
   function speedCapThrottle(speed: number, cap: number): number {
@@ -418,16 +436,18 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
     try {
       const actor = rally.g && rally.g.actor;
       const run = rally.state() && rally.state().run;
-      const st = rally.flow && rally.flow.stage;
-      if (!actor || !run || run.phase !== 'running' || !st) { stuckT = 0; return; }
-      if (Math.abs(actor.s - lastS) < 1.6) stuckT += dt;
+      if (!actor || !actor.v || !run || run.phase !== 'running') { stuckT = 0; return; }
+      const v = actor.v;
+      const slowCrawl = Math.abs(v.speed || 0) < 3.2 && (v.throttle || 0) < 0.2;
+      if (Math.abs(actor.s - lastS) < 0.9 || slowCrawl || Math.abs(v.speed || 0) < 0.8) stuckT += dt;
       else stuckT = 0;
       lastS = actor.s;
-      if (stuckT >= 3) {
+      if (stuckT >= 2.4) {
         stuckT = 0;
-        const targetS = clamp(Math.max(actor.s, st.startS + 5) + 3, st.startS + 5, st.finishS - 25);
-        actor.v.hold = false;
-        actor.v.reset(targetS, 0);
+        v.hold = false;
+        if (rally.flow && rally.flow.handle) rally.flow.handle({ type: 'command', name: 'reset' });
+        try { rally.theatre && rally.theatre.cams && rally.theatre.cams.snap && rally.theatre.cams.snap(); } catch {}
+        lastS = rally.g && rally.g.actor ? rally.g.actor.s : 0;
       }
     } catch {}
   }
@@ -472,6 +492,7 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
     kids.currentCourse = null;
     if (mode === 'kids') {
       closeChooser();
+      ensureKidsAutoGear(true);
       const t = (window as any).__wrTouch;
       const isTouch = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
       if (isTouch && t) t.enable();
@@ -510,6 +531,8 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
     try {
       await rally.drive({ course: courseId, reverse: false, condition: 'clear', car: 'vesper' });
       kids.active = true;
+      lastPersistedAutoGear = false;
+      ensureKidsAutoGear(true);
       // Ensure clean road placement slightly after line & skip long arrival if holding
       const isTouch = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
       if (isTouch && (window as any).__wrTouch) (window as any).__wrTouch.enable();
@@ -595,6 +618,7 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
   menu.querySelector('#kmToggleGas').addEventListener('click', (e) => {
     e.stopPropagation();
     kids.autoGas = !kids.autoGas;
+    if (kids.autoGas) ensureKidsAutoGear(true);
     updateToggles();
   });
   menu.querySelector('#kmToggleAssist').addEventListener('click', (e) => {
@@ -616,7 +640,7 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
       ev.preventDefault();
       ev.stopPropagation();
       const k = b.dataset.k;
-      if (k === 'gas') kids.autoGas = !kids.autoGas;
+      if (k === 'gas') { kids.autoGas = !kids.autoGas; if (kids.autoGas) ensureKidsAutoGear(true); }
       else if (k === 'assist') kids.assist = !kids.assist;
       else if (k === 'menu') openKidsMenu(true);
       updateToggles();

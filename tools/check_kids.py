@@ -64,11 +64,14 @@ def main():
         drive_res = pg.evaluate("""() => {
           const r = window.rally, v = r.g.actor.v;
           v.hold = false;
-          for (let i = 0; i < 60 * 15; i++) { r.g.frame(1 / 60, false); if (i % 15 === 0) window.__wrKids.tickRecovery(0.25); }
+          v.settings.autoGear = false; // simulate previously chosen manual gearbox -> Kids autoGas must override it
+          let maxGear = 1;
+          for (let i = 0; i < 60 * 15; i++) { r.g.frame(1 / 60, false); if (i % 15 === 0) window.__wrKids.tickRecovery(0.25); if (v.gear > maxGear) maxGear = v.gear; }
           const st = r.state();
-          return { speedMs: v.speed, throttle: r.input.drive.throttle, penalty: st.run ? st.run.penalty : -1, s: r.g.actor.s, d: r.g.actor.d, kidsHud: document.getElementById('wrKidsHud').classList.contains('on'), socialSuppressed: !document.getElementById('wrSocialBar').classList.contains('on') };
+          return { speedMs: v.speed, throttle: r.input.drive.throttle, penalty: st.run ? st.run.penalty : -1, s: r.g.actor.s, d: r.g.actor.d, kidsHud: document.getElementById('wrKidsHud').classList.contains('on'), socialSuppressed: !document.getElementById('wrSocialBar').classList.contains('on'), maxGear, autoGear: v.settings.autoGear, speedAfter15: Math.round(v.speed * 36) / 10 };
         }""")
         check('kids_auto_gas_drives_without_input', drive_res['speedMs'] > 8 and drive_res['throttle'] > 0.05 and drive_res['kidsHud'] and drive_res['s'] > 150, drive_res)
+        check('kids_auto_gas_enforces_automatic_gears', drive_res['autoGear'] is True and drive_res['maxGear'] >= 3 and drive_res['speedAfter15'] > 35, drive_res)
         # Kids comic graphics active + verified shader links
         pg.evaluate("() => window.__wrKidsGfx.enable(); window.__wrKidsGfx.reapply();")
         pg.wait_for_timeout(400)
