@@ -76,7 +76,8 @@ def main():
             sys.exit(1)
 
         port = free_port(8795)
-        base_no_slash = f'http://127.0.0.1:{port}'
+        # Use localhost (not IP) so WebAuthn RP ID is a valid domain for passkey tests
+        base_no_slash = f'http://localhost:{port}'
         log_f = open(log_path, 'w')
         proc = subprocess.Popen(
             ['npx', 'wrangler', 'dev', '--port', str(port), '--local', '--persist-to', str(persist_dir)],
