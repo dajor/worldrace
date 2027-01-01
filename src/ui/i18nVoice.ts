@@ -400,11 +400,11 @@ export function installI18nVoice(rally: any): any {
   try {
     const saved = localStorage.getItem('wr.lang');
     if (saved && LANGS[saved]) lang = saved;
-    else {
-      const nav = String(navigator.language || 'en').toLowerCase();
-      const p = nav.slice(0, 2);
-      lang = ['de', 'fr', 'it', 'es'].includes(p) ? p : 'en';
-    }
+  } catch {}
+  let voiceMode = 'original';
+  try {
+    const vm = localStorage.getItem('wr.voiceMode');
+    if (vm === 'tts' || vm === 'original') voiceMode = vm;
   } catch {}
 
   // TTS state
@@ -428,6 +428,14 @@ export function installI18nVoice(rally: any): any {
   function useEnglishTts(): boolean {
     const u = savedVoiceUri('en');
     return !!(u && u !== '__original__' && ttsSupported);
+  }
+  function useOriginalVoice(): boolean {
+    if (voiceMode !== 'original') return false;
+    if (lang === 'en') return !useEnglishTts();
+    return true;
+  }
+  function isSilentTtsTest(): boolean {
+    try { return localStorage.getItem('wr.silentTts') === '1'; } catch { return false; }
   }
   function englishFromTokens(input: any): string {
     const flat = flattenTokens(input);
@@ -477,7 +485,7 @@ export function installI18nVoice(rally: any): any {
     if (chosenVoices[item.langCode]) u.voice = chosenVoices[item.langCode];
     u.rate = item.rate;
     u.pitch = item.pitch != null ? item.pitch : profile().pitch;
-    u.volume = 1;
+    u.volume = isSilentTtsTest() ? 0 : 1;
     const info = { text: item.text, lang: u.lang, voice: u.voice ? u.voice.name : null, rate: u.rate, pitch: u.pitch, started: false, ended: false, cancelled: false };
     spokenLog.push(info);
     if (spokenLog.length > 40) spokenLog.shift();
@@ -522,7 +530,7 @@ export function installI18nVoice(rally: any): any {
     if (activeItem || !ttsSupported) return;
     const remBlock = blockSpeakUntil - performance.now();
     if (remBlock > 0) { pumpTimer = window.setTimeout(pumpTtsQueue, remBlock + 20); timers.add(pumpTimer); return; }
-    if (lang === 'en' && !useEnglishTts()) { stopAllTts(); return; }
+    if (useOriginalVoice()) { stopAllTts(); return; }
     const now = performance.now();
     // Drop stale non-urgent items that are way overdue so calls don't lag behind the road
     while (ttsQueue.length && now - ttsQueue[0].startPerf > Math.max(1500, ttsQueue[0].dur * 1000 + 600) && !ttsQueue[0].urgent) {
@@ -604,7 +612,7 @@ export function installI18nVoice(rally: any): any {
       if (!a || !a.voice || a.voice.__wrLangGuarded || typeof a.voice.say !== 'function') return;
       const origInner = a.voice.say.bind(a.voice);
       a.voice.say = function (t: any, e: any) {
-        if (lang !== 'en' || useEnglishTts()) return null;
+        if (!useOriginalVoice()) return null;
         return origInner(t, e);
       };
       a.voice.__wrLangGuarded = true;
@@ -629,11 +637,8 @@ export function installI18nVoice(rally: any): any {
     }
 
     audio.estimate = function (t, ...rest) {
-      if (lang === 'en' || !LANGS[lang]) {
-        if (lang === 'en' && useEnglishTts()) return estimateSpeechText(englishFromTokens(t), 'en', profile().baseRate);
-        return origEstimate.apply(this, [t, ...rest]);
-      }
-      const text = translateCall(t, lang);
+      if (useOriginalVoice() || !LANGS[lang]) return origEstimate.apply(this, [t, ...rest]);
+      const text = lang === 'en' ? englishFromTokens(t) : translateCall(t, lang);
       return estimateSpeechText(text, lang, eRateFor(false));
     };
 
@@ -644,8 +649,7 @@ export function installI18nVoice(rally: any): any {
     }
 
     audio.say = function (t, e: any = {}) {
-      const enTts = lang === 'en' && useEnglishTts();
-      if ((lang === 'en' && !enTts) || !LANGS[lang]) return origSay.apply(this, [t, e]);
+      if (useOriginalVoice() || !LANGS[lang]) return origSay.apply(this, [t, e]);
       if (this.voiceOn === false || !ttsSupported) return null;
       if (this.voice && this.voice.speaking) clearNativeVoiceQueue();
       const text = lang === 'en' ? englishFromTokens(t) : translateCall(t, lang);
@@ -888,11 +892,21 @@ export function installI18nVoice(rally: any): any {
     clearNativeVoiceQueue();
     lang = code;
     try { localStorage.setItem('wr.lang', code); } catch {}
-    if (lang !== 'en') refreshVoices();
+    if (lang !== 'en' || voiceMode === 'tts') refreshVoices();
     applyDomTranslation();
     updateButtonLabels();
     translateModeChooserLabels();
     try { window.dispatchEvent(new CustomEvent('wr-lang-change', { detail: { lang: lang } })); } catch {}
+  }
+
+  function setVoiceMode(mode: string) {
+    if (mode !== 'original' && mode !== 'tts') return;
+    stopAllTts();
+    clearNativeVoiceQueue();
+    voiceMode = mode;
+    try { localStorage.setItem('wr.voiceMode', voiceMode); } catch {}
+    if (voiceMode === 'tts') refreshVoices();
+    try { window.dispatchEvent(new CustomEvent('wr-voice-mode-change', { detail: { mode: voiceMode } })); } catch {}
   }
 
   function updateButtonLabels() {
@@ -947,9 +961,15 @@ export function installI18nVoice(rally: any): any {
       ov.innerHTML = `
         <div class="wl-card" style="width:100%;max-width:480px;background:#12171c;border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.55)">
           <h2 style="margin:0 0 6px;font-size:24px">Sprache / Language</h2>
-          <p class="wl-sub" style="margin:0 0 16px;color:#aab6bd;font-size:13px;line-height:1.5">Wähle die Sprache für Menüs und den gesprochenen Ton (Beifahrer-Stimme).</p>
+          <p class="wl-sub" style="margin:0 0 12px;color:#aab6bd;font-size:13px;line-height:1.4">Menüsprache wählen – der Beifahrer kann unabhängig davon auf Englisch die echte Originalstimme sprechen.</p>
           <div id="wrLangList" style="display:grid;gap:8px"></div>
-          <div id="wrVoiceControls" style="margin-top:14px;display:grid;gap:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px">
+          <div id="wrVoiceControls" style="margin-top:12px;display:grid;gap:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px">
+            <label style="display:grid;gap:5px;font-size:12px;font-weight:700;color:#c8d2d8">Beifahrer-Stimme / Co-driver voice
+              <select id="wrVoiceModeSel" style="width:100%;padding:9px 10px;border-radius:8px;border:1px solid rgba(242,194,48,.4);background:#0e1318;color:#f2f0ea;font:600 13px system-ui,sans-serif">
+                <option value="original">Original-Beifahrer (englische Aufnahme, empfohlen)</option>
+                <option value="tts">Systemstimme (TTS in Menüsprache)</option>
+              </select>
+            </label>
             <label style="display:grid;gap:5px;font-size:12px;font-weight:700;color:#c8d2d8">Stimme wählen / Voice
               <select id="wrVoiceSelect" style="width:100%;padding:9px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:#0e1318;color:#f2f0ea;font:600 13px system-ui,sans-serif"></select>
             </label>
@@ -976,33 +996,39 @@ export function installI18nVoice(rally: any): any {
       ov.addEventListener('click', (ev) => { if (ev.target === ov) ov.style.display = 'none'; });
       ov.querySelector('#wrLangTest').addEventListener('click', () => {
         stopAllTts();
-        if (lang === 'en' && !useEnglishTts()) {
-          testOriginalVoice();
-        } else {
-          testVoiceNow();
-        }
+        testVoiceNow();
+      });
+      const modeSel = ov.querySelector('#wrVoiceModeSel') as HTMLSelectElement;
+      modeSel.addEventListener('change', () => {
+        setVoiceMode(modeSel.value);
+        openLangModal();
+        testVoiceNow();
       });
       const voiceSel = ov.querySelector('#wrVoiceSelect') as HTMLSelectElement;
       voiceSel.addEventListener('change', () => {
-        try { localStorage.setItem('wr.ttsVoice.' + lang, voiceSel.value); } catch {}
+        if (voiceSel.value === '__original__') {
+          setVoiceMode('original');
+        } else {
+          try { localStorage.setItem('wr.ttsVoice.' + lang, voiceSel.value); } catch {}
+          setVoiceMode('tts');
+        }
         refreshVoices();
         updateVoiceInfo();
-        if (lang === 'en' && !useEnglishTts()) testOriginalVoice();
-        else { stopAllTts(); testVoiceNow(); }
+        testVoiceNow();
       });
       const styleSel = ov.querySelector('#wrVoiceStyleSel') as HTMLSelectElement;
       styleSel.value = voiceStyle;
       styleSel.addEventListener('change', () => {
         voiceStyle = styleSel.value in STYLE_PROFILES ? styleSel.value : 'sport';
         try { localStorage.setItem('wr.voiceStyle', voiceStyle); } catch {}
-        if (lang === 'en' && !useEnglishTts()) testOriginalVoice();
+        if (useOriginalVoice()) testOriginalVoice();
         else { stopAllTts(); testVoiceNow(); }
       });
       const radioChk = ov.querySelector('#wrRadioFxChk') as HTMLInputElement;
       radioChk.checked = (window as any).__wrSound ? (window as any).__wrSound.radioOn() : true;
       radioChk.addEventListener('change', () => {
         (window as any).__wrSound?.setRadio(radioChk.checked);
-        if (lang === 'en' && !useEnglishTts()) testOriginalVoice();
+        if (useOriginalVoice()) testOriginalVoice();
         else { stopAllTts(); testVoiceNow(); }
       });
     }
@@ -1018,21 +1044,28 @@ export function installI18nVoice(rally: any): any {
         testVoiceNow();
       });
     });
+    const modeSel = ov.querySelector('#wrVoiceModeSel') as HTMLSelectElement;
+    if (modeSel) modeSel.value = voiceMode === 'tts' ? 'tts' : 'original';
     const voiceSel = ov.querySelector('#wrVoiceSelect') as HTMLSelectElement;
     const pool = voicePoolFor(lang);
-    if (lang === 'en') {
+    if (useOriginalVoice()) {
+      voiceSel.innerHTML = `<option value="__original__">Original Rallye-Stimme (Aufnahme)</option>`;
+      voiceSel.value = '__original__';
+      voiceSel.disabled = true;
+    } else if (lang === 'en') {
       voiceSel.innerHTML = `<option value="__original__">Original Rallye-Stimme (Aufnahme)</option>` +
         pool.map((v) => `<option value="${String(v.voiceURI || v.name).replace(/"/g, '&quot;')}">${String(v.name).replace(/</g, '&lt;')} (${v.lang})</option>`).join('');
       voiceSel.value = savedVoiceUri('en') || '__original__';
       if (voiceSel.selectedIndex < 0) voiceSel.selectedIndex = 0;
+      voiceSel.disabled = !ttsSupported;
     } else {
       voiceSel.innerHTML = pool.map((v) => `<option value="${String(v.voiceURI || v.name).replace(/"/g, '&quot;')}">${String(v.name).replace(/</g, '&lt;')} (${v.lang})</option>`).join('');
       const curV = chosenVoices[lang];
       voiceSel.value = savedVoiceUri(lang) || (curV ? String(curV.voiceURI || curV.name) : '');
       if (voiceSel.selectedIndex < 0 && voiceSel.options.length) voiceSel.selectedIndex = 0;
       if (!pool.length) voiceSel.innerHTML = `<option value="">Automatische Systemstimme (${LANGS[lang].bcp})</option>`;
+      voiceSel.disabled = !ttsSupported;
     }
-    voiceSel.disabled = !ttsSupported;
     (ov.querySelector('#wrVoiceStyleSel') as HTMLSelectElement).value = voiceStyle;
     updateVoiceInfo();
     ov.style.display = 'flex';
@@ -1043,8 +1076,8 @@ export function installI18nVoice(rally: any): any {
     if (!ov) return;
     const info = ov.querySelector('#wrLangVoiceInfo') as HTMLElement;
     const v = chosenVoices[lang];
-    if (lang === 'en' && !useEnglishTts()) {
-      info.textContent = 'Englisch Standard: echte aufgenommene Co-Piloten-Stimme aus dem Spiel. Über „Funk-Effekt“ klingt sie nach Beifahrer-Funkgerät. Du kannst auch eine englische Systemstimme wählen.';
+    if (useOriginalVoice()) {
+      info.textContent = `Aktiv: echte aufgenommene englische Co-Piloten-Stimme (Original-Aufnahme, Funkfilter) – auch wenn die Menüs auf ${LANGS[lang].label} stehen. Für eine gesprochene Stimme in der Menüsprache oben auf „Systemstimme (TTS)“ umstellen.`;
     } else {
       info.textContent = v
         ? `Gewählte Stimme: ${v.name} (${v.lang}) – lokale Systemstimme. Schnelle Beifahrer-Aussprache mit Funk-Rauschen & Klick beim Ein-/Ausschalten.`
@@ -1070,7 +1103,7 @@ export function installI18nVoice(rally: any): any {
   }
 
   function testVoiceNow() {
-    if (lang === 'en' && !useEnglishTts()) { testOriginalVoice(); return; }
+    if (useOriginalVoice()) { testOriginalVoice(); return; }
     const text = lang === 'en'
       ? 'Left three long tightens, 50 meters, right two'
       : translateCall(['left 3 long tightens', 'into', 'd50', 'right 2'], lang);
@@ -1082,6 +1115,7 @@ export function installI18nVoice(rally: any): any {
       if (chosenVoices[lang]) u.voice = chosenVoices[lang];
       u.rate = profile().baseRate;
       u.pitch = profile().pitch;
+      u.volume = isSilentTtsTest() ? 0 : 1;
       const info = { text, lang: u.lang, voice: u.voice ? u.voice.name : null, started: false, ended: false, test: true };
       spokenLog.push(info);
       const snd = (window as any).__wrSound;
@@ -1102,6 +1136,10 @@ export function installI18nVoice(rally: any): any {
     translateModeChooserLabels();
   }, 800);
 
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopAllTts(); });
+  window.addEventListener('pagehide', () => stopAllTts());
+  window.addEventListener('beforeunload', () => stopAllTts());
+
   // Close language modal with Escape before other handlers
   window.addEventListener('keydown', (ev) => {
     const ov = document.getElementById('wrLangModal');
@@ -1115,6 +1153,9 @@ export function installI18nVoice(rally: any): any {
   const api = {
     get: () => lang,
     set: (c: string) => setLang(c),
+    getVoiceMode: () => voiceMode,
+    setVoiceMode: (m: string) => setVoiceMode(m),
+    isOriginalVoice: () => useOriginalVoice(),
     codes: () => ORDER.slice(),
     langs: () => Object.fromEntries(Object.entries(LANGS).map(([k, v]) => [k, v.label])),
     translate: (t: any, code?: string) => translateCall(t, code || lang),

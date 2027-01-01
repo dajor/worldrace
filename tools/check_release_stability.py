@@ -283,18 +283,23 @@ def test_kids_login_e2e(browser):
 
 def test_voice_no_overlap(browser):
     ctx = browser.new_context(viewport={'width': 1280, 'height': 720}, locale='de-DE')
+    ctx.add_init_script("try{localStorage.setItem('wr.silentTts','1')}catch(e){}")
     page = ctx.new_page()
     page.goto(BASE + '#drive=forest,fwd,evening,halden', wait_until='domcontentloaded')
     page.wait_for_function("window.rally && window.rally.ready === true && window.__wrLang && rally.ui && rally.ui.screen === 'hud'", timeout=150000)
+    initial_voice = page.evaluate("() => ({ lang: window.__wrLang.get(), mode: window.__wrLang.getVoiceMode() })")
+    check('german_locale_defaults_to_en_original_voice', initial_voice['lang'] == 'en' and initial_voice['mode'] == 'original', initial_voice)
     page.mouse.click(300, 250)
     page.wait_for_timeout(500)
     page.wait_for_function("window.rally.audio && window.rally.audio.ready === true", timeout=45000)
     out = page.evaluate("""async () => {
       const a = rally.audio, L = window.__wrLang;
+      L.setVoiceMode('original');
       L.set('en');
       a.say(['left 3', 'into', 'right 4 long', 'and', 'left 2', 'into', 'right 5'], { wait: 9 });
       a.say(['left 2', 'over crest'], { wait: 9 });
       const englishSpeakingBefore = a.voice.speaking;
+      L.setVoiceMode('tts');
       L.set('de');
       const stoppedImmediately = !a.voice.speaking && a.voice.q.length === 0;
       const beforeLog = L.spokenLog().length;
@@ -311,7 +316,7 @@ def run():
     with sync_playwright() as p:
         browser = p.chromium.launch(
             channel='chrome', headless=True,
-            args=['--use-angle=metal', '--enable-webgl', '--ignore-gpu-blocklist', '--disable-quic', '--disable-gpu-process-crash-limit']
+            args=['--use-angle=metal', '--enable-webgl', '--ignore-gpu-blocklist', '--disable-quic', '--disable-gpu-process-crash-limit', '--mute-audio']
         )
         test_cache_headers()
         test_browser_cache_reuse(browser)

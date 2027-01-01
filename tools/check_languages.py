@@ -23,8 +23,10 @@ def main():
         print(f"[{'PASS' if ok else 'FAIL'}] {name}" + (f" — {json.dumps(detail, ensure_ascii=False)[:450]}" if detail is not None else ''), flush=True)
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(channel='chrome', headless=True, args=['--use-angle=metal', '--enable-webgl', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--disable-quic'])
-        pg = browser.new_page(viewport={'width': 1360, 'height': 800})
+        browser = p.chromium.launch(channel='chrome', headless=True, args=['--use-angle=metal', '--enable-webgl', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--disable-quic', '--mute-audio'])
+        ctx_main = browser.new_context(viewport={'width': 1360, 'height': 800})
+        ctx_main.add_init_script("try{localStorage.setItem('wr.silentTts','1')}catch(e){}")
+        pg = ctx_main.new_page()
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.on('console', lambda m: errs.append(m.text[:200]) if m.type == 'error' and 'beacon' not in m.text and 'status of 401' not in m.text else None)
@@ -39,6 +41,16 @@ def main():
           return { exists: !!bar, codes: bar ? [...bar.querySelectorAll('button[data-lang]')].map(b => b.dataset.lang) : [] };
         }""")
         check('chooser_language_bar_5_languages', bar['exists'] and set(bar['codes']) == {'de', 'fr', 'it', 'es', 'en'}, bar)
+
+        # Fresh context with German browser locale and no saved choice must start English original voice
+        ctx_de = browser.new_context(viewport={'width': 1280, 'height': 800}, locale='de-DE')
+        ctx_de.add_init_script("try{localStorage.setItem('wr.silentTts','1')}catch(e){}")
+        pg_de = ctx_de.new_page()
+        pg_de.goto(args.base + '#drive=forest,fwd,clear,halden', wait_until='domcontentloaded')
+        pg_de.wait_for_function("() => window.rally && window.rally.ready === true && window.__wrLang", timeout=180000)
+        de_default = pg_de.evaluate("() => ({ lang: window.__wrLang.get(), mode: window.__wrLang.getVoiceMode(), orig: window.__wrLang.isOriginalVoice() })")
+        check('german_browser_locale_defaults_to_english_original_voice', de_default['lang'] == 'en' and de_default['mode'] == 'original' and de_default['orig'] is True, de_default)
+        ctx_de.close()
 
         if pg.evaluate("() => window.__wrAuthGate && window.__wrAuthGate.isOpen()"):
             pg.click('#wrAuthSkip')
@@ -89,6 +101,7 @@ def main():
           }
         }""")
         tts_spoken = {}
+        pg.evaluate("() => window.__wrLang.setVoiceMode('tts')")
         for code, bcp in [('de', 'de-DE'), ('fr', 'fr-FR'), ('es', 'es-ES'), ('it', 'it-IT')]:
             pg.evaluate(f"() => window.__wrLang.set('{code}')")
             pg.wait_for_timeout(150)
@@ -107,8 +120,8 @@ def main():
         realStarted = sum(1 for v in tts_spoken.values() if v['entry'] and v['entry'].get('started'))
         check('tts_speaks_game_calls_in_de_fr_es_it', all(v['ok'] and v['call'] and v['call']['lang'].startswith(k) for k, v in tts_spoken.items()) and realStarted >= 1, {'perLang': tts_spoken, 'realStarted': realStarted})
 
-        # 4) EN uses native recorded path (no extra TTS utterances)
-        pg.evaluate("() => window.__wrLang.set('en')")
+        # 4) EN and DE menu with Original voice mode both use native recorded path (no TTS)
+        pg.evaluate("() => { window.__wrLang.setVoiceMode('original'); window.__wrLang.set('en'); }")
         pg.wait_for_timeout(150)
         en_info = pg.evaluate("""() => {
           const before = window.__wrLang.spokenLog().length;
@@ -116,6 +129,18 @@ def main():
           return { before, after: window.__wrLang.spokenLog().length };
         }""")
         check('english_uses_native_voice_no_tts_added', en_info['before'] == en_info['after'], en_info)
+
+        de_menu_en_voice = pg.evaluate("""() => {
+          window.__wrLang.set('de');
+          return new Promise((resolve) => setTimeout(() => {
+            const beforeCalls = window.__speakCalls.length;
+            const beforeLog = window.__wrLang.spokenLog().length;
+            const ret = window.rally.audio.say(['left', '3', 'long'], { urgent: true });
+            setTimeout(() => resolve({ orig: window.__wrLang.isOriginalVoice(), calls: window.__speakCalls.length - beforeCalls, logAdded: window.__wrLang.spokenLog().length - beforeLog, retIsNull: ret === null }), 500);
+          }, 350));
+        }""")
+        check('german_menu_with_original_voice_mode_uses_english_samples_not_tts',
+              de_menu_en_voice['orig'] is True and de_menu_en_voice['calls'] == 0 and de_menu_en_voice['logAdded'] == 0, de_menu_en_voice)
 
         # 5) UI language roundtrip on pause menu (5 languages and back to exact EN)
         pg.evaluate("() => window.rally.flow.handle({ type: 'command', name: 'pause' })")
@@ -133,7 +158,7 @@ def main():
         check('ui_labels_translate_in_5_languages_and_restore_en', ok_ui, ui_states)
 
         # 6) Language selector modal from bar button + voice preview
-        pg.evaluate("() => { const el = document.querySelector('[data-id=\"resume\"]'); if (el) el.click(); }")
+        pg.evaluate("() => { window.__wrLang.setVoiceMode('tts'); const el = document.querySelector('[data-id=\"resume\"]'); if (el) el.click(); }")
         pg.wait_for_timeout(300)
         pg.evaluate("() => window.rally.page('menu')")
         pg.wait_for_timeout(900)
