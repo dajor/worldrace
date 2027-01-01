@@ -39,7 +39,7 @@ Passkeys (`rpID`) are domain-specific – a passkey registered on one domain onl
 6. **Original physics stay untouched on original routes.** Extra scenery on `forest`/`snow` must be visual-only (no `extraSolids`, no `stage.solids` wrapper). Verify with `python3 tools/compare_all.py --suite physics --no-build` when changing physics-adjacent code.
 7. **WebAudio on iOS needs gesture unlock and non-OGG fallback.** AudioContext resume must happen inside user gestures (touchstart/touchend/pointerdown/click). OGG decode failures fall back to `.m4a` files in `public/assets/audio/`. Never call `audio.init()` without the deduplication wrapper in `src/ui/soundPack.ts`.
 8. **Speech overlap rule:** when `lang !== 'en'` (and no English TTS override selected), `Ju` English sample queue must be cleared on `setLang` and inner `audio.voice.say` is blocked by `src/ui/i18nVoice.ts`. Keep that guard so English clips never speak over German TTS.
-9. **Fixed overlays on mobile Safari:** size overlays with `height: var(--wr-vh, 100dvh)` (tracked from `visualViewport` in `src/main.ts`), use safe centering (`margin: auto` on flex item with `flex-start` alignment), keep inputs at `font-size: 16px` minimum to prevent iOS focus zoom, and keep touch buttons ≥ 40 px high / ≥ 40 px wide. Login modal (`#wrModalRoot`, `z-index: 148`) must stay above Kids menu (`115`), Mode Chooser (`120`), Auth Gate (`126`) and Language modal (`135`).
+9. **Fixed overlays on mobile Safari:** position full-screen overlays with `left:0; right:0; top: var(--wr-vt, 0px); height: var(--wr-vh, 100dvh)` (both tracked from `visualViewport` in `src/main.ts` so overlays follow keyboard shifts; never plain `inset:0` with a shrunk `--wr-vh`), keep opaque backgrounds on AuthGate/ModeChooser/KidsMenu/KidsResult so underlying menus/3D never bleed through, use safe centering (`margin: auto` on flex item with `flex-start` alignment), keep inputs at `font-size: 16px` minimum to prevent iOS focus zoom, and keep touch buttons ≥ 40 px high / ≥ 40 px wide. Login modal (`#wrModalRoot`, `z-index: 148`) must stay above Kids menu (`115`), Mode Chooser (`120`), Auth Gate (`126`) and Language modal (`135`).
 
 ## Directory map
 
@@ -58,6 +58,22 @@ Passkeys (`rpID`) are domain-specific – a passkey registered on one domain onl
   - `soundPack.ts` – audio gesture unlock, radio chain, speed wind, waterfall roar, PTT clicks (`window.__wrSound`).
   - `arcadeTheme.ts` – Russo One local font (files in `public/fonts/`) and Arcade menu skin.
   - `chromeAndOverlays.ts` – native credits, version history and version line.
+
+## Sitemap and navigation rules (World Race shell)
+
+All screens and transitions are exposed at runtime via `window.__wrSitemap()` (and `__wrKids.sitemap()`): `{ current, nodes, links, kidsActive }`.
+
+Top-of-stack overlay priority: Account/Board modal `#wrModalRoot` (z 148) → AuthGate `#wrAuthGate` (z 126) → ModeChooser `#wrModeChooser` (z 120) → KidsMenu `#wrKidsMenu` (z 115) → KidsResult `#wrKidsResult` (z 112) → Classic floating `#wrTrophyCard` (z 111, non-blocking). Toast/Update banner `#wrUpdateBanner` (z 146).
+
+Allowed navigation edges:
+
+- Boot → `auth` (unless `#drive=` or `fresh`) → `chooser` (or Kids menu if logging out/continuing during a Kids pause).
+- `chooser`: `World Race spielen` (`#mcPickClassic`) → `setMode('classic')` (`kids.active=false`) → native `menu` (Einzelrennen, Rallye-Wochenende, Garage, Einstellungen, Steuerung). `Kids-Modus starten` (`#mcPickKids`) → `setMode('kids')` → `kidsMenu`.
+- `kidsMenu` → level card → `hud` Kids (`startKidsLevel`, `kids.inRun=true`); `Modus wechseln` → `chooser`; `Konto` → `accountModal`; `Abmelden` (`#kmLogoutBtn`) → `logoutToGate()` → `auth`.
+- Kids `hud`: native `pause` is intercepted and opens `kidsMenu` as Kids pause (`#kmCloseMenuBtn` resumes). Any native Classic menu screen (`menu`, `select`, `garage`, `weekend`, `service`, `standings`, `podium`, `settings`, `controls`) is blocked while `kids.active` and routed to `kidsMenu` – Kids mode never drops into Classic `Einzelrennen` (`select`).
+- Kids `results` (`#wrKidsResult`): `Nochmal fahren` → same Kids level; `Anderes Level wählen` (`#krOther`) → `kidsMenu` **without native `leave`/`select`**; `Zu World Race (normal)` → `setMode('classic')`.
+- Native Classic flow: `title` → `menu` → `select`/`weekend`/`garage`/`settings`/`controls` → `briefing` → `hud` → `results` → `select` (single) or `standings`/`service`/`podium` (weekend); `pause` → `resume` or `Abandon stage` (`leave` → `results` retired or `select`).
+- Auth/Passkey rules: `passkeyRegister(..., attach=true)` attaches a passkey to the logged-in account (same `uid`, keeps stats/leaderboard userId; `excludeCredentials` set, `authenticatorAttachment` unrestricted so Face ID, Touch ID and Windows Hello work). `passkeyLogin(..., usePrewarm=true)` consumes options pre-fetched by `prewarmLoginOptions()` so `startAuthentication` runs immediately in the click handler (prevents iOS/Safari `NotAllowedError` after async fetch). Overlays shield keyboard events (`keydown` bubble stopPropagation on overlay root + capture guard for targets outside overlay) so native menu keyboard navigation never fires underneath.
 
 ## Local development and tests
 

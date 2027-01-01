@@ -8,7 +8,7 @@ export function installAuthGate(rally: any, cloud: any): any {
       eyebrow: 'Willkommen bei World Race',
       title: 'Anmelden oder registrieren',
       sub: 'Melde dich an, um Spielstände und Bestzeiten mit anderen zu teilen.',
-      pkLogin: '🔐 Mit Passkey / Face ID einloggen',
+      pkLogin: '🔐 Passkey / Face ID einloggen',
       pkReg: 'Neuen Passkey anlegen',
       orPass: 'oder mit Benutzername & Passwort',
       userPh: 'Benutzername',
@@ -106,9 +106,11 @@ export function installAuthGate(rally: any, cloud: any): any {
   }
 
   const css = `
-#wrAuthGate{position:fixed;inset:0;height:var(--wr-vh,100dvh);z-index:126;background:radial-gradient(1200px 700px at 20% 0%,rgba(30,52,76,.96),rgba(9,13,18,.98) 70%);display:none;flex-direction:column;align-items:center;justify-content:flex-start;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:max(14px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom));font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#f4f2ec;box-sizing:border-box}
+#wrAuthGate{position:fixed;left:0;right:0;top:var(--wr-vt,0px);height:var(--wr-vh,100dvh);z-index:126;background:linear-gradient(160deg,#182d44 0%,#0b1118 100%);display:none;flex-direction:column;align-items:center;justify-content:flex-start;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:max(14px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom));font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#f4f2ec;box-sizing:border-box}
 #wrAuthGate.on{display:flex}
-body.wr-auth-gate-open .rlyBtn,body.wr-auth-gate-open .rlyFull,body.wr-auth-gate-open #wrSocialBar{display:none!important}
+body.wr-auth-gate-open .rlyBtn,body.wr-auth-gate-open .rlyFull,body.wr-auth-gate-open #wrSocialBar,body.wr-auth-gate-open #wrModeChooser,body.wr-auth-gate-open #wrKidsMenu,body.wr-auth-gate-open #wrKidsResult,body.wr-auth-gate-open #wrTrophyCard{display:none!important}
+#wrAuthGate .ag-banner-logout{background:rgba(210,60,45,.22)!important;border-color:rgba(255,120,105,.45)!important;color:#ffc4ba!important}
+#wrAuthGate .ag-pk-hint{font-size:12px;color:#aab8c4;margin:-6px 0 12px;line-height:1.4;text-align:center}
 #wrAuthGate .ag-card{width:100%;max-width:470px;margin:auto;background:rgba(18,24,31,.96);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:24px 24px 20px;box-shadow:0 26px 80px rgba(0,0,0,.55);flex:none;box-sizing:border-box}
 #wrAuthGate .ag-eyebrow{margin:0 0 4px;font:800 11px/1.2 system-ui,sans-serif;letter-spacing:1.8px;text-transform:uppercase;color:#f2c230}
 #wrAuthGate .ag-title{margin:0 0 6px;font-family:'Russo One',system-ui,sans-serif;font-weight:400;font-size:26px;line-height:1.15;color:#f4f2ec;letter-spacing:.01em}
@@ -168,7 +170,7 @@ body.wr-auth-gate-open .rlyBtn,body.wr-auth-gate-open .rlyFull,body.wr-auth-gate
       <p class="ag-eyebrow" id="agEyebrow"></p>
       <h1 class="ag-title" id="agTitle"></h1>
       <p class="ag-sub" id="agSub"></p>
-      <div class="ag-banner" id="agBanner"><span id="agBannerTxt"></span><button type="button" id="agSwitchUser">Wechseln</button></div>
+      <div class="ag-banner" id="agBanner"><span id="agBannerTxt" style="flex:1"></span><button type="button" id="agSwitchUser">Wechseln</button><button type="button" id="agBannerLogout" class="ag-banner-logout">Abmelden</button></div>
       <button type="button" class="ag-btn ag-continue" id="wrAuthContinue">Weiter</button>
       <div id="agFormWrap">
         <div class="ag-pk-row">
@@ -187,11 +189,34 @@ body.wr-auth-gate-open .rlyBtn,body.wr-auth-gate-open .rlyFull,body.wr-auth-gate
       </div>
       <div class="ag-msg" id="agMsg" role="alert"></div>
       <button type="button" class="ag-btn ag-guest" id="wrAuthSkip"></button>
-      <p class="ag-passive-note">Passkeys bleiben auf dieser Domain gespeichert.</p>
+      <p class="ag-passive-note">Face ID, Touch ID & Windows Hello über Passkeys · Passkeys gelten für diese Domain.</p>
     </div>`;
   document.body.appendChild(root);
 
   let busy = false;
+  const autoUser = 'fahrer_' + Math.random().toString(36).slice(2, 7);
+  let prewarmTimer: any = null;
+
+  function targetRegUsername(): string {
+    return val('#wrAuthUser') || autoUser;
+  }
+
+  function prewarmAll() {
+    try { cloud.prewarmLoginOptions && cloud.prewarmLoginOptions(); } catch {}
+  }
+  try { root.addEventListener('keydown', (ev: KeyboardEvent) => { ev.stopPropagation(); }); } catch {}
+
+  root.querySelectorAll('.ag-in').forEach((el: any) => {
+    el.addEventListener('focus', () => {
+      setTimeout(() => { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch {} }, 320);
+    });
+    el.addEventListener('input', () => {
+      if (el.id === 'wrAuthUser') {
+        clearTimeout(el.__pwT);
+        el.__pwT = setTimeout(() => { try { cloud.prewarmRegisterOptions(targetRegUsername(), false); } catch {} }, 400);
+      }
+    });
+  });
 
   function t() { return I18N[curLang()] || I18N.de; }
 
@@ -242,10 +267,17 @@ body.wr-auth-gate-open .rlyBtn,body.wr-auth-gate-open .rlyFull,body.wr-auth-gate
   function finish(): void {
     root.classList.remove('on');
     document.body.classList.remove('wr-auth-gate-open');
+    clearInterval(prewarmTimer);
+    prewarmTimer = null;
     try {
       const mc = document.getElementById('wrModeChooser');
       const kidsActive = (window as any).__wrKids && (window as any).__wrKids.isActive && (window as any).__wrKids.isActive();
-      if (mc && !mc.classList.contains('on') && !kidsActive && (!rally.ui || rally.ui.screen !== 'hud')) mc.classList.add('on');
+      const scr = rally.ui ? rally.ui.screen : '';
+      if (scr === 'pause' && kidsActive && (window as any).__wrKids) {
+        (window as any).__wrKids.openKidsMenu();
+      } else if (mc && !mc.classList.contains('on') && !kidsActive && (!rally.ui || (scr !== 'hud' && scr !== 'pause'))) {
+        mc.classList.add('on');
+      }
     } catch {}
     try { window.dispatchEvent(new CustomEvent('wr-auth-done')); } catch {}
   }
@@ -280,14 +312,23 @@ body.wr-auth-gate-open .rlyBtn,body.wr-auth-gate-open .rlyFull,body.wr-auth-gate
     if (!p || p.length < 6) return showMsg(t().needPass);
     runAuth(() => cloud.loginPassword(u, p, true));
   });
+  function blurActive() {
+    try { (document.activeElement as HTMLElement)?.blur(); } catch {}
+  }
+  root.querySelector('#wrAuthPkLogin').addEventListener('pointerdown', () => { prewarmAll(); });
   root.querySelector('#wrAuthPkLogin').addEventListener('click', () => {
-    const u = val('#wrAuthUser');
-    runAuth(() => cloud.passkeyLogin(u || undefined));
+    blurActive();
+    runAuth(() => cloud.passkeyLogin(val('#wrAuthUser') || undefined, true));
+  });
+  root.querySelector('#wrAuthPkRegister').addEventListener('pointerdown', () => {
+    blurActive();
+    try { cloud.prewarmRegisterOptions(targetRegUsername(), false); } catch {}
   });
   root.querySelector('#wrAuthPkRegister').addEventListener('click', () => {
     const u = val('#wrAuthUser');
-    if (u.length < 3) return showMsg(t().needUser);
-    runAuth(() => cloud.passkeyRegister(u, u));
+    blurActive();
+    const tu = u || autoUser;
+    runAuth(() => cloud.passkeyRegister(tu, u || undefined, false, true));
   });
   root.querySelector('#wrAuthSkip').addEventListener('click', () => {
     if (busy) return;
@@ -300,6 +341,9 @@ body.wr-auth-gate-open .rlyBtn,body.wr-auth-gate-open .rlyFull,body.wr-auth-gate
   root.querySelector('#wrAuthContinue').addEventListener('click', finish);
   root.querySelector('#agSwitchUser').addEventListener('click', () => {
     (root.querySelector('#wrAuthUser') as HTMLInputElement).focus();
+  });
+  root.querySelector('#agBannerLogout').addEventListener('click', () => {
+    if (cloud.logoutToGate) cloud.logoutToGate();
   });
 
   root.querySelector('#wrAuthPass').addEventListener('keydown', (ev: KeyboardEvent) => {
@@ -315,7 +359,11 @@ body.wr-auth-gate-open .rlyBtn,body.wr-auth-gate-open .rlyFull,body.wr-auth-gate
     renderLabels();
     showMsg('');
     root.classList.add('on');
+    root.scrollTop = 0;
     document.body.classList.add('wr-auth-gate-open');
+    prewarmAll();
+    clearInterval(prewarmTimer);
+    prewarmTimer = setInterval(() => { if (root.classList.contains('on')) prewarmAll(); }, 30000);
   }
 
   renderLabels();

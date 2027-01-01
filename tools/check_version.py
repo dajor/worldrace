@@ -48,6 +48,11 @@ def main():
     out = ROOT / 'artifacts' / 'version_check'
     out.mkdir(parents=True, exist_ok=True)
     base = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8788'
+    import urllib.request
+    with urllib.request.urlopen(urllib.request.Request(base.rstrip('/') + '/api/version', headers={'User-Agent': 'WorldRaceVersionCheck/1.0'}), timeout=20) as vr:
+        api_ver = json.loads(vr.read())['version']
+    assert api_ver == expected, f'/api/version {api_ver} != {expected}'
+    print(f'[PASS] /api/version endpoint returns {api_ver}')
 
     with sync_playwright() as p:
         browser = p.chromium.launch(channel='chrome', headless=True, args=['--use-angle=metal', '--enable-webgl', '--ignore-gpu-blocklist', '--disable-quic'])

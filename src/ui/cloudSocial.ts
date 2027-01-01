@@ -75,7 +75,7 @@ body.wr-touch-ui .rlyBtn{position:fixed!important;top:max(10px,env(safe-area-ins
 body.wr-touch-on .rlyBtn,body.wr-overlay-open .rlyBtn,body.wr-touch-on .rlyFull,body.wr-overlay-open .rlyFull{display:none!important}
 @media (pointer:coarse){.rlyBtn{min-height:44px!important;padding:10px 16px!important}.rlyFull{min-height:44px}}
 body.wr-touch-ui .rlyBtn kbd{display:none}
-#wrModalRoot{position:fixed;inset:0;height:var(--wr-vh,100dvh);z-index:148;display:none;align-items:center;justify-content:center;background:rgba(6,9,12,.84);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#f2f0ea;padding:14px;overflow:hidden}
+#wrModalRoot{position:fixed;left:0;right:0;top:var(--wr-vt,0px);height:var(--wr-vh,100dvh);z-index:148;display:none;align-items:center;justify-content:center;background:rgba(6,9,12,.84);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#f2f0ea;padding:14px;overflow:hidden}
 #wrModalRoot.on{display:flex}
 .wr-card{width:100%;max-width:640px;max-height:calc(var(--wr-vh,100dvh) - 28px);background:#12171c;border:1px solid rgba(255,255,255,.16);border-radius:16px;box-shadow:0 24px 80px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden}
 @media (pointer:coarse){#wrModalRoot{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(6,9,12,.88)}}
@@ -88,7 +88,7 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
 .wr-sec h3{margin:0 0 8px;font-size:14px;color:#f2c230;font-weight:700}
 .wr-sec p.wr-hint{margin:6px 0 0;color:#9aa6ad;font-size:12px;line-height:1.55}
 .wr-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
-.wr-in{background:#0b0f13;border:1px solid rgba(255,255,255,.2);color:#f2f0ea;border-radius:8px;padding:10px 12px;font-size:14px;min-width:0;flex:1;outline:none}
+.wr-in{background:#0b0f13;border:1px solid rgba(255,255,255,.2);color:#f2f0ea;border-radius:8px;padding:10px 12px;font-size:14px;min-width:0;flex:1;outline:none;box-sizing:border-box}
 .wr-in:focus{border-color:#f2c230}
 .wr-btn{background:rgba(255,255,255,.09);color:#f2f0ea;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:10px 14px;font:600 13px system-ui,sans-serif;cursor:pointer}
 .wr-btn:hover{border-color:#f2c230}
@@ -168,6 +168,7 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
   #wrKidsResult .kr-time{font-size:13px;margin:1px 0 4px}
   .kr-trophy-slot{margin:2px 0 6px}
   .kr-trophy-slot .kr-tr-box{padding:6px 8px;border-width:2px}
+  .kr-trophy-slot .wr-tr-medal-wrap{display:inline}
   .kr-trophy-slot .wr-tr-medal{font-size:16px;margin:0 4px 0 0;display:inline}
   .kr-trophy-slot .wr-tr-title{font-size:13px;display:inline;margin:0}
   .kr-trophy-slot .wr-tr-name-big{font-size:12px;display:inline;margin:0 5px}
@@ -213,6 +214,11 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
   .kr-btns{gap:8px}
   .kr-btns button{padding:11px;font-size:15px}
 }
+
+#wrSocialBar.compact .wr-start-row{display:none!important}
+#wrSocialBar.compact{padding:5px!important;min-width:270px!important}
+#wrSocialBar.compact .wr-pill{padding:6px 8px!important;font-size:11px!important;min-height:38px!important}
+
 /* Kids inline trophy slot */
 .kr-trophy-slot{margin:4px 0 14px;text-align:left}
 .kr-trophy-slot .kr-tr-box{background:rgba(255,255,255,.72);border:3px solid #f2c230;border-radius:18px;padding:12px;color:#1b2530}
@@ -265,7 +271,8 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
       <button type="button" class="wr-pill" id="wrBtnBoard" title="Bestenliste und Statistiken">Bestenliste</button>
       <button type="button" class="wr-pill" id="wrBtnTouch" title="Touch-Steuerung ein-/ausschalten">Touch</button>
     </div>
-    <button type="button" class="wr-pill" id="wrBtnModeSwitch" style="width:100%;background:rgba(242,194,48,.14);border-color:rgba(242,194,48,.4);color:#f2c230">Kids-Modus wählen</button>`;
+    <button type="button" class="wr-pill" id="wrBtnModeSwitch" style="width:100%;background:rgba(242,194,48,.14);border-color:rgba(242,194,48,.4);color:#f2c230">Kids-Modus wählen</button>
+    <button type="button" class="wr-pill" id="wrBtnLogout" style="display:none;width:100%;min-height:44px;border-color:rgba(255,140,120,.5);color:#ffb3a6;font-weight:800">Abmelden</button>`;
   document.body.appendChild(bar);
 
   const modal = document.createElement('div');
@@ -346,22 +353,104 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
     return d;
   }
 
-  async function passkeyRegister(username: string, displayName?: string) {
-    if (!browserSupportsWebAuthn()) throw new Error('Dieser Browser unterstützt keine Passkeys.');
-    const { key, options } = await api('/api/auth/passkey/register/options', { method: 'POST', body: { username, displayName } });
-    const response = await startRegistration({ optionsJSON: options });
-    const d = await api('/api/auth/passkey/register/verify', { method: 'POST', body: { key, response } });
-    saveSession(d.token, d.user);
-    return d;
+  let loginPrewarm: { key: string; options: any; at: number } | null = null;
+  let regPrewarm: { key: string; options: any; at: number; username: string; attach: boolean } | null = null;
+
+  function friendlyPasskeyError(e: any): string {
+    const name = (e && e.name) || '';
+    const raw = (e && e.message) ? String(e.message) : String(e || 'Fehler');
+    if (name === 'NotAllowedError' || /timed out or was not allowed/i.test(raw)) {
+      return `Passkey / Face ID wurde nicht bestätigt oder ist abgelaufen. Tipp: Tippe das Feld kurz frei (Tastatur aus) und versuche es direkt nochmal. Auf einem neuen Gerät zuerst „Passkey anlegen“ wählen. Domain: ${location.hostname}`;
+    }
+    if (name === 'InvalidStateError' || /already registered/i.test(raw)) {
+      return `Dieser Passkey ist auf diesem Gerät schon gespeichert – nutze einfach „Mit Passkey / Face ID einloggen“.`;
+    }
+    if (name === 'SecurityError' || /domain|rpID|origin/i.test(raw)) {
+      return `Passkeys gelten nur für die Domain, auf der sie erstellt wurden. Aktuelle Domain: ${location.hostname} (Passkey dort anlegen oder einloggen).`;
+    }
+    if (name === 'NotSupportedError') {
+      return 'Dieses Gerät / dieser Browser unterstützt diese Art von Passkey nicht – bitte Passwort nutzen.';
+    }
+    return raw;
   }
 
-  async function passkeyLogin(username?: string) {
+  async function prewarmLoginOptions(): Promise<boolean> {
+    try {
+      const d = await api('/api/auth/passkey/login/options', { method: 'POST', body: { username: '' } });
+      loginPrewarm = { key: d.key, options: d.options, at: Date.now() };
+      return true;
+    } catch { return false; }
+  }
+
+  async function prewarmRegisterOptions(username: string, attach = false): Promise<boolean> {
+    try {
+      const body: any = attach ? { attach: true } : { username };
+      if (attach) await ensureSession();
+      const d = await api('/api/auth/passkey/register/options', { method: 'POST', body });
+      regPrewarm = { key: d.key, options: d.options, at: Date.now(), username: username || '', attach };
+      return true;
+    } catch { return false; }
+  }
+
+  async function passkeyRegister(username: string, displayName?: string, attach = false, usePrewarm = false) {
     if (!browserSupportsWebAuthn()) throw new Error('Dieser Browser unterstützt keine Passkeys.');
-    const { key, options } = await api('/api/auth/passkey/login/options', { method: 'POST', body: { username: username || '' } });
-    const response = await startAuthentication({ optionsJSON: options });
-    const d = await api('/api/auth/passkey/login/verify', { method: 'POST', body: { key, response } });
-    saveSession(d.token, d.user);
-    return d;
+    let uname = (username || '').trim();
+    if (attach) await ensureSession();
+    if (!attach && !uname) uname = 'fahrer_' + Math.random().toString(36).slice(2, 7);
+    if (!attach && uname.length < 3) throw new Error('Bitte Benutzername mit mindestens 3 Zeichen eingeben – oder Feld leer lassen für automatischen Namen.');
+    try {
+      let chosen: any = null;
+      if (usePrewarm && regPrewarm && Date.now() - regPrewarm.at < 90000 && regPrewarm.username === (attach ? regPrewarm.username : uname) && regPrewarm.attach === attach) {
+        chosen = regPrewarm;
+        regPrewarm = null;
+      }
+      if (!chosen) {
+        const body = attach ? { attach: true } : { username: uname, displayName };
+        const d = await api('/api/auth/passkey/register/options', { method: 'POST', body });
+        chosen = { key: d.key, options: d.options };
+      }
+      const response = await startRegistration({ optionsJSON: chosen.options });
+      const d = await api('/api/auth/passkey/register/verify', { method: 'POST', body: { key: chosen.key, response } });
+      saveSession(d.token, d.user);
+      return d;
+    } catch (e: any) {
+      if (e && e.status) throw e;
+      throw new Error(friendlyPasskeyError(e));
+    }
+  }
+
+  async function passkeyLogin(username?: string, usePrewarm = false) {
+    if (!browserSupportsWebAuthn()) throw new Error('Dieser Browser unterstützt keine Passkeys.');
+    try {
+      let chosen: any = null;
+      if (usePrewarm && loginPrewarm && Date.now() - loginPrewarm.at < 90000) {
+        chosen = loginPrewarm;
+        loginPrewarm = null;
+      }
+      if (!chosen) {
+        const d = await api('/api/auth/passkey/login/options', { method: 'POST', body: { username: username || '' } });
+        chosen = { key: d.key, options: d.options };
+      }
+      const response = await startAuthentication({ optionsJSON: chosen.options });
+      const d = await api('/api/auth/passkey/login/verify', { method: 'POST', body: { key: chosen.key, response } });
+      saveSession(d.token, d.user);
+      prewarmLoginOptions().catch(() => {});
+      return d;
+    } catch (e: any) {
+      if (e && e.status) throw e;
+      throw new Error(friendlyPasskeyError(e));
+    }
+  }
+
+  async function logoutToGate() {
+    try { await api('/api/auth/logout', { method: 'POST' }); } catch {}
+    saveSession(null, null);
+    closeModal();
+    try { window.__wrTouch && window.__wrTouch.releaseAll(); } catch {}
+    try {
+      if (rally.ui && rally.ui.screen === 'hud') rally.flow.handle({ type: 'command', name: 'pause' });
+    } catch {}
+    if (window.__wrAuthGate && window.__wrAuthGate.open) window.__wrAuthGate.open();
   }
 
   function setMsg(text: string, kind: 'ok' | 'err' = 'ok') {
@@ -377,9 +466,12 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
     document.body.classList.toggle('wr-touch-ui', !!touchUi);
     const btn = bar.querySelector('#wrBtnAccount') as HTMLElement;
     if (btn) {
-      btn.innerHTML = (user && !user.isGuest) ? `<span class="wr-dot"></span>Konto` : (user ? `Gast` : 'Login');
+      const dn = user && user.displayName ? String(user.displayName).slice(0, 10) : '';
+      btn.innerHTML = (user && !user.isGuest) ? `<span class="wr-dot"></span>👤 ${esc(dn)}` : (user ? `Gast (${esc(dn.slice(0, 7))})` : '🔐 Login');
       btn.title = user ? `Angemeldet als ${user.displayName} – Konto &amp; Spielstände` : 'Anmelden oder registrieren';
     }
+    const lb = bar.querySelector('#wrBtnLogout') as HTMLElement;
+    if (lb) lb.style.display = (token && user) ? 'block' : 'none';
     const tb = bar.querySelector('#wrBtnTouch') as HTMLElement;
     const t = (window as any).__wrTouch;
     if (tb && t) tb.textContent = t.isEnabled() ? 'Touch: an' : 'Touch: aus';
@@ -398,6 +490,7 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
   }
 
   bar.querySelector('#wrBtnAccount').addEventListener('click', () => openAccount());
+  bar.querySelector('#wrBtnLogout').addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); logoutToGate(); });
   bar.querySelector('#wrBtnBoard').addEventListener('click', () => openLeaderboard('board'));
   bar.querySelector('#wrBtnTouch').addEventListener('click', () => {
     const t = (window as any).__wrTouch;
@@ -471,6 +564,7 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
   }
 
   modal.querySelector('#wrModalClose').addEventListener('click', closeModal);
+  modal.addEventListener('keydown', (ev: KeyboardEvent) => { ev.stopPropagation(); });
   modal.addEventListener('click', (ev) => { if (ev.target === modal) closeModal(); });
   window.addEventListener('keydown', (ev) => {
     if (modalMode && ev.code === 'Escape') {
@@ -488,9 +582,12 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
 
     let myStats: any = null;
     let saves: any[] = [];
+    let meData: any = null;
     if (token) {
       try {
-        const [st, sv] = await Promise.all([api('/api/me/stats'), api('/api/saves')]);
+        const [meR, st, sv] = await Promise.all([api('/api/me').catch(() => null), api('/api/me/stats'), api('/api/saves')]);
+        meData = meR && meR.user;
+        if (meData) saveSession(meR.token || token, meData);
         myStats = st.stats;
         saves = sv.saves || [];
       } catch (e) {
@@ -504,11 +601,17 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
     const sPos = hasActor ? Math.round(rally.g.actor.s * 10) / 10 : 0;
     const clk = rally.state()?.run?.clock || 0;
 
+    const pkCount = meData && typeof meData.passkeyCount === 'number' ? meData.passkeyCount : (user && user.passkeyCount || 0);
     const statusHtml = user
-      ? user.isGuest
-        ? `<span class="wr-badge">Gastprofil</span> Aktiv als <strong>${esc(user.displayName)}</strong> (${esc(user.username)}). Deine Ergebnisse erscheinen unter diesem Namen.`
-        : `<span class="wr-badge">Konto</span> Eingeloggt als <strong>${esc(user.username)}</strong> (${esc(user.displayName)}).`
-      : `<strong>Noch nicht angemeldet.</strong> Du kannst sofort ohne Konto spielen; Ergebnisse werden dann automatisch als Gast eingetragen.`;
+      ? `<div style="font-size:15px;margin-bottom:8px">${user.isGuest ? '<span class="wr-badge">Gast</span>' : '<span class="wr-badge">Eingeloggt ✓</span>'} <strong>${esc(user.displayName)}</strong> <span style="color:#9aa6ad">(@${esc(user.username)})</span></div>
+         <p class="wr-hint" style="margin:0 0 10px">Passkeys für diese Domain (${esc(location.hostname)}): <strong>${pkCount}</strong> · Alle Bestzeiten und Spielstände laufen auf dieses Konto.</p>
+         <div class="wr-row" style="margin-top:6px">
+           <button type="button" class="wr-btn pri" data-act="pk-attach" style="flex:1;min-height:48px;font-size:14px">🔐 Face ID / Touch ID / Windows Hello für dieses Konto einrichten</button>
+         </div>
+         <div class="wr-row">
+           <button type="button" class="wr-btn" data-act="logout" style="flex:1;min-height:46px;border-color:rgba(255,140,120,.55);color:#ffb3a6;font-weight:800">Abmelden (Logout) / Konto wechseln</button>
+         </div>`
+      : `<div style="margin-bottom:6px"><strong>Du bist aktuell nicht eingeloggt.</strong></div><p class="wr-hint" style="margin:0">Melde dich unten mit Passkey (Face ID / Windows Hello) oder Benutzername &amp; Passwort an, um Bestzeiten und Spielstände mit deinem Namen zu speichern. Ohne Konto kannst du auch als Gast spielen.</p>`;
 
     const pbList = myStats && myStats.pb && Object.keys(myStats.pb).length
       ? Object.entries(myStats.pb).map(([k, v]) => `<li>${esc(courseLabel(k.split(':')[0]))} (${k.endsWith(':rev') ? 'Zurück' : (k.endsWith(':kids') ? 'Kids' : 'Hin')}): <strong>${fmtTime(Number(v))}</strong></li>`).join('')
@@ -518,13 +621,13 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
       <div class="wr-msg" id="wrModalMsg"></div>
       <div class="wr-sec">${statusHtml}</div>
       <div class="wr-sec">
-        <h3>Passkey (Face ID, Touch ID oder Fingerabdruck)</h3>
-        <div class="wr-row"><input class="wr-in" id="wrPkUsername" placeholder="Benutzername" autocomplete="username webauthn" value="${user && !user.isGuest ? esc(user.username) : ''}"></div>
+        <h3>${user ? 'Anderes Konto: Mit Passkey einloggen / neues Passkey-Konto' : 'Passkey (Face ID, Touch ID, Windows Hello)'}</h3>
+        <div class="wr-row"><input class="wr-in" id="wrPkUsername" placeholder="Benutzername (für neues Konto)" autocomplete="username webauthn" value=""></div>
         <div class="wr-row">
           <button type="button" class="wr-btn pri" data-act="pk-login">Mit Passkey einloggen</button>
-          <button type="button" class="wr-btn" data-act="pk-register">Neuen Passkey registrieren</button>
+          <button type="button" class="wr-btn" data-act="pk-register">Neues Konto mit Passkey anlegen</button>
         </div>
-        <p class="wr-hint">Beim Einloggen darfst du das Benutzername-Feld auch leer lassen – dein Gerät zeigt dir dann deine gespeicherten Passkeys für diese Domain (${esc(location.hostname)}). Für andere Domains (c9n.app vs. danieljordan.de) bitte den jeweiligen Passkey auf dieser Domain anlegen.</p>
+        <p class="wr-hint">Beim Einloggen darfst du das Benutzername-Feld auch leer lassen – dein Gerät zeigt dir dann deine gespeicherten Passkeys für diese Domain (${esc(location.hostname)}). Funktioniert mit Face ID, Touch ID und Windows Hello. Für andere Domains (c9n.app vs. danieljordan.de) bitte den Passkey dort separat anlegen.</p>
       </div>
       <div class="wr-sec">
         <h3>Benutzername &amp; Passwort</h3>
@@ -568,7 +671,6 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
         <p>Läufe: <strong>${myStats.runs || 0}</strong> · Distanz: <strong>${(myStats.totalKm || 0).toFixed(1)} km</strong> · Fahrzeit: <strong>${fmtClockH(myStats.totalSeconds || 0)}</strong></p>
         <ul style="margin:8px 0 0;padding-left:18px">${pbList}</ul>
       </div>` : ''}
-      ${user ? `<div class="wr-row"><button type="button" class="wr-btn" data-act="logout">Abmelden</button></div>` : ''}
     `;
 
     modalBody.querySelectorAll('[data-act]').forEach((btn: HTMLElement) => {
@@ -587,9 +689,14 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
             await passkeyRegister(u);
             await renderAccount();
             setMsg('Passkey-Konto erstellt und eingeloggt!', 'ok');
+          } else if (act === 'pk-attach') {
+            const d = await passkeyRegister('', user ? user.displayName : undefined, true);
+            saveSession(d.token || token, d.user);
+            await renderAccount();
+            setMsg(`Passkey (Face ID / Windows Hello) für ${d.user.displayName} gespeichert!`, 'ok');
           } else if (act === 'pk-login') {
             const u = (modalBody.querySelector('#wrPkUsername') as HTMLInputElement).value;
-            const d = await passkeyLogin(u || undefined);
+            const d = await passkeyLogin(u || undefined, false);
             await renderAccount();
             setMsg(`Mit Passkey eingeloggt als ${d.user.displayName}!`, 'ok');
           } else if (act === 'guest-save') {
@@ -607,7 +714,7 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
             try { await api('/api/auth/logout', { method: 'POST' }); } catch {}
             saveSession(null, null);
             await renderAccount();
-            setMsg('Abgemeldet. Du spielst weiter lokal.', 'ok');
+            setMsg('Abgemeldet. Du kannst dich hier direkt wieder anmelden.', 'ok');
           } else if (act === 'save-now') {
             await ensureSession();
             const sp = rally.state().spec;
@@ -726,9 +833,25 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
         try {
           const d = await fetchBoard(boardState.course, boardState.reverse, 'all', boardState.mode);
           const myId = user && user.id;
-          const meInTop10 = (d.entries || []).some((e: any) => e.userId === myId && e.rank <= 10);
-          setMsg(`Beste Zeit pro Fahrer · ${d.totalEntries} eingetragene Fahrer${meInTop10 ? ' · Du bist in der Top 10! 🏆' : ''}`);
-          const rows = (d.entries || []).map((e: any) => {
+          const entries = (d.entries || []).slice();
+          let totalEntries = d.totalEntries || entries.length;
+          const revMatch = boardState.mode === 'kids' ? false : (boardState.reverse === 'all' ? trophyState.reverse : boardState.reverse === '1');
+          if (trophyState.status === 'done' && myId && trophyState.myId === myId && trophyState.course === boardState.course && (trophyState.mode || 'classic') === boardState.mode && (trophyState.reverse === !!revMatch) && Date.now() - (trophyState.updatedAt || 0) < 120000) {
+            const idx = entries.findIndex((e: any) => e.userId === myId);
+            if (idx >= 0) {
+              if (trophyState.timeSec <= entries[idx].timeSec || trophyState.myName !== entries[idx].name) {
+                entries[idx] = { ...entries[idx], timeSec: Math.min(entries[idx].timeSec, trophyState.timeSec), name: trophyState.myName };
+              }
+            } else {
+              entries.push({ userId: myId, name: trophyState.myName, timeSec: trophyState.timeSec, topSpeedKmh: 0, car: '', condition: '', reverse: !!trophyState.reverse, guest: user.guest });
+            }
+            entries.sort((a: any, b: any) => a.timeSec - b.timeSec);
+            entries.forEach((e: any, i: number) => { e.rank = i + 1; });
+            totalEntries = Math.max(totalEntries, entries.length);
+          }
+          const meInTop10 = entries.some((e: any) => e.userId === myId && e.rank <= 10);
+          setMsg(`Beste Zeit pro Fahrer · ${totalEntries} eingetragene Fahrer${meInTop10 ? ' · Du bist in der Top 10! 🏆' : ''}`);
+          const rows = entries.map((e: any) => {
             const isMe = !!(myId && e.userId === myId);
             const rk = e.rank === 1 ? '🥇' : e.rank === 2 ? '🥈' : e.rank === 3 ? '🥉' : `#${e.rank}`;
             const topTag = e.rank <= 10 ? '<span class="wr-top10-tag">TOP 10</span>' : '';
@@ -867,7 +990,7 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
       : `<p class="wr-tr-hint">Dein Name steht in der ${courseLabel(st.course)}${st.mode === 'kids' ? ' (Kids)' : ''}-Bestenliste!</p>`;
     return `<div class="kr-tr-box">
       <div class="wr-tr-kicker">${esc(courseLabel(st.course))}${st.mode === 'kids' ? ' · Kids' : ''} · ${st.totalEntries || 0} Fahrer</div>
-      <div><span class="wr-tr-medal">${medal}</span></div>
+      <div class="wr-tr-medal-wrap"><span class="wr-tr-medal">${medal}</span></div>
       <p class="wr-tr-title">${esc(title)}</p>
       <div class="wr-tr-name-big">${esc(st.myName || 'Fahrer')}</div>
       <div class="wr-tr-time-big">Zeit ${fmtTime(st.timeSec)}${rank ? ` · Rang #${rank}` : ''}</div>
@@ -898,6 +1021,19 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
   document.body.appendChild(trophyCard);
   let trophyRenderSig = '';
 
+  function scrollOwnTrophyRowIntoView(container: HTMLElement) {
+    try {
+      const list = container.querySelector('.wr-tr-list') as HTMLElement;
+      const meRow = container.querySelector('.wr-tr-row.me') as HTMLElement;
+      if (list && meRow && meRow.offsetParent === list || (list && meRow)) {
+        const top = meRow.offsetTop - list.offsetTop;
+        if (top < list.scrollTop || top + meRow.offsetHeight > list.scrollTop + list.clientHeight) {
+          list.scrollTop = Math.max(0, top - Math.max(0, (list.clientHeight - meRow.offsetHeight) / 2));
+        }
+      }
+    } catch {}
+  }
+
   function renderKidsTrophySlot() {
     const slot = document.getElementById('krTrophySlot');
     if (!slot) return;
@@ -906,6 +1042,7 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
     if (slot.dataset.sig === sig) return;
     slot.dataset.sig = sig;
     slot.innerHTML = buildTrophyInnerHtml(true);
+    scrollOwnTrophyRowIntoView(slot);
   }
 
   function syncTrophyCard() {
@@ -926,6 +1063,7 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
       if (inp && trophyState.myName) inp.value = trophyState.myName;
     }
     trophyCard.classList.add('on');
+    scrollOwnTrophyRowIntoView(trophyCard);
     placeTrophyFree();
   }
 
@@ -1046,6 +1184,7 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
       trophyState = {
         ...trophyState,
         status: 'done',
+        updatedAt: Date.now(),
         myName: (res.entry && res.entry.name) || trophyState.myName,
         myId: (res.entry && res.entry.userId) || trophyState.myId,
         rank: res.rank,
@@ -1086,6 +1225,7 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
       trophyState = {
         ...trophyState,
         status: 'done',
+        updatedAt: Date.now(),
         myName: d.user.displayName,
         myId: d.user.id,
         rank: cb.rank,
@@ -1143,7 +1283,7 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
   function placeBarFree() {
     const vw = window.innerWidth, vh = window.innerHeight;
     const obstacles: Array<{ x: number; y: number; r: number; b: number }> = [];
-    for (const el of document.querySelectorAll('#app *, .rlyBtn')) {
+    for (const el of document.querySelectorAll('#app .nav, #app button, .rlyBtn, .rlyFull')) {
       const cs = getComputedStyle(el as HTMLElement);
       if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) continue;
       const r = (el as HTMLElement).getBoundingClientRect();
@@ -1152,8 +1292,8 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
       obstacles.push({ x: r.left, y: r.top, r: r.right, b: r.bottom });
     }
     const candidates = [
-      { left: '12px', top: '16px', right: 'auto', bottom: 'auto' },
       { left: '12px', top: '64px', right: 'auto', bottom: 'auto' },
+      { left: '12px', top: '16px', right: 'auto', bottom: 'auto' },
       { left: 'auto', top: '64px', right: '12px', bottom: 'auto' },
       { left: 'auto', top: '16px', right: '12px', bottom: 'auto' },
       { left: '12px', top: 'auto', right: 'auto', bottom: '18px' },
@@ -1161,26 +1301,43 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
       { left: 'auto', top: '36%', right: '12px', bottom: 'auto' },
       { left: '12px', top: '36%', right: 'auto', bottom: 'auto' },
     ];
-    let chosen = null;
-    bar.classList.add('on');
-    for (const c of candidates) {
-      Object.assign(bar.style, c);
+    const measureHit = () => {
       const b = bar.getBoundingClientRect();
-      if (b.left < 4 || b.top < 4 || b.right > vw - 4 || b.bottom > vh - 4) continue;
-      let hitArea = 0;
+      let area = 0;
       for (const o of obstacles) {
         const ix = Math.max(0, Math.min(b.right, o.r) - Math.max(b.left, o.x));
         const iy = Math.max(0, Math.min(b.bottom, o.b) - Math.max(b.top, o.y));
-        if (ix > 0 && iy > 0) hitArea += ix * iy;
+        if (ix > 0 && iy > 0) area += ix * iy;
       }
-      if (hitArea === 0) { chosen = c; break; }
-      if (!chosen) chosen = null;
+      return area;
+    };
+    const inView = () => {
+      const b = bar.getBoundingClientRect();
+      return b.left >= 4 && b.top >= 4 && b.right <= vw - 4 && b.bottom <= vh - 4;
+    };
+    bar.classList.add('on');
+
+    // Pass 1: full bar with zero overlap to native clickable buttons
+    bar.classList.remove('compact');
+    for (const c of candidates) {
+      Object.assign(bar.style, c);
+      if (inView() && measureHit() === 0) return true;
     }
-    if (!chosen) {
-      bar.classList.remove('on');
-      return false;
+    // Pass 2: compact bar (no Start row) with zero overlap
+    bar.classList.add('compact');
+    for (const c of candidates) {
+      Object.assign(bar.style, c);
+      if (inView() && measureHit() === 0) return true;
     }
-    Object.assign(bar.style, chosen);
+    // Pass 3: compact bar at position inside viewport with minimal overlap – never hide navigation completely
+    let bestC = candidates[0], bestArea = Infinity;
+    for (const c of candidates) {
+      Object.assign(bar.style, c);
+      if (!inView()) continue;
+      const area = measureHit();
+      if (area < bestArea) { bestArea = area; bestC = c; }
+    }
+    Object.assign(bar.style, bestC);
     bar.classList.add('on');
     return true;
   }
@@ -1206,6 +1363,9 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
     loginGuest,
     passkeyRegister,
     passkeyLogin,
+    prewarmLoginOptions,
+    prewarmRegisterOptions,
+    logoutToGate,
     openAccount,
     openLeaderboard,
     closeModal,

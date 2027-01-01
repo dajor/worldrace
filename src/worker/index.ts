@@ -1,4 +1,5 @@
 // @ts-nocheck
+import versionData from '../data/version.json';
 import {
   generateRegistrationOptions,
   verifyRegistrationResponse,
@@ -221,7 +222,7 @@ async function recordPasskey(userId: string, cred: { id: string; publicKey: Uint
 }
 
 async function userPasskeys(userId: string, rpId: string, env: Env) {
-  const list = ((await env.WR_DATA.get(`pks:${userId}`, 'json')) as string[]) || [];
+  const list = ((await kvJson(`pks:${userId}`, env)) as string[]) || [];
   const out = [];
   for (const id of list.slice(0, 20)) {
     const rec = (await env.WR_DATA.get(`pk:${id}`, 'json')) as any;
@@ -384,6 +385,10 @@ export default {
         return send({ ok: true, storage: 'kv', time: Date.now() });
       }
 
+      if (path === '/api/version' && method === 'GET') {
+        return send({ version: versionData.version });
+      }
+
       if (method === 'GET' && path === '/api/leaderboard') {
         const course = (url.searchParams.get('course') || 'bavaria').toLowerCase();
         const dirParam = url.searchParams.get('reverse');
@@ -486,14 +491,32 @@ export default {
       }
 
       if (method === 'POST' && path === '/api/auth/passkey/register/options') {
-        const body = await request.json();
-        const username = cleanUsername(body.username);
-        if (!validUsername(username)) return send({ error: 'Benutzername muss 3–24 Zeichen lang sein (Buchstaben, Zahlen, _, -, .).' }, 400);
-        if (await getUserByName(username, env)) return send({ error: 'Dieser Benutzername ist bereits vergeben.' }, 409);
+        const body = await request.json().catch(() => ({}));
+        const attach = body.attach === true;
+        const sess = attach ? await currentUser(request, env) : null;
+        if (attach && !sess) return send({ error: 'Bitte zuerst einloggen, um diesem Konto einen Passkey hinzuzufügen.' }, 401);
         const { origin, rpID } = rpInfo(request, url);
-        const uid = crypto.randomUUID();
-        const displayName = cleanDisplayName(body.displayName || body.username, username);
-        const userID = crypto.getRandomValues(new Uint8Array(32));
+        let username = cleanUsername(body.username);
+        let displayName = '';
+        let uid = '';
+        let userID: Uint8Array;
+        let excludeCredentials: any[] = [];
+        if (attach) {
+          const u = await getUserById(sess.uid, env);
+          if (!u) return send({ error: 'Konto nicht gefunden.' }, 401);
+          username = u.username;
+          displayName = u.displayName || u.username;
+          uid = u.id;
+          userID = enc.encode(u.id).slice(0, 64);
+          const existing = await userPasskeys(u.id, rpID, env);
+          excludeCredentials = existing.map((c: any) => ({ id: c.id, transports: c.transports || [] }));
+        } else {
+          if (!validUsername(username)) return send({ error: 'Benutzername muss 3–24 Zeichen lang sein (Buchstaben, Zahlen, _, -, .).' }, 400);
+          if (await getUserByName(username, env)) return send({ error: 'Dieser Benutzername ist bereits vergeben.' }, 409);
+          uid = crypto.randomUUID();
+          displayName = cleanDisplayName(body.displayName || body.username, username);
+          userID = crypto.getRandomValues(new Uint8Array(32));
+        }
         const options = await generateRegistrationOptions({
           rpName: 'World Race',
           rpID,
@@ -501,13 +524,14 @@ export default {
           userID,
           userDisplayName: displayName,
           attestationType: 'none',
-          authenticatorSelection: { authenticatorAttachment: 'platform', residentKey: 'preferred', userVerification: 'preferred' },
+          authenticatorSelection: { residentKey: 'preferred', userVerification: 'preferred' },
           supportedAlgorithmIDs: [-7, -257],
+          excludeCredentials,
         });
         const key = b64urlFromBytes(randBytes(16));
         await env.WR_DATA.put(
           `chal:${key}`,
-          JSON.stringify({ kind: 'register', challenge: options.challenge, username, uid, displayName, origin, rpID, createdAt: Date.now() }),
+          JSON.stringify({ kind: 'register', attach, challenge: options.challenge, username, uid, displayName, origin, rpID, createdAt: Date.now() }),
           { expirationTtl: 300 },
         );
         return send({ key, options });
@@ -517,7 +541,6 @@ export default {
         const body = await request.json();
         const chal = body.key ? ((await env.WR_DATA.get(`chal:${body.key}`, 'json')) as any) : null;
         if (!chal || chal.kind !== 'register' || Date.now() - chal.createdAt > 300000) return send({ error: 'Anmeldung abgelaufen. Bitte erneut versuchen.' }, 400);
-        if (await getUserByName(chal.username, env)) return send({ error: 'Dieser Benutzername ist inzwischen vergeben.' }, 409);
         const verification = await verifyRegistrationResponse({
           response: body.response,
           expectedChallenge: chal.challenge,
@@ -527,6 +550,18 @@ export default {
         });
         if (!verification.verified || !verification.registrationInfo) return send({ error: 'Passkey wurde nicht bestätigt.' }, 400);
         const cred = verification.registrationInfo.credential;
+        if (chal.attach) {
+          const existingUser = await getUserById(chal.uid, env);
+          if (!existingUser) return send({ error: 'Konto nicht gefunden.' }, 400);
+          existingUser.isGuest = false;
+          await env.WR_DATA.put(`user:id:${existingUser.id}`, JSON.stringify(existingUser));
+          if (existingUser.username) await env.WR_DATA.put(`user:name:${existingUser.username}`, JSON.stringify(existingUser));
+          await recordPasskey(existingUser.id, cred, chal.rpID, env);
+          const { rpID: curRp } = rpInfo(request, url);
+          const allPks = await userPasskeys(existingUser.id, curRp, env);
+          return send({ token: await issueSession(existingUser, env), user: { ...publicUser(existingUser), passkeyCount: allPks.length } });
+        }
+        if (await getUserByName(chal.username, env)) return send({ error: 'Dieser Benutzername ist inzwischen vergeben.' }, 409);
         const user = {
           id: chal.uid,
           username: chal.username,
@@ -536,7 +571,9 @@ export default {
         };
         await createUserRecord(user, env);
         await recordPasskey(user.id, cred, chal.rpID, env);
-        return send({ token: await issueSession(user, env), user: publicUser(user) });
+        const { rpID: newRp } = rpInfo(request, url);
+        const newPks = await userPasskeys(user.id, newRp, env);
+        return send({ token: await issueSession(user, env), user: { ...publicUser(user), passkeyCount: newPks.length } });
       }
 
       if (method === 'POST' && path === '/api/auth/passkey/login/options') {
@@ -602,7 +639,9 @@ export default {
       if (method === 'GET' && path === '/api/me') {
         const user = await getUserById(sess.uid, env);
         if (!user) return send({ error: 'Konto nicht gefunden.' }, 401);
-        return send({ user: publicUser(user), token: await issueSession(user, env) });
+        const { rpID: meRp } = rpInfo(request, url);
+        const pks = await userPasskeys(user.id, meRp, env);
+        return send({ user: { ...publicUser(user), passkeyCount: pks.length }, token: await issueSession(user, env) });
       }
 
       if (method === 'PATCH' && path === '/api/me') {
