@@ -1,6 +1,15 @@
 {
-  "version": "1.9.0",
+  "version": "1.10.0",
   "history": [
+    {
+      "version": "1.10.0",
+      "date": "2027-01-01",
+      "title": "Beifahrer startet immer mit englischer Originalstimme statt deutschem TTS, Stimmenmodus un",
+      "changes": [
+        "Beifahrer startet immer mit englischer Originalstimme statt deutschem TTS, Stimmenmodus unabhaengig von Menuesprache, TTS-Stop im Hintergrund und stille Test-TTS",
+        "Bestenlisten zeigen registrierte Spieler, Gaeste und tatsaechlich gefahrene Personen mit Zaehler-Test im Gate"
+      ]
+    },
     {
       "version": "1.9.0",
       "date": "2027-01-01",
