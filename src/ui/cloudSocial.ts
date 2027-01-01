@@ -54,6 +54,7 @@ export function installCloudSocial(rally: any): any {
   let boardState = { course: 'srilanka', reverse: '0', mode: 'classic' };
   let boardTouched = false;
   const lastSubmitByKey = new Map<string, number>();
+  const drivePingedUsers = new Set<string>();
 
   let trophyState: any = { status: 'idle' };
   let trophyDismissedFor: string | null = null;
@@ -109,9 +110,18 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
 .wr-rk{font-weight:800;color:#f2c230}
 .wr-badge{display:inline-block;padding:2px 7px;border-radius:5px;background:rgba(242,194,48,.18);color:#f2c230;font-size:11px;font-weight:700}
 .wr-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.wr-stats-six{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+@media(max-width:520px){.wr-stats-six{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .wr-stat{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:12px}
 .wr-stat b{display:block;font-size:22px;color:#f2c230;margin-bottom:3px}
 .wr-stat span{font-size:11px;color:#9aa6ad;text-transform:uppercase;letter-spacing:.5px}
+.wr-community{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.wr-cbox{background:linear-gradient(180deg,rgba(242,194,48,.10),rgba(255,255,255,.03));border:1px solid rgba(242,194,48,.25);border-radius:10px;padding:10px 8px;text-align:center;min-width:0}
+.wr-cbox.hi{background:rgba(242,194,48,.18);border-color:rgba(242,194,48,.55)}
+.wr-cbox b{display:block;font-size:22px;font-weight:800;color:#f2c230;line-height:1.1}
+.wr-cbox span{display:block;font-size:11px;font-weight:700;color:#f2f0ea;margin-top:4px}
+.wr-cbox small{display:block;font-size:10px;color:#9aa6ad;margin-top:2px;line-height:1.2}
+@media(max-width:600px){.wr-cbox{padding:8px 4px}.wr-cbox b{font-size:19px}.wr-cbox span{font-size:10px}.wr-cbox small{font-size:9px}}
 .wr-save{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08);flex-wrap:wrap}
 .wr-save small{color:#9aa6ad;display:block;font-size:11px}
 @media(max-width:600px){.wr-in{min-width:100%}.wr-body{padding:14px}}
@@ -801,7 +811,26 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
         <button type="button" data-tab="mine" class="${tab === 'mine' ? 'act' : ''}">Meine Statistik</button>
       </div>`;
 
-    modalBody.innerHTML = `${tabsHtml}<div class="wr-msg" id="wrModalMsg">Lade Daten …</div><div id="wrTabContent"></div>`;
+    modalBody.innerHTML = `${tabsHtml}<div class="wr-community" id="wrCommunityStrip" data-testid="wr-community"><div class="wr-cbox"><b>…</b><span>Lade Spielerzahlen</span></div><div class="wr-cbox hi"><b>…</b><span>Haben gefahren</span></div><div class="wr-cbox"><b>…</b><span>Gäste</span></div></div><div class="wr-msg" id="wrModalMsg">Lade Daten …</div><div id="wrTabContent"></div>`;
+
+    const renderCommunityStrip = (c: any) => {
+      const strip = modalBody.querySelector('#wrCommunityStrip') as HTMLElement | null;
+      if (!strip || !c) return;
+      const reg = Number(c.registeredUsers || 0);
+      const drv = Number(c.driversCount || 0);
+      const gst = Number(c.guestUsers || 0);
+      const regDrv = Number(c.registeredDrivers || 0);
+      strip.innerHTML = `
+        <div class="wr-cbox" data-k="reg"><b>${reg}</b><span>Registrierte Spieler</span><small>mit eigenem Konto</small></div>
+        <div class="wr-cbox hi" data-k="drv"><b>${drv}</b><span>Haben gefahren</span><small>davon ${regDrv} registriert</small></div>
+        <div class="wr-cbox" data-k="gst"><b>${gst}</b><span>Gäste</span><small>ohne Registrierung</small></div>`;
+    };
+    const refreshCommunityStrip = async () => {
+      try {
+        const r = await api('/api/community');
+        if (r.community) renderCommunityStrip(r.community);
+      } catch {}
+    };
     modalBody.querySelectorAll('[data-tab]').forEach((b: HTMLElement) => {
       b.addEventListener('click', () => renderBoardModal(b.dataset.tab));
     });
@@ -834,6 +863,7 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
         box.innerHTML = 'Lade …';
         try {
           const d = await fetchBoard(boardState.course, boardState.reverse, 'all', boardState.mode);
+          if (d.community) renderCommunityStrip(d.community); else refreshCommunityStrip();
           const myId = user && user.id;
           const entries = (d.entries || []).slice();
           let totalEntries = d.totalEntries || entries.length;
@@ -884,16 +914,21 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
       try {
         const d = await api('/api/stats');
         const g = d.global || { totalRuns: 0, totalUsers: 0, totalKm: 0, totalSeconds: 0, byCourse: {} };
-        setMsg('Live-Statistik aller gespeicherten Läufe');
+        const c = d.community || { registeredUsers: g.totalUsers || 0, guestUsers: 0, driversCount: 0, registeredDrivers: 0 };
+        if (d.community) renderCommunityStrip(d.community);
+        setMsg('Live-Statistik: Registrierungen und tatsächliche Fahrer');
         const courses = Object.keys(g.byCourse || {});
         const topLists = await Promise.all(courses.slice(0, 6).map((c) => fetchBoard(c, 'all').then((r) => ({ c, top: (r.entries || []).slice(0, 3) })).catch(() => ({ c, top: [] }))));
         content.innerHTML = `
-          <div class="wr-stats">
+          <div class="wr-stats-six">
+            <div class="wr-stat"><b>${c.registeredUsers || 0}</b><span>Registrierte Spieler</span></div>
+            <div class="wr-stat"><b>${c.driversCount || 0}</b><span>Haben gefahren</span></div>
+            <div class="wr-stat"><b>${c.guestUsers || 0}</b><span>Gäste</span></div>
             <div class="wr-stat"><b>${g.totalRuns || 0}</b><span>Gefahrene Läufe</span></div>
-            <div class="wr-stat"><b>${g.totalUsers || 0}</b><span>Spielerprofile</span></div>
             <div class="wr-stat"><b>${Math.round(g.totalKm || 0)} km</b><span>Gesamtdistanz</span></div>
             <div class="wr-stat"><b>${fmtClockH(g.totalSeconds || 0)}</b><span>Fahrzeit gesamt</span></div>
           </div>
+          <p class="wr-hint" style="margin:0 0 14px;font-size:12px;line-height:1.45;color:#b9c3cb">Registriert = Konto mit Passwort oder Passkey angelegt (Gäste extra gezählt). „Haben gefahren“ zählt jede Person nur einmal, sobald sie mindestens ein Rennen wirklich gestartet hat – auch wenn sie vor dem Ziel ausgestiegen ist.</p>
           ${topLists.length ? topLists.map(({ c, top }) => `
             <div class="wr-sec">
               <h3>${esc(courseLabel(c))}</h3>
@@ -906,6 +941,7 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
     } else {
       try {
         await ensureSession();
+        refreshCommunityStrip();
         const [st, u] = await Promise.all([api('/api/me/stats'), api('/api/me')]);
         if (u.token) saveSession(u.token, u.user);
         const s = st.stats || {};
@@ -1242,12 +1278,31 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
     return d;
   }
 
+  // Count each driver once per tab session on real race start (even if they quit before finishing)
+  function reportDriveStart() {
+    try {
+      if (!token || !user || !user.id) return;
+      const uid = String(user.id);
+      const key = `wrDrivePing:${uid}`;
+      if (drivePingedUsers.has(uid)) return;
+      try { if (sessionStorage.getItem(key)) { drivePingedUsers.add(uid); return; } } catch {}
+      drivePingedUsers.add(uid);
+      try { sessionStorage.setItem(key, String(Date.now())); } catch {}
+      const flowStg: any = (rally.flow && rally.flow.stage) || {};
+      const spec: any = (rally.state && rally.state().spec) || {};
+      const course = String(flowStg.course || flowStg.id || spec.course || '').toLowerCase();
+      const mode = (window.__wrKids && window.__wrKids.isActive()) ? 'kids' : 'classic';
+      api('/api/drive', { method: 'POST', body: { course, mode } }).catch(() => {});
+    } catch {}
+  }
+
   // Auto-submit finished runs via exact game results hook (Classic AND Kids)
   if (rally.ui && typeof rally.ui.show === 'function') {
     const origShow = rally.ui.show.bind(rally.ui);
     rally.ui.show = function (name: string, data: any, ...rest: any[]) {
       const out = origShow(name, data, ...rest);
       try {
+        if (name === 'hud') reportDriveStart();
         if (name === 'results' && data && data.result && data.result.me) {
           const me = data.result.me;
           const stg = data.result.stage || {};

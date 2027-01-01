@@ -232,7 +232,115 @@ async function userPasskeys(userId: string, rpId: string, env: Env) {
 }
 
 function emptyUserStats() {
-  return { runs: 0, totalKm: 0, totalSeconds: 0, bestTopSpeedKmh: 0, pb: {}, byCourse: {}, recent: [] };
+  return { runs: 0, hasDriven: false, totalKm: 0, totalSeconds: 0, bestTopSpeedKmh: 0, pb: {}, byCourse: {}, recent: [] };
+}
+
+const COMMUNITY_KEY = 'stats:community';
+const COMMUNITY_RECONCILE_MS = 24 * 3600 * 1000;
+
+function emptyCommunity() {
+  return { initialized: false, userKinds: {} as Record<string, string>, driverIds: {} as Record<string, number>, reconciledAt: 0, updatedAt: 0 };
+}
+
+function publicCommunity(c: any, global?: any) {
+  const kinds = (c && c.userKinds) || {};
+  const drivers = (c && c.driverIds) || {};
+  let registeredUsers = 0, guestUsers = 0, registeredDrivers = 0;
+  for (const uid of Object.keys(kinds)) {
+    if (kinds[uid] === 'guest') guestUsers++;
+    else registeredUsers++;
+  }
+  for (const uid of Object.keys(drivers)) {
+    if (kinds[uid] !== 'guest') registeredDrivers++;
+  }
+  return {
+    registeredUsers,
+    guestUsers,
+    totalProfiles: registeredUsers + guestUsers,
+    driversCount: Object.keys(drivers).length,
+    registeredDrivers,
+    totalRuns: Number((global && global.totalRuns) || 0),
+    updatedAt: (c && c.updatedAt) || 0,
+    reconciledAt: (c && c.reconciledAt) || 0,
+  };
+}
+
+async function kvListAll(env: Env, prefix: string): Promise<string[]> {
+  const names: string[] = [];
+  let cursor: string | undefined;
+  for (let i = 0; i < 50; i++) {
+    const page: any = await env.WR_DATA.list(cursor ? { prefix, limit: 1000, cursor } : { prefix, limit: 1000 });
+    for (const k of page.keys || []) names.push(k.name);
+    if (page.list_complete || !page.cursor || !(page.keys || []).length) break;
+    cursor = page.cursor;
+  }
+  return names;
+}
+
+async function mapBatched<T>(items: string[], size: number, fn: (item: string) => Promise<T>): Promise<T[]> {
+  const out: T[] = [];
+  for (let i = 0; i < items.length; i += size) {
+    out.push(...(await Promise.all(items.slice(i, i + size).map(fn))));
+  }
+  return out;
+}
+
+async function reconcileCommunity(env: Env): Promise<any> {
+  const prev = ((await env.WR_DATA.get(COMMUNITY_KEY, 'json').catch(() => null)) as any) || emptyCommunity();
+  const prevKinds = prev.userKinds || {};
+  const prevDrivers = prev.driverIds || {};
+  const [userKeys, lbKeys] = await Promise.all([kvListAll(env, 'user:id:'), kvListAll(env, 'lb:')]);
+  const uids = userKeys.map((k) => k.slice('user:id:'.length));
+  const users = await mapBatched(userKeys.slice(0, 20000), 25, (k) => env.WR_DATA.get(k, 'json').catch(() => null));
+  const ustats = await mapBatched(uids.slice(0, 20000), 25, (id) => env.WR_DATA.get(`stats:user:${id}`, 'json').catch(() => null));
+  const lbs = await mapBatched(lbKeys.slice(0, 500), 25, (k) => env.WR_DATA.get(k, 'json').catch(() => null));
+
+  const userKinds: Record<string, string> = { ...prevKinds };
+  for (let i = 0; i < uids.length; i++) {
+    const u = users[i] as any;
+    if (u && u.id) userKinds[u.id] = u.isGuest ? 'guest' : 'reg';
+  }
+  const driverIds: Record<string, number> = { ...prevDrivers };
+  for (let i = 0; i < uids.length; i++) {
+    const st = ustats[i] as any;
+    const id = (users[i] as any)?.id || uids[i];
+    if (st && ((st.runs || 0) > 0 || st.hasDriven)) driverIds[id] = 1;
+  }
+  for (const lb of lbs as any[]) {
+    for (const e of (lb && lb.entries) || []) {
+      if (e && e.userId) driverIds[e.userId] = 1;
+    }
+  }
+  const next = { initialized: true, userKinds, driverIds, reconciledAt: Date.now(), updatedAt: Date.now() };
+  await env.WR_DATA.put(COMMUNITY_KEY, JSON.stringify(next));
+  return next;
+}
+
+async function getCommunity(env: Env, global?: any, refreshIfMissing = true) {
+  let c = (await kvJson(COMMUNITY_KEY, env).catch(() => null)) as any;
+  if ((!c || !c.initialized) && refreshIfMissing) c = await reconcileCommunity(env);
+  return publicCommunity(c || emptyCommunity(), global);
+}
+
+async function markCommunity(env: Env, opts: { uid?: string; kind?: 'reg' | 'guest'; drove?: boolean }) {
+  let c = (await env.WR_DATA.get(COMMUNITY_KEY, 'json').catch(() => null)) as any;
+  if (!c || !c.initialized) c = await reconcileCommunity(env);
+  const userKinds = { ...(c.userKinds || {}) };
+  const driverIds = { ...(c.driverIds || {}) };
+  let changed = false;
+  if (opts.uid && opts.kind && userKinds[opts.uid] !== opts.kind) {
+    if (opts.kind === 'reg' || !userKinds[opts.uid] || userKinds[opts.uid] === 'guest') {
+      userKinds[opts.uid] = opts.kind;
+      changed = true;
+    }
+  }
+  if (opts.uid && opts.drove && !driverIds[opts.uid]) {
+    driverIds[opts.uid] = 1;
+    changed = true;
+  }
+  if (changed) {
+    await env.WR_DATA.put(COMMUNITY_KEY, JSON.stringify({ ...c, initialized: true, userKinds, driverIds, updatedAt: Date.now() }));
+  }
 }
 
 const BOARD_COURSES = ['forest', 'snow', 'bavaria', 'srilanka', 'kaarnajoki', 'sarvaz'];
@@ -322,7 +430,12 @@ async function submitRun(body: any, userSession: any, env: Env) {
   const capped = nextEntries.slice(0, 300);
 
   const statsKey = `stats:user:${userSession.uid}`;
-  const us = (await kvJson(statsKey, env)) || emptyUserStats();
+  const us = (await env.WR_DATA.get(statsKey, 'json').catch(() => null)) || emptyUserStats();
+  const newlyDriven = !us.hasDriven;
+  if (newlyDriven) {
+    us.hasDriven = true;
+    us.firstDriveAt = us.firstDriveAt || Date.now();
+  }
   const prevPb = us.pb[`${course}:${dirKey}`];
   const isPersonalBest = improved && timeSec < (prevPb || Infinity);
 
@@ -348,6 +461,7 @@ async function submitRun(body: any, userSession: any, env: Env) {
     env.WR_DATA.put(lbKey, JSON.stringify({ entries: capped, updatedAt: Date.now() })),
     env.WR_DATA.put(statsKey, JSON.stringify(us)),
     env.WR_DATA.put('stats:global', JSON.stringify(g)),
+    newlyDriven ? markCommunity(env, { uid: userSession.uid, kind: isGuest ? 'guest' : 'reg', drove: true }) : Promise.resolve(),
   ]);
 
   return {
@@ -430,12 +544,20 @@ export default {
         }
         entries = entries.sort((a, b) => a.timeSec - b.timeSec);
         const global = await kvJson('stats:global', env);
-        return send({ entries: entries.slice(0, 100).map((e, i) => ({ ...e, rank: i + 1 })), totalEntries: entries.length, global, mode: modeFilter });
+        const community = await getCommunity(env, global);
+        return send({ entries: entries.slice(0, 100).map((e, i) => ({ ...e, rank: i + 1 })), totalEntries: entries.length, global, community, mode: modeFilter });
       }
 
       if (method === 'GET' && path === '/api/stats') {
-        const global = await kvJson('stats:global', env);
-        return send({ global });
+        const global = (await kvJson('stats:global', env)) || { totalRuns: 0, totalUsers: 0, totalKm: 0, totalSeconds: 0, byCourse: {} };
+        const community = await getCommunity(env, global);
+        return send({ global, community });
+      }
+
+      if (method === 'GET' && path === '/api/community') {
+        const global = (await kvJson('stats:global', env)) || { totalRuns: 0 };
+        const community = await getCommunity(env, global);
+        return send({ community });
       }
 
       if (path.startsWith('/api/auth/') && !(await rateLimit(request, env))) {
@@ -460,6 +582,7 @@ export default {
           createdAt: Date.now(),
         };
         await createUserRecord(user, env);
+        await markCommunity(env, { uid: user.id, kind: 'reg' });
         return send({ token: await issueSession(user, env), user: publicUser(user) });
       }
 
@@ -487,6 +610,7 @@ export default {
         };
         await env.WR_DATA.put(`user:id:${user.id}`, JSON.stringify(user));
         await bumpGlobalUsers(env);
+        await markCommunity(env, { uid: user.id, kind: 'guest' });
         return send({ token: await issueSession(user, env), user: publicUser(user) });
       }
 
@@ -557,6 +681,7 @@ export default {
           await env.WR_DATA.put(`user:id:${existingUser.id}`, JSON.stringify(existingUser));
           if (existingUser.username) await env.WR_DATA.put(`user:name:${existingUser.username}`, JSON.stringify(existingUser));
           await recordPasskey(existingUser.id, cred, chal.rpID, env);
+          await markCommunity(env, { uid: existingUser.id, kind: 'reg' });
           const { rpID: curRp } = rpInfo(request, url);
           const allPks = await userPasskeys(existingUser.id, curRp, env);
           return send({ token: await issueSession(existingUser, env), user: { ...publicUser(existingUser), passkeyCount: allPks.length } });
@@ -571,6 +696,7 @@ export default {
         };
         await createUserRecord(user, env);
         await recordPasskey(user.id, cred, chal.rpID, env);
+        await markCommunity(env, { uid: user.id, kind: 'reg' });
         const { rpID: newRp } = rpInfo(request, url);
         const newPks = await userPasskeys(user.id, newRp, env);
         return send({ token: await issueSession(user, env), user: { ...publicUser(user), passkeyCount: newPks.length } });
@@ -707,6 +833,22 @@ export default {
       if (method === 'GET' && path === '/api/me/stats') {
         const stats = (await kvJson(`stats:user:${sess.uid}`, env)) || emptyUserStats();
         return send({ stats });
+      }
+
+      if (method === 'POST' && path === '/api/drive') {
+        const body = await request.json().catch(() => ({}));
+        const statsKey = `stats:user:${sess.uid}`;
+        const us = ((await env.WR_DATA.get(statsKey, 'json').catch(() => null)) as any) || emptyUserStats();
+        const isNewDriver = !us.hasDriven;
+        if (isNewDriver) {
+          us.hasDriven = true;
+          us.firstDriveAt = Date.now();
+          const c = typeof body.course === 'string' ? body.course.toLowerCase().slice(0, 32) : '';
+          if (c && /^[a-z0-9_-]+$/.test(c)) us.firstCourse = c;
+          await env.WR_DATA.put(statsKey, JSON.stringify(us));
+        }
+        await markCommunity(env, { uid: sess.uid, kind: sess.guest ? 'guest' : 'reg', drove: true });
+        return send({ ok: true, isNewDriver });
       }
 
       if (method === 'POST' && path === '/api/runs') {
