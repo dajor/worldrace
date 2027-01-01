@@ -1,6 +1,14 @@
 {
-  "version": "1.10.2",
+  "version": "1.10.3",
   "history": [
+    {
+      "version": "1.10.3",
+      "date": "2027-01-01",
+      "title": "Kids Münzen groß, dicht und glänzend als sichtbare Goldmünzlinien auf der Strecke",
+      "changes": [
+        "Kids Münzen groß, dicht und glänzend als sichtbare Goldmünzlinien auf der Strecke"
+      ]
+    },
     {
       "version": "1.10.2",
       "date": "2027-01-01",
