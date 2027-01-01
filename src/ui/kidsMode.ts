@@ -34,12 +34,13 @@ export function installKidsMode(rally: any): any {
     lastTime: null as number | null,
     chooserOpen: false,
     menuOpen: false,
+    inRun: false,
   };
 
   const css = `
 body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.wr-kids-active [data-r="arr"],body.wr-kids-active [data-r="pen"]{display:none!important}
 
-#wrModeChooser{position:fixed;inset:0;height:var(--wr-vh,100dvh);z-index:120;background:rgba(7,11,15,.92);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;flex-direction:column;align-items:center;justify-content:flex-start;padding:max(12px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#f4f2ec;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#wrModeChooser{position:fixed;left:0;right:0;top:var(--wr-vt,0px);height:var(--wr-vh,100dvh);z-index:120;background:#101c28;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;flex-direction:column;align-items:center;justify-content:flex-start;padding:max(12px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#f4f2ec;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #wrModeChooser.on{display:flex}
 .mc-box{width:100%;max-width:880px;margin:auto 0;flex:none}
 .wr-lang-bar .wl-short{display:none}
@@ -63,7 +64,7 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
 .mc-btn.kids-btn{background:#23a34a;color:#fff;box-shadow:0 5px 0 #167535}
 .mc-btn:active{transform:translateY(2px)}
 
-#wrKidsMenu{position:fixed;inset:0;height:var(--wr-vh,100dvh);z-index:115;background:linear-gradient(165deg,#12324a,#0c1c2b);display:none;flex-direction:column;align-items:center;padding:max(14px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff}
+#wrKidsMenu{position:fixed;left:0;right:0;top:var(--wr-vt,0px);height:var(--wr-vh,100dvh);z-index:115;background:linear-gradient(165deg,#12324a,#0c1c2b);display:none;flex-direction:column;align-items:center;padding:max(14px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff}
 #wrKidsMenu.on{display:flex}
 .km-wrap{width:100%;max-width:1040px;margin:auto 0}
 .km-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
@@ -91,7 +92,7 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
 #wrKidsHud button.off{background:rgba(22,28,34,.82);color:#dce6ec}
 #wrKidsHud button.menu{background:#f2c230;color:#14181a;border-color:#f2c230}
 
-#wrKidsResult{position:fixed;inset:0;height:var(--wr-vh,100dvh);z-index:112;background:rgba(7,18,28,.78);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding:18px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1b2530;overflow:auto}
+#wrKidsResult{position:fixed;left:0;right:0;top:var(--wr-vt,0px);height:var(--wr-vh,100dvh);z-index:112;background:#0e2233;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding:18px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1b2530;overflow:auto}
 #wrKidsResult.on{display:flex}
 .kr-card{background:linear-gradient(165deg,#fffbe8,#ffe99a);border:4px solid #f2c230;border-radius:24px;padding:20px 20px;max-width:480px;width:100%;margin:auto;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.45)}
 .kr-star{font-size:38px;line-height:1;color:#f2a900;text-shadow:0 2px 0 #fff;margin-bottom:6px}
@@ -171,7 +172,15 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
 }
 @media (pointer:coarse){
   #wrModeChooser,#wrKidsResult{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-  #wrModeChooser{background:rgba(7,11,15,.94)}
+  #wrModeChooser{background:#101c28}
+}
+.mc-account-strip{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:14px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);font-size:12px;color:#d6e0e8}
+.mc-account-strip button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;border-radius:8px;padding:6px 12px;min-height:34px;font:700 12px system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.mc-account-strip button.danger{border-color:rgba(255,140,120,.45);color:#ffb3a6}
+.km-top-btns{flex-wrap:wrap;justify-content:flex-end}
+@media (orientation:landscape) and (max-height:540px){
+  .mc-account-strip{margin-top:6px;padding:4px 10px}
+  .mc-account-strip button{padding:4px 10px;min-height:30px}
 }
 `;
 
@@ -215,6 +224,11 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
           <button type="button" class="mc-btn kids-btn" id="mcPickKids">Kids-Modus starten</button>
         </div>
       </div>
+      <div class="mc-account-strip" id="mcAccountStrip">
+        <span id="mcAcctLabel">Nicht eingeloggt</span>
+        <button type="button" id="mcAcctBtn">Konto / Passkey</button>
+        <button type="button" id="mcLogoutBtn" class="danger" style="display:none">Abmelden</button>
+      </div>
     </div>`;
   document.body.appendChild(chooser);
 
@@ -230,6 +244,7 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
         </div>
         <div class="km-top-btns">
           <button type="button" class="km-ghost" id="kmAccountBtn">👤 Konto</button>
+          <button type="button" class="km-ghost" id="kmLogoutBtn" style="display:none">Abmelden</button>
           <button type="button" class="km-ghost" id="kmBoardBtn">🏆 Bestenliste</button>
           <button type="button" class="km-ghost" id="kmModeChooserBtn">Modus wechseln</button>
           <button type="button" class="km-ghost" id="kmCloseMenuBtn">Weiterfahren</button>
@@ -458,6 +473,7 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
     document.body.classList.toggle('wr-kids-active', kids.active);
     const onHud = kids.active && rally.ui && rally.ui.screen === 'hud' && !kids.menuOpen && !chooser.classList.contains('on') && !resultOverlay.classList.contains('on');
     hudBar.classList.toggle('on', onHud);
+    if (kids.active && rally.ui && rally.ui.screen === 'results') kids.inRun = false;
     if (kids.active && rally.ui && rally.ui.screen === 'results' && !kids.menuOpen && !chooser.classList.contains('on')) {
       if (!resultOverlay.classList.contains('on')) showKidsResult();
     } else {
@@ -466,12 +482,21 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
   }
   setInterval(syncKidsVisibility, 300);
 
+  function clearHeldKeys() {
+    try { if (rally.input && rally.input.held && rally.input.held.clear) rally.input.held.clear(); } catch {}
+    try { (window as any).__wrTouch && (window as any).__wrTouch.releaseAll(); } catch {}
+  }
+
   function openChooser() {
     kids.chooserOpen = true;
     kids.menuOpen = false;
     menu.classList.remove('on');
     resultOverlay.classList.remove('on');
+    if (rally.ui && rally.ui.screen === 'hud') holdCar(true);
+    clearHeldKeys();
     chooser.classList.add('on');
+    chooser.setAttribute('tabindex', '-1');
+    try { chooser.focus({ preventScroll: true }); } catch {}
   }
 
   function closeChooser() {
@@ -491,13 +516,16 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
   async function setMode(mode: 'classic' | 'kids') {
     kids.active = mode === 'kids';
     kids.currentCourse = null;
+    kids.inRun = false;
     if (mode === 'kids') {
       closeChooser();
       ensureKidsAutoGear(true);
       const t = (window as any).__wrTouch;
       const isTouch = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
       if (isTouch && t) t.enable();
-      if (rally.ui.screen === 'hud') holdCar(true);
+      if (rally.ui.screen === 'hud' || rally.ui.screen === 'pause') {
+        try { rally.flow.handle({ type: 'command', name: 'menu' }); } catch {}
+      }
       openKidsMenu(false);
     } else {
       closeChooser();
@@ -514,10 +542,16 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
     kids.menuOpen = true;
     kids.currentCourse = kids.currentCourse || null;
     resultOverlay.classList.remove('on');
-    if (hold && rally.ui && rally.ui.screen === 'hud') holdCar(true);
-    menu.querySelector('#kmCloseMenuBtn').style.display = (rally.ui && rally.ui.screen === 'hud') ? '' : 'none';
+    const scr = rally.ui ? rally.ui.screen : '';
+    const fromRun = !!(kids.active && kids.inRun && (scr === 'hud' || scr === 'pause'));
+    menu.dataset.resume = fromRun ? '1' : '0';
+    if (fromRun && hold && scr === 'hud') holdCar(true);
+    clearHeldKeys();
+    (menu.querySelector('#kmCloseMenuBtn') as HTMLElement).style.display = fromRun ? '' : 'none';
     updateToggles();
     menu.classList.add('on');
+    menu.setAttribute('tabindex', '-1');
+    try { menu.focus({ preventScroll: true }); } catch {}
   }
 
   async function startKidsLevel(courseId: string) {
@@ -532,6 +566,7 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
     try {
       await rally.drive({ course: courseId, reverse: false, condition: 'clear', car: 'vesper' });
       kids.active = true;
+      kids.inRun = true;
       lastPersistedAutoGear = false;
       ensureKidsAutoGear(true);
       // Ensure clean road placement slightly after line & skip long arrival if holding
@@ -556,6 +591,7 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
     try { window.dispatchEvent(new CustomEvent('wr-trophy')); } catch {}
   }
 
+  const BLOCKED_CLASSIC_SCREENS = new Set(['menu', 'select', 'garage', 'weekend', 'service', 'standings', 'podium', 'settings', 'controls']);
   if (rally.ui && typeof rally.ui.show === 'function') {
     const prevShow = rally.ui.show.bind(rally.ui);
     rally.ui.show = function (name: string, data: any, ...rest: any[]) {
@@ -564,23 +600,35 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
         if (name === 'results' && data && data.result && data.result.me && Number.isFinite(data.result.me.time)) {
           kids.lastTime = data.result.me.time;
         }
+        if (kids.active && !menu.classList.contains('on') && !chooser.classList.contains('on') && !(window as any).__wrAuthGate?.isOpen?.()) {
+          const modalOpen = document.getElementById('wrModalRoot') && document.getElementById('wrModalRoot').classList.contains('on');
+          if (!modalOpen && name === 'pause') {
+            // Kids mode uses Kids menu as pause screen, never classic "Einzelrennen/Abandon" sheet
+            openKidsMenu(true);
+          } else if (!modalOpen && BLOCKED_CLASSIC_SCREENS.has(name)) {
+            kids.inRun = false;
+            openKidsMenu(false);
+          }
+        }
       } catch {}
       return out;
     };
   }
 
-  chooser.querySelector('#mcPickClassic').addEventListener('click', () => setMode('classic'));
-  chooser.querySelector('#mcPickKids').addEventListener('click', () => setMode('kids'));
-
-  menu.querySelector('#kmModeChooserBtn').addEventListener('click', () => { openChooser(); });
-  menu.querySelector('#kmCloseMenuBtn').addEventListener('click', () => {
+  function closeKidsMenuAndResume() {
     kids.menuOpen = false;
     menu.classList.remove('on');
     if (rally.ui && rally.ui.screen === 'pause') {
       try { rally.flow.handle({ type: 'resume' }); } catch {}
     }
     holdCar(false);
-  });
+  }
+
+  chooser.querySelector('#mcPickClassic').addEventListener('click', () => setMode('classic'));
+  chooser.querySelector('#mcPickKids').addEventListener('click', () => setMode('kids'));
+
+  menu.querySelector('#kmModeChooserBtn').addEventListener('click', () => { openChooser(); });
+  menu.querySelector('#kmCloseMenuBtn').addEventListener('click', closeKidsMenuAndResume);
 
   const openKidsAccount = () => {
     try { (window as any).__wrCloud && (window as any).__wrCloud.openAccount(); } catch {}
@@ -604,8 +652,22 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
       if (b1 && b1.textContent !== label) b1.textContent = label;
       const b2 = resultOverlay.querySelector('#krAccountBtn') as HTMLElement;
       if (b2 && b2.textContent !== label) b2.textContent = label;
+      (menu.querySelector('#kmLogoutBtn') as HTMLElement).style.display = u ? '' : 'none';
+      const ml = chooser.querySelector('#mcAcctLabel') as HTMLElement;
+      if (ml) ml.textContent = u ? (u.isGuest ? `Gast: ${u.displayName}` : `Angemeldet als ${u.displayName}`) : 'Nicht eingeloggt';
+      (chooser.querySelector('#mcLogoutBtn') as HTMLElement).style.display = u ? '' : 'none';
     } catch {}
-  }, 1200);
+  }, 500);
+
+  chooser.querySelector('#mcAcctBtn').addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); openKidsAccount(); });
+  chooser.querySelector('#mcLogoutBtn').addEventListener('click', (ev) => {
+    ev.preventDefault(); ev.stopPropagation();
+    try { (window as any).__wrCloud && (window as any).__wrCloud.logoutToGate(); } catch {}
+  });
+  menu.querySelector('#kmLogoutBtn').addEventListener('click', (ev) => {
+    ev.preventDefault(); ev.stopPropagation();
+    try { (window as any).__wrCloud && (window as any).__wrCloud.logoutToGate(); } catch {}
+  });
 
   menu.querySelectorAll('.km-card').forEach((card: HTMLElement) => {
     card.addEventListener('click', (ev: MouseEvent) => {
@@ -657,7 +719,7 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
     else openKidsMenu(false);
   });
   resultOverlay.querySelector('#krOther').addEventListener('click', () => {
-    try { rally.flow.handle({ type: 'command', name: 'leave' }); } catch {}
+    kids.inRun = false;
     openKidsMenu(false);
   });
   resultOverlay.querySelector('#krClassic').addEventListener('click', () => setMode('classic'));
@@ -677,6 +739,96 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
   setInterval(wireSwitchBtn, 400);
   wireSwitchBtn();
 
+  // Keyboard shield: native menu/key handlers on window never fire while a custom shell overlay is open
+  function isTypingTarget(t: any): boolean {
+    return !!(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable));
+  }
+  for (const rootEl of [chooser, menu, resultOverlay]) {
+    rootEl.addEventListener('keydown', (ev: KeyboardEvent) => {
+      ev.stopPropagation();
+      if (rootEl === menu && ev.code === 'Escape') {
+        ev.preventDefault();
+        if (menu.dataset.resume === '1') closeKidsMenuAndResume();
+      }
+    });
+  }
+  window.addEventListener('keydown', (ev: KeyboardEvent) => {
+    const modal = document.getElementById('wrModalRoot');
+    const auth = document.getElementById('wrAuthGate');
+    const top: HTMLElement | null = (modal && modal.classList.contains('on')) ? modal
+      : (auth && auth.classList.contains('on')) ? auth
+      : chooser.classList.contains('on') ? chooser
+      : menu.classList.contains('on') ? menu
+      : resultOverlay.classList.contains('on') ? resultOverlay : null;
+    if (!top) return;
+    try { if (rally.credits && rally.credits.isOpen) return; } catch {}
+    if (top.contains(ev.target as Node)) return;
+    if (ev.code === 'Tab') return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+  }, true);
+
+  const SITEMAP_NODES = {
+    auth: 'Anmeldung / Registrierung (#wrAuthGate) – erster Bildschirm',
+    chooser: 'Spielart wählen (#wrModeChooser): World Race oder World Race Kids',
+    classicMenu: 'Klassik-Hauptmenü (Einzelrennen, Rallye-Wochenende, Garage, Einstellungen, Steuerung)',
+    classicSelect: 'Einzelrennen – Strecke & Bedingungen (select)',
+    classicWeekend: 'Rallye-Wochenende (weekend)',
+    garage: 'Garage (garage)',
+    briefing: 'Start-/Streckenvorschau (briefing)',
+    kidsMenu: 'Kids-Streckenauswahl / Kids-Pause (#wrKidsMenu)',
+    hud: 'Fahrt auf der Strecke (hud; im Kids-Modus mit Kids-HUD)',
+    pause: 'Klassische Pause (pause – im Kids-Modus automatisch durch Kids-Menü ersetzt)',
+    results: 'Ergebnis (Classic: natives Ergebnis + #wrTrophyCard; Kids: #wrKidsResult)',
+    podium: 'Wochenend-Podium / Gesamtwertung (standings/service/podium)',
+    accountModal: 'Konto, Passkey (Face ID/Windows Hello), Logout & Cloud-Saves (#wrModalRoot)',
+    boardModal: 'Bestenlisten (Classic/Kids) & Statistiken (#wrModalRoot)',
+  };
+  const SITEMAP_LINKS = [
+    ['auth', 'Weiter / Login / Registrieren / Gast', 'chooser (oder Kids-Menü/Pause, wenn aus Pause aufgerufen)'],
+    ['auth', 'Abmelden (aus eingeloggtem Zustand)', 'auth (Session gelöscht)'],
+    ['chooser', 'World Race spielen (#mcPickClassic)', 'classicMenu (kids.active=false)'],
+    ['chooser', 'Kids-Modus starten (#mcPickKids)', 'kidsMenu (kids.active=true, kids.inRun=false)'],
+    ['chooser', 'Konto / Passkey (#mcAcctBtn)', 'accountModal'],
+    ['chooser', 'Abmelden (#mcLogoutBtn)', 'auth'],
+    ['kidsMenu', 'Level-Karte / Los geht’s (#data-go / km-card)', 'hud (Kids-Strecke startKidsLevel, kids.inRun=true)'],
+    ['kidsMenu', 'Weiterfahren (#kmCloseMenuBtn, nur aus laufender Kids-Fahrt)', 'hud (resume, kids.menuOpen=false)'],
+    ['kidsMenu', 'Strecken / Auto-Gas / Lenkhilfe im Kids-HUD', 'bleibt Kids (kids.inRun unverändert)'],
+    ['kidsMenu', 'Modus wechseln (#kmModeChooserBtn)', 'chooser'],
+    ['kidsMenu', 'Konto (#kmAccountBtn) / Abmelden (#kmLogoutBtn)', 'accountModal / auth'],
+    ['hud (Kids)', 'Escape oder Pause', 'Kids-Menü (Kids-Pause) – klassisches Pause-Sheet wird abgefangen'],
+    ['hud (Kids)', 'Ziel erreicht (results)', 'Kids-Ergebnis (#wrKidsResult) + automatischer Leaderboard-Upload (mode=kids)'],
+    ['results (Kids)', 'Nochmal fahren (#krAgain)', 'hud (gleiche Kids-Strecke)'],
+    ['results (Kids)', 'Anderes Level wählen (#krOther)', 'kidsMenu (OHNE native leave/select!)'],
+    ['results (Kids)', 'Zu World Race (normal) (#krClassic)', 'classicMenu (kids.active=false, rally.page(menu))'],
+    ['results (Classic)', 'Trophäe: Bestenliste öffnen', 'boardModal (Kurs & Modus vorgewählt)'],
+    ['results (Classic)', 'Nächste Strecke / Wiederholen (nativ)', 'classicSelect / briefing (Classic)'],
+    ['classicMenu', 'Einzelrennen', 'classicSelect'],
+    ['classicMenu', 'Rallye-Wochenende', 'classicWeekend'],
+    ['classicMenu', 'Garage / Einstellungen / Steuerung', 'garage / settings / controls'],
+    ['classicSelect', 'Fahren (drive)', 'briefing -> hud'],
+    ['hud (Classic)', 'Ziel / Aufgeben', 'results'],
+    ['pause (Classic)', 'Weiter', 'hud (Classic)'],
+    ['pause (Classic)', 'Prüfung aufgeben (Abandon)', 'results (oder classicSelect bei Startabbruch ohne Schaden)'],
+    ['accountModal', 'Logout im Dialog ([data-act=logout])', 'bleibt accountModal mit Login-Formular (kontoübergreifendes Wechseln)'],
+    ['accountModal', 'Face ID/Windows Hello für dieses Konto ([data-act=pk-attach])', 'bleibt im selben Konto (Passkey angehängt)'],
+  ];
+  function computeNavScreen(): string {
+    const on = (id: string) => { const el = document.getElementById(id); return !!(el && el.classList.contains('on')); };
+    if (on('wrModalRoot')) {
+      const t = document.getElementById('wrModalTitle');
+      return t && /Bestenlisten/.test(t.textContent || '') ? 'boardModal' : 'accountModal';
+    }
+    if (on('wrAuthGate')) return 'auth';
+    if (on('wrModeChooser')) return 'chooser';
+    if (on('wrKidsMenu')) return 'kidsMenu';
+    if (on('wrKidsResult')) return 'results (Kids)';
+    const scr = (rally.ui && rally.ui.screen) || 'title';
+    if (scr === 'hud') return kids.active ? 'hud (Kids)' : 'hud (Classic)';
+    if (scr === 'results') return kids.active ? 'results (Kids)' : 'results (Classic)';
+    return scr;
+  }
+
   const api = {
     isActive: () => kids.active,
     openChooser,
@@ -687,8 +839,10 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
     tickRecovery,
     suppressSocialBar: () => kids.active || kids.chooserOpen,
     state: () => ({ ...kids }),
+    sitemap: () => ({ current: computeNavScreen(), nodes: SITEMAP_NODES, links: SITEMAP_LINKS, kidsActive: kids.active }),
   };
   (window as any).__wrKids = api;
+  (window as any).__wrSitemap = api.sitemap;
 
   // Show chooser on load unless direct #drive= link was used
   const directDrive = (location.hash || '').includes('drive=');
