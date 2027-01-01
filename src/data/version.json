@@ -1,6 +1,14 @@
 {
-  "version": "1.10.0",
+  "version": "1.10.1",
   "history": [
+    {
+      "version": "1.10.1",
+      "date": "2027-01-01",
+      "title": "Bestenlisten-Link direkt auf der Login-Erstseite und im Modus-Dialog mit Rueckweg-Tests",
+      "changes": [
+        "Bestenlisten-Link direkt auf der Login-Erstseite und im Modus-Dialog mit Rueckweg-Tests"
+      ]
+    },
     {
       "version": "1.10.0",
       "date": "2027-01-01",
