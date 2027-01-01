@@ -211,6 +211,22 @@ def main():
         })""")
         check('kids_other_level_never_opens_native_select_einzelrennen', kr_other['kidsMenuOn'] and kr_other['nativeScreen'] != 'select' and kr_other['kidsActive'] and kr_other['continueHidden'], kr_other)
 
+        # 7b) Switching UI from Kids never drops straight to Classic without Kids return path
+        pg.evaluate("() => document.getElementById('krClassic').click()")
+        pg.wait_for_function("() => document.getElementById('wrModeChooser').classList.contains('on')", timeout=10000)
+        pg.wait_for_timeout(600)
+        ch_from_kids = pg.evaluate("""() => ({
+          chooserOn: document.getElementById('wrModeChooser').classList.contains('on'),
+          kidsStillActive: window.__wrKids.isActive(),
+          backVisible: (() => { const b = document.getElementById('mcBackKids'); return b.style.display !== 'none' && b.getBoundingClientRect().width > 10; })(),
+          boxBottom: Math.round(document.querySelector('#wrModeChooser .mc-box').getBoundingClientRect().bottom), vh: innerHeight,
+        })""")
+        check('kids_result_switch_button_opens_chooser_with_return_path', ch_from_kids['chooserOn'] and ch_from_kids['kidsStillActive'] and ch_from_kids['backVisible'], ch_from_kids)
+        pg.click('#mcBackKids')
+        pg.wait_for_function("() => document.getElementById('wrKidsMenu').classList.contains('on') && !document.getElementById('wrModeChooser').classList.contains('on')", timeout=10000)
+        back_menu_ok = pg.evaluate("() => window.__wrKids.isActive() && window.__wrKids.state().menuOpen")
+        check('mc_back_kids_returns_to_kids_menu_not_classic', back_menu_ok is True, back_menu_ok)
+
         # 8) Kids menu logout button -> AuthGate covers Kids menu, guest continue returns to Kids
         pg.wait_for_function("() => getComputedStyle(document.getElementById('kmLogoutBtn')).display !== 'none'", timeout=15000)
         pg.click('#kmLogoutBtn')

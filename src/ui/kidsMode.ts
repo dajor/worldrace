@@ -174,9 +174,11 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
   #wrModeChooser,#wrKidsResult{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
   #wrModeChooser{background:#101c28}
 }
-.mc-account-strip{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:14px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);font-size:12px;color:#d6e0e8}
+.mc-account-strip{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;overflow:hidden;gap:8px;margin-top:14px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);font-size:12px;color:#d6e0e8}
 .mc-account-strip button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;border-radius:8px;padding:6px 12px;min-height:34px;font:700 12px system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
 .mc-account-strip button.danger{border-color:rgba(255,140,120,.45);color:#ffb3a6}
+.mc-account-strip #mcAcctLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1;text-align:left}
+.mc-account-strip #mcBackKids{background:#23a34a;border-color:#23a34a;color:#fff}
 .km-top-btns{flex-wrap:wrap;justify-content:flex-end}
 @media (orientation:landscape) and (max-height:540px){
   .mc-account-strip{margin-top:4px;padding:3px 10px}
@@ -226,6 +228,7 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
       </div>
       <div class="mc-account-strip" id="mcAccountStrip">
         <span id="mcAcctLabel">Nicht eingeloggt</span>
+        <button type="button" id="mcBackKids" style="display:none">← Kids-Menü</button>
         <button type="button" id="mcAcctBtn">Konto / Passkey</button>
         <button type="button" id="mcLogoutBtn" class="danger" style="display:none">Abmelden</button>
       </div>
@@ -280,7 +283,7 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
     <button type="button" data-k="gas">Auto-Gas: AN</button>
     <button type="button" data-k="assist">Lenkhilfe: AN</button>
     <span id="wrKidsCoins" style="pointer-events:auto;border-radius:999px;padding:8px 12px;font:800 12px system-ui,sans-serif;background:#ffd21f;color:#14181a;border:2px solid #fff;white-space:nowrap;display:inline-flex;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.25)">Münzen: 0</span>
-    <button type="button" class="menu" data-k="menu">Strecken</button>`;
+    <button type="button" class="menu" data-k="menu">Kids-Menü</button>`;
   document.body.appendChild(hudBar);
 
   // Kids result overlay
@@ -656,10 +659,12 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
       const ml = chooser.querySelector('#mcAcctLabel') as HTMLElement;
       if (ml) ml.textContent = u ? (u.isGuest ? `Gast: ${u.displayName}` : `Angemeldet als ${u.displayName}`) : 'Nicht eingeloggt';
       (chooser.querySelector('#mcLogoutBtn') as HTMLElement).style.display = u ? '' : 'none';
+      (chooser.querySelector('#mcBackKids') as HTMLElement).style.display = kids.active ? '' : 'none';
     } catch {}
   }, 500);
 
   chooser.querySelector('#mcAcctBtn').addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); openKidsAccount(); });
+  chooser.querySelector('#mcBackKids').addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); closeChooser(); openKidsMenu(false); });
   chooser.querySelector('#mcLogoutBtn').addEventListener('click', (ev) => {
     ev.preventDefault(); ev.stopPropagation();
     try { (window as any).__wrCloud && (window as any).__wrCloud.logoutToGate(); } catch {}
@@ -722,7 +727,8 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
     kids.inRun = false;
     openKidsMenu(false);
   });
-  resultOverlay.querySelector('#krClassic').addEventListener('click', () => setMode('classic'));
+  resultOverlay.querySelector('#krClassic').addEventListener('click', () => { resultOverlay.classList.remove('on'); openChooser(); });
+  resultOverlay.querySelector('#krClassic').textContent = 'Spielart wählen (Kids / Classic)';
 
   // Wire "Modus wechseln" button in social card to chooser (button added by cloudSocial)
   const wireSwitchBtn = () => {
