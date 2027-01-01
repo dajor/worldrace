@@ -479,8 +479,8 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
     const sr = bar.querySelector('#wrStartRow') as HTMLElement;
     if (st && sr) {
       const scr = rally.ui ? rally.ui.screen : '';
-      sr.style.display = (scr === 'title' || scr === 'pause') ? 'flex' : 'none';
-      st.textContent = scr === 'pause' ? '▶ Weiter' : '▶ Spiel starten';
+      sr.style.display = (scr === 'title' || scr === 'pause' || scr === 'menu') ? 'flex' : 'none';
+      st.textContent = scr === 'pause' ? '▶ Weiter' : (scr === 'menu' ? '▶ Rennen starten' : '▶ Spiel starten');
     }
     const ms = bar.querySelector('#wrBtnModeSwitch') as HTMLElement;
     if (ms) {
@@ -503,6 +503,8 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
     if (scr === 'pause') {
       const r = document.querySelector('[data-id="resume"]') as HTMLElement;
       if (r) r.click();
+    } else if (scr === 'menu') {
+      try { await rally.page('select'); } catch (e) { try { rally.flow.go('select'); } catch {} }
     } else {
       try { await rally.page('menu'); } catch (e) { try { rally.flow.go('menu'); } catch {} }
     }

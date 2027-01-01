@@ -202,8 +202,14 @@ def main():
         check('kids_logout_opens_authgate_then_returns_to_kids', km_hidden_in_auth and back_kids['kidsActive'] and back_kids['kidsMenuOn'], {'hidden': km_hidden_in_auth, **back_kids})
 
         # Switch to Classic -> native menu with Einzelrennen works normally outside Kids
+        pg.set_viewport_size({'width': 1280, 'height': 800})
         pg.evaluate("() => window.__wrKids.setMode('classic')")
         pg.wait_for_function("() => window.rally.ui.screen === 'menu' && !window.__wrKids.isActive() && !document.getElementById('wrKidsMenu').classList.contains('on')", timeout=30000)
+        pg.wait_for_function("() => { const b = document.getElementById('wrBtnStart'); const r = b.getBoundingClientRect(); return b.innerText.includes('Rennen starten') && r.width > 10 && r.height > 10 && getComputedStyle(b).display !== 'none'; }", timeout=15000)
+        pg.click('#wrBtnStart')
+        pg.wait_for_function("() => window.rally.ui.screen === 'select'", timeout=30000)
+        pg.evaluate("() => window.rally.flow.handle({ type: 'command', name: 'menu' })")
+        pg.wait_for_function("() => window.rally.ui.screen === 'menu'", timeout=30000)
         pg.evaluate("() => rally.flow.go('select')")
         pg.wait_for_function("() => window.rally.ui.screen === 'select'", timeout=30000)
         sel = pg.evaluate("() => ({ screen: window.rally.ui.screen, kidsMenuOn: document.getElementById('wrKidsMenu').classList.contains('on') })")
