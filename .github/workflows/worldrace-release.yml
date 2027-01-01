@@ -84,6 +84,7 @@ jobs:
             fi
           fi
           python3 -c "import playwright; print('Playwright bereit:', playwright.__file__)"
+          python3 -m playwright install webkit || (sleep 10 && python3 -m playwright install webkit)
           npm_ok=0
           for i in $(seq 1 5); do
             if npm ci --no-audit --no-fund; then npm_ok=1; break; fi

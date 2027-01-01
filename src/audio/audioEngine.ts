@@ -1779,7 +1779,7 @@ function createAssetStore({ files: s = globalThis.RALLY_FILES || null, base: t =
                 };
                 let M = async () => {
                     for (let _; (_ = S.shift());) {
-                        const expected = o.get(_), fullUrl = urlFor(_), useC = expected >= 150000;
+                        const expected = o.get(_), fullUrl = urlFor(_), useC = true;
                         let E = null;
                         if (useC)
                             try {

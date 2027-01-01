@@ -133,6 +133,8 @@ def main():
             ('leaderboard-persistence-top10-trophy', [py, '-u', 'tools/check_leaderboard_trophy.py', '--base', base_no_slash]),
             ('navigation-passkey-attach-logout-sitemap', [py, '-u', 'tools/check_nav_passkey_logout.py', '--base', base_no_slash]),
             ('asset-loader-network-retry', [py, '-u', 'tools/check_asset_retry.py', '--base', base_no_slash]),
+            ('offline-pwa-cache-and-play', [py, '-u', 'tools/check_offline_pwa.py', '--base', base_no_slash]),
+            ('webkit-safari-engine-boot-and-retry', [py, '-u', 'tools/check_webkit_boot.py', '--base', base_no_slash]),
         ]
         has_ref = (ROOT / 'reference' / 'original' / 'index.html').exists()
         if not args.skip_compare and has_ref:
