@@ -1,6 +1,15 @@
 {
-  "version": "1.11.0",
+  "version": "1.12.0",
   "history": [
+    {
+      "version": "1.12.0",
+      "date": "2027-01-01",
+      "title": "Col de Sarvaz Graphics 2.0: Schnee-Hoehenrelief, vereiste Spuren, warmes Schnee-Streulicht",
+      "changes": [
+        "Col de Sarvaz Graphics 2.0: Schnee-Hoehenrelief, vereiste Spuren, warmes Schnee-Streulicht, spiegelnder Bergsee (Planar Reflection) mit Schneeufer und Gipfel-Aussichtspunkt (mobil ohne Zusatz-Renderpass)",
+        "Sri Lanka Tuk-Tuks und Busse: 4 Materialgruppen (Klarlack-Karosserie, Chrom, getoentes Glas, leuchtende Lampen) ohne helle Schleier auf dunklem Lack, neue Busfront mit Zielanzeige und Gepaeckträger"
+      ]
+    },
     {
       "version": "1.11.0",
       "date": "2027-01-01",
