@@ -79,7 +79,7 @@ def main():
         pg.click('#wrAuthPkRegister', timeout=15000)
         pg.wait_for_function("() => { const u = window.__wrCloud.getUser(); return u && !u.isGuest && !window.__wrAuthGate.isOpen(); }", timeout=30000)
         u1 = pg.evaluate("() => window.__wrCloud.getUser()")
-        pg.wait_for_timeout(400)
+        pg.wait_for_function("() => { const l = document.getElementById('mcAcctLabel'); return l && l.innerText.includes('Angemeldet als') && getComputedStyle(document.getElementById('mcLogoutBtn')).display !== 'none'; }", timeout=10000)
         mc_after_reg = pg.evaluate("""() => ({
           chooserOn: document.getElementById('wrModeChooser').classList.contains('on'),
           acctLabel: document.getElementById('mcAcctLabel').innerText,
