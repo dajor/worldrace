@@ -1,6 +1,14 @@
 {
-  "version": "1.10.3",
+  "version": "1.11.0",
   "history": [
+    {
+      "version": "1.11.0",
+      "date": "2027-01-01",
+      "title": "Schneestrecke mit Chalets, Pistenstangen und Eiskristallen, Gebetsfahnen, Zaeune, Gipfelkr",
+      "changes": [
+        "Schneestrecke mit Chalets, Pistenstangen und Eiskristallen, Gebetsfahnen, Zaeune, Gipfelkreuz, Vogelschwaerme, Tempolinien und staerkerer Winddruck"
+      ]
+    },
     {
       "version": "1.10.3",
       "date": "2027-01-01",
