@@ -1,6 +1,14 @@
 {
-  "version": "1.10.1",
+  "version": "1.10.2",
   "history": [
+    {
+      "version": "1.10.2",
+      "date": "2027-01-01",
+      "title": "Kids Comic-Look umschaltet echt zwischen Cel-Shader und Originalgrafik und behaelt Items u",
+      "changes": [
+        "Kids Comic-Look umschaltet echt zwischen Cel-Shader und Originalgrafik und behaelt Items und Muenzen"
+      ]
+    },
     {
       "version": "1.10.1",
       "date": "2027-01-01",
