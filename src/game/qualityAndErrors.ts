@@ -195,6 +195,12 @@ __ctx.x1 = x1;
 function ro(s, t = "") {
     console.error(s);
     let e = String((s && s.message) || s);
+    if (/Download failed for|Load failed|Failed to fetch|HTTP 5\d\d/i.test(e) && !window.rally?.ready)
+        return Gd({
+            title: "Verbindung beim Laden unterbrochen",
+            text: "Eine Spieledatei konnte nicht vollständig geladen werden. Bitte kurz warten, Netzwerk prüfen und unten auf neu laden tippen – deine Zeiten und Einstellungen sind gespeichert.",
+            detail: `${t ? t + ": " : ""}${e}\n${navigator.userAgent}\nbuild 2026-12-25T03:05`,
+        });
     return /WebGL/i.test(e) && /creat|context/i.test(e)
         ? x1()
         : /allocat|out of memory|could not be decoded/i.test(e)

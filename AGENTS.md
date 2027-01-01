@@ -134,4 +134,4 @@ Secrets configured on the repo (`dajor/worldrace`):
 ## Caching
 
 - `public/_headers`: HTML `max-age=0, must-revalidate`, hashed JS/CSS bundles `immutable` (1 year), models/textures/audio/kids images 7 days with `stale-while-revalidate`, fonts 30 days.
-- `src/audio/audioEngine.ts` `createAssetStore` additionally caches files ≥ 150 KB in Cache Storage (`worldrace-assets-v1`) and validates cached byte length against `rally-files.json` before reuse. Old manifest entries are pruned on load.
+- `src/audio/audioEngine.ts` `createAssetStore` additionally caches files ≥ 150 KB in Cache Storage (`worldrace-assets-v1`) and validates cached byte length against `rally-files.json` before reuse (corrupt cache entries are deleted and refetched). Old manifest entries are pruned on load. All 83 manifest files (~67.8 MB, models+audio+textures) are fetched with 4 parallel workers and **5 retries with backoff (400/1200/2500/5000 ms), 45 s per-attempt timeout and byte-length verification** – never reduce this to un-retried `fetch()`, Safari aborts single requests with `TypeError: Load failed` and that broke boot with `start: Load failed`.

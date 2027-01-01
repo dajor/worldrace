@@ -137,16 +137,16 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
   #wrModeChooser{padding:8px 12px}
   .mc-box{max-width:840px}
   .mc-eyebrow{margin:0;font-size:10px}
-  .mc-title{font-size:20px;margin:0 0 3px}
-  .mc-sub{font-size:12px;margin:0 0 8px}
+  .mc-title{font-size:20px;margin:0 0 2px}
+  .mc-sub{font-size:12px;margin:0 0 5px}
   .mc-grid{grid-template-columns:1fr 1fr!important;gap:12px}
-  .mc-card{padding:11px 14px!important;border-radius:14px}
+  .mc-card{padding:9px 12px!important;border-radius:14px}
   .mc-card ul{display:none}
   .mc-tag{margin-bottom:5px;padding:3px 8px;font-size:10px}
   .mc-card h2{font-size:19px!important;margin-bottom:3px}
   .mc-card p.desc{font-size:12px!important;margin-bottom:8px!important;line-height:1.3}
   .mc-btn{padding:9px 12px!important;font-size:15px;min-height:40px}
-  #mcVersionBtn{margin-top:6px!important;padding:4px 10px!important;font-size:11px!important}
+  #mcVersionBtn{margin-top:4px!important;padding:3px 10px!important;font-size:11px!important}
   #wrKidsMenu{padding:8px 12px}
   .km-top{margin-bottom:8px;flex-wrap:nowrap}
   .km-logo{font-size:23px}
@@ -179,8 +179,8 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
 .mc-account-strip button.danger{border-color:rgba(255,140,120,.45);color:#ffb3a6}
 .km-top-btns{flex-wrap:wrap;justify-content:flex-end}
 @media (orientation:landscape) and (max-height:540px){
-  .mc-account-strip{margin-top:6px;padding:4px 10px}
-  .mc-account-strip button{padding:4px 10px;min-height:30px}
+  .mc-account-strip{margin-top:4px;padding:3px 10px}
+  .mc-account-strip button{padding:3px 9px;min-height:28px}
 }
 `;
 

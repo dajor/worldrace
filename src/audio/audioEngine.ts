@@ -1748,6 +1748,35 @@ function createAssetStore({ files: s = globalThis.RALLY_FILES || null, base: t =
                     }
                     catch { }
                 });
+                const fetchWithRetry = async (relPath, expectedBytes) => {
+                    let lastErr = null, lastCt = "application/octet-stream";
+                    const delays = [400, 1200, 2500, 5000];
+                    for (let attempt = 0; attempt < 5; attempt++) {
+                        let ctrl = null, timer = null;
+                        try {
+                            if (typeof AbortController !== "undefined") {
+                                ctrl = new AbortController();
+                                timer = setTimeout(() => { try { ctrl.abort(); } catch {} }, 45000);
+                            }
+                            const init = attempt === 0 ? (ctrl ? { signal: ctrl.signal } : {}) : (ctrl ? { signal: ctrl.signal, cache: "no-cache" } : { cache: "no-cache" });
+                            const T = await fetch(t + relPath, init);
+                            if (!T || !T.ok)
+                                throw new Error(`HTTP ${T ? T.status : 0}`);
+                            const buf = await T.arrayBuffer();
+                            if (expectedBytes && buf.byteLength !== expectedBytes)
+                                throw new Error(`size ${buf.byteLength} != ${expectedBytes}`);
+                            if (timer) clearTimeout(timer);
+                            return { buf, ct: T.headers.get("Content-Type") || lastCt };
+                        } catch (err) {
+                            if (timer) clearTimeout(timer);
+                            lastErr = err;
+                            if (attempt < 4)
+                                await new Promise((r) => setTimeout(r, delays[Math.min(attempt, delays.length - 1)]));
+                        }
+                    }
+                    const msg = (lastErr && lastErr.message) || String(lastErr || "Load failed");
+                    throw new Error(`Download failed for ${relPath}: ${msg}`);
+                };
                 let M = async () => {
                     for (let _; (_ = S.shift());) {
                         const expected = o.get(_), fullUrl = urlFor(_), useC = expected >= 150000;
@@ -1761,20 +1790,20 @@ function createAssetStore({ files: s = globalThis.RALLY_FILES || null, base: t =
                                         const ab = await hit.arrayBuffer();
                                         if (ab.byteLength === expected)
                                             E = ab;
+                                        else
+                                            c.delete(fullUrl).catch(() => {});
                                     }
                                 }
                             }
                             catch { }
                         if (!E) {
-                            let T = await fetch(t + _);
-                            if (!T.ok)
-                                throw new Error(`Missing file ${_} (${T.status})`);
-                            E = await T.arrayBuffer();
-                            if (useC && E.byteLength === expected)
+                            const res = await fetchWithRetry(_, expected);
+                            E = res.buf;
+                            if (useC)
                                 try {
                                     const c = await getCache();
                                     if (c) {
-                                        const copy = E.slice(0), ct = T.headers.get("Content-Type") || "application/octet-stream";
+                                        const copy = E.slice(0), ct = res.ct;
                                         putChain = putChain.then(() => c.put(fullUrl, new Response(copy, { status: 200, headers: { "Content-Type": ct } }))).catch(() => {});
                                     }
                                 }
@@ -1783,7 +1812,7 @@ function createAssetStore({ files: s = globalThis.RALLY_FILES || null, base: t =
                         (e.set(_, E), (w += E.byteLength), y(w / f));
                     }
                 };
-                await Promise.all(Array.from({ length: 6 }, M));
+                await Promise.all(Array.from({ length: 4 }, M));
             }
             return ((h = !0), y(1), b);
         },
