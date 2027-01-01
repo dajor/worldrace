@@ -33,9 +33,29 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+        id: checkout_action
+        continue-on-error: true
         with:
           fetch-depth: 0
           persist-credentials: true
+
+      - name: Checkout mit Netz-Retry absichern (bei kurzen Mobilfunk-Ausfaellen)
+        run: |
+          target="${{ github.sha }}"
+          if [ -d .git ] && git cat-file -e "$target^{commit}" 2>/dev/null && [ "$(git rev-parse HEAD)" = "$target" ]; then
+            echo "Checkout bereits sauber auf $target"
+            exit 0
+          fi
+          git remote get-url origin >/dev/null 2>&1 || git remote add origin "https://github.com/${{ github.repository }}.git"
+          ok=0
+          for i in $(seq 1 20); do
+            echo "git fetch Versuch $i/20 ..."
+            if git -c http.version=HTTP/1.1 fetch --prune --no-recurse-submodules origin "+refs/heads/*:refs/remotes/origin/*" "+refs/tags/*:refs/tags/*"; then ok=1; break; fi
+            sleep 15
+          done
+          [ "$ok" = "1" ] || { echo "::error::git fetch nach 20 Versuchen fehlgeschlagen"; exit 1; }
+          git checkout -f "$target"
+          git clean -fd -e node_modules -e .venv-ci -e artifacts
 
       - name: Toolchain-Pfade und Python-Umgebung des lokalen Mac-Runners setzen
         run: |
@@ -64,7 +84,13 @@ jobs:
             fi
           fi
           python3 -c "import playwright; print('Playwright bereit:', playwright.__file__)"
-          npm ci --no-audit --no-fund
+          npm_ok=0
+          for i in $(seq 1 5); do
+            if npm ci --no-audit --no-fund; then npm_ok=1; break; fi
+            echo "npm ci Fehler, neuer Versuch $i/5 nach Pause..."
+            sleep 20
+          done
+          [ "$npm_ok" = "1" ] || { echo "::error::npm ci nach 5 Versuchen fehlgeschlagen"; exit 1; }
 
       - name: SemVer & Versionshistorie aus Commits erzeugen (vor den Tests, noch nicht gepusht)
         id: prep
