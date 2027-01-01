@@ -2454,7 +2454,7 @@ async function im({ renderer: s, stage: t, condition: e, quality: i, assets: n, 
     h.push(w);
     let S = await xx(x);
     h.push(S);
-    let custom = __ctx.buildCustomScenery && (t.id === "bavaria" || t.id === "srilanka" || (t.id === "forest" && !(typeof location !== "undefined" && new URLSearchParams(location.hash.slice(1)).has("fresh")))) ? await __ctx.buildCustomScenery(x, v) : null;
+    let custom = __ctx.buildCustomScenery && (t.id === "bavaria" || t.id === "srilanka" || ((t.id === "forest" || t.id === "snow") && !(typeof location !== "undefined" && new URLSearchParams(location.hash.slice(1)).has("fresh")))) ? await __ctx.buildCustomScenery(x, v) : null;
     let M = new __ctx.yo(), _ = new __ctx.Pe(), T = new __ctx._t(1e9, 0, 0), E = !0;
     return (Object.assign(v, {
         update(k, z, D, R) {

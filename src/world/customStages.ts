@@ -953,6 +953,189 @@ float oSx(float z){ return oBx(z) + 42.0 + 8.0*sin(z*0.0043 + 0.8); }`)
         return { group, mat, geos };
     }
 
+    function pbLocalBox(pb, ox, oy, oz, yaw, lx, ly, lz, sx, sy, sz, col, pitch = 0, roll = 0) {
+        const c = Math.cos(yaw), s = Math.sin(yaw), wx = ox + lx * c + lz * s, wz = oz - lx * s + lz * c;
+        pb.box(wx, oy + ly, wz, sx, sy, sz, col, yaw, pitch, roll);
+    }
+
+    function makeBirdFlock(group, disposables, regGeo, regMat, centers, perFlock = 8) {
+        const pb = new PB();
+        pb.box(0, 0, 0.05, 0.14, 0.13, 0.68, 0x20242c);
+        pb.tri([0, 0.03, 0.26], [-1.05, 0.1, -0.16], [0, 0.03, -0.3], 0x1b1f26);
+        pb.tri([0, 0.03, 0.26], [0, 0.03, -0.3], [1.05, 0.1, -0.16], 0x1b1f26);
+        const geo = regGeo(pb.build());
+        const mat = regMat(stdMat({ vertexColors: true, roughness: 0.92, side: C.Mi }, "atmoBirds", (sh) => {
+            sh.uniforms.uTime = C.Ge.uTime;
+            sh.vertexShader = sh.vertexShader
+                .replace("#include <common>", `#include <common>\nuniform float uTime;`)
+                .replace("#include <begin_vertex>", `#include <begin_vertex>
+{ float ph = instanceMatrix[3].x * 0.41 + instanceMatrix[3].z * 0.33;
+  transformed.y += abs(transformed.x) * 0.6 * sin(uTime * 8.5 + ph); }`);
+        }));
+        const total = centers.length * perFlock;
+        const im = new C.Zn(geo, mat, total);
+        im.frustumCulled = false;
+        im.castShadow = false;
+        im.receiveShadow = false;
+        im.instanceMatrix.setUsage(C.Si);
+        group.add(im);
+        disposables.push(im);
+        const m4 = new C.Pe(), q = new C.vi(), e = new C.In(), p = new C._t(), sc = new C._t(1.35, 1.35, 1.35);
+        let t = 0;
+        function update(dt) {
+            t += dt || 0;
+            let idx = 0;
+            for (let ci = 0; ci < centers.length; ci++) {
+                const c = centers[ci];
+                for (let k = 0; k < perFlock; k++) {
+                    const ph = (k / perFlock) * TAU + ci * 1.9, a = t * 0.13 + ph;
+                    const rr = c.r * (0.75 + 0.25 * Math.sin(k * 2.1 + t * 0.2));
+                    p.set(c.x + Math.cos(a) * rr, c.y + Math.sin(t * 0.8 + ph) * 2.5 + (k % 3) * 2.4, c.z + Math.sin(a) * rr);
+                    e.set(0, Math.atan2(-Math.sin(a), Math.cos(a)), 0, "YXZ");
+                    q.setFromEuler(e);
+                    m4.compose(p, q, sc);
+                    im.setMatrixAt(idx++, m4);
+                }
+            }
+            im.instanceMatrix.needsUpdate = true;
+        }
+        update(0);
+        return { update, count: total };
+    }
+
+    function buildSnowVariety(x, world) {
+        const { scene, stage } = x;
+        const group = new C.qs();
+        scene.add(group);
+        const disposables = [];
+        const regMat = (m) => (disposables.push(m), m);
+        const regGeo = (g) => (disposables.push(g), g);
+        const rng = C.va(778899);
+        const dsM = (stage.length || 6000) / (stage.n || 3000);
+        const startS = stage.startS || 60, finishS = stage.finishS || (stage.n - 200);
+        const feats = Array.isArray(stage.feats) ? stage.feats : [];
+        const nearFeat = (i, padM = 40) => feats.some((f) => (f.t === "water" || f.t === "jump") && Math.abs(f.i - i) * dsM < padM);
+        const frameAt = (sIdx) => {
+            const i0 = clamp(Math.floor(sIdx), 0, stage.n - 2), t = clamp(sIdx - i0, 0, 1);
+            const cx = lerp(stage.x[i0], stage.x[i0 + 1], t), cz = lerp(stage.z[i0], stage.z[i0 + 1], t);
+            let tx = lerp(stage.tx[i0], stage.tx[i0 + 1], t), tz = lerp(stage.tz[i0], stage.tz[i0 + 1], t);
+            const tl = Math.hypot(tx, tz) || 1;
+            tx /= tl; tz /= tl;
+            return { cx, cz, tx, tz, lx: -tz, lz: tx };
+        };
+        const atOffset = (sIdx, d) => {
+            const f = frameAt(sIdx);
+            return { x: f.cx + f.lx * d, z: f.cz + f.lz * d, tx: f.tx, tz: f.tz };
+        };
+        const terr = (gx, gz) => { try { const h = stage.terr(gx, gz); return Number.isFinite(h) ? h : 0; } catch { return 0; } };
+
+        const pb = new PB(), pbWin = new PB(), pbIce = new PB();
+        const wallCols = [0x6e472b, 0x7d5332, 0x5b3a23, 0x855a36], roofCols = [0x3a2f2b, 0x463830, 0x33333a];
+
+        // 1) Snow-covered chalets with warm glowing windows (visual only, no physics colliders)
+        let houseCount = 0;
+        for (let d = startS + 90, k = 0; d < finishS - 90; d += 135, k++) {
+            const i = clamp(Math.round(d), 0, stage.n - 1);
+            if (nearFeat(i, 55)) continue;
+            const side = k % 2 === 0 ? 1 : -1, off = side * (stage.hw[i] + 24 + rng() * 20);
+            const p = atOffset(d, off), yaw = Math.atan2(-p.x + atOffset(d, 0).x, -p.z + atOffset(d, 0).z) + (rng() - 0.5) * 0.4;
+            const sc = 1.0 + rng() * 0.35, W = 6.8 * sc, D = 8.2 * sc, H = 3.9 * sc;
+            let gy = Infinity;
+            for (const [ox, oz] of [[-W, -D], [W, -D], [-W, D], [W, D], [0, 0]])
+                gy = Math.min(gy, terr(p.x + ox, p.z + oz));
+            const wCol = wallCols[k % wallCols.length], rCol = roofCols[k % roofCols.length];
+            pbLocalBox(pb, p.x, gy, p.z, yaw, 0, 0.6, 0, W + 0.3, 1.4, D + 0.3, 0x7b7f7d);
+            pbLocalBox(pb, p.x, gy, p.z, yaw, 0, 1.4 + H / 2, 0, W, H, D, wCol);
+            pbLocalBox(pb, p.x, gy, p.z, yaw, 0, 1.4 + H * 0.58, D / 2 + 0.35, W * 0.9, 0.24, 0.8, 0x4a2f1b);
+            const halfSpan = W / 2 + 0.55, rise = 2.9 * sc, slopeLen = Math.hypot(halfSpan, rise), ang = Math.atan2(rise, halfSpan);
+            for (const sx of [-1, 1]) {
+                pbLocalBox(pb, p.x, gy, p.z, yaw, sx * halfSpan / 2, 1.4 + H + rise / 2, 0, slopeLen, 0.3 * sc, D + 0.9, rCol, 0, -sx * ang);
+                pbLocalBox(pb, p.x, gy, p.z, yaw, sx * halfSpan / 2, 1.4 + H + rise / 2 + 0.24 * sc, 0, slopeLen * 0.99, 0.42 * sc, D + 1.0, 0xf4f8fc, 0, -sx * ang);
+            }
+            pbLocalBox(pb, p.x, gy, p.z, yaw, W * 0.24, 1.4 + H + rise + 0.6, -D * 0.2, 0.85, 1.8, 0.85, 0x686b6e);
+            pbLocalBox(pb, p.x, gy, p.z, yaw, W * 0.24, 1.4 + H + rise + 1.55, -D * 0.2, 1.0, 0.2, 1.0, 0xf4f8fc);
+            // Glowing warm windows on front/back + door
+            for (const zs of [-1, 1]) {
+                for (const lx of [-W * 0.3, 0, W * 0.3]) {
+                    if (zs === 1 && lx === 0) continue;
+                    pbLocalBox(pbWin, p.x, gy, p.z, yaw, lx, 1.4 + 2.2 * sc, zs * (D / 2 + 0.05), 1.15 * sc, 1.1 * sc, 0.08, 0xffd27a);
+                }
+            }
+            pbLocalBox(pb, p.x, gy, p.z, yaw, 0, 1.4 + 1.1, D / 2 + 0.04, 1.1, 2.1, 0.12, 0x3d2615);
+            houseCount++;
+        }
+
+        // 2) Red-white roadside piste poles (visual-only rhythm cues for strong speed feel)
+        let poleCount = 0;
+        for (let d = startS + 10; d < finishS - 10; d += 22) {
+            const i = clamp(Math.round(d), 0, stage.n - 1);
+            for (const side of [-1, 1]) {
+                const p = atOffset(d, side * (stage.hw[i] + 1.7)), y = terr(p.x, p.z);
+                for (let b = 0; b < 4; b++)
+                    pb.tube([[p.x, y + b * 0.68, p.z], [p.x, y + (b + 1) * 0.68 + 0.02, p.z]], [0.085, 0.078], 6, b % 2 === 0 ? 0xd62822 : 0xf7f7f2, b === 3);
+                poleCount++;
+            }
+        }
+
+        // 3) Snowmen families near the verge (fun winter details in Classic and Kids)
+        let snowmanCount = 0;
+        for (let k = 0; k < 150 && snowmanCount < 180; k++) {
+            const d = lerp(startS + 60, finishS - 60, rng()), i = clamp(Math.round(d), 0, stage.n - 1);
+            if (nearFeat(i, 30)) continue;
+            const side = rng() < 0.5 ? -1 : 1, p = atOffset(d, side * (stage.hw[i] + 9 + rng() * 18));
+            const fam = rng() < 0.45 ? 2 : 1;
+            for (let m = 0; m < fam; m++) {
+                const sx = p.x + m * 1.6, sz = p.z + (m % 2) * 1.2, sy = terr(sx, sz) - 0.12, sc = m === 0 ? 1 : 0.72;
+                pb.sphere(sx, sy + 0.55 * sc, sz, 0.62 * sc, 0.58 * sc, 0.62 * sc, 0xf6fbff, null, 10, 7);
+                pb.sphere(sx, sy + 1.38 * sc, sz, 0.4 * sc, 0.4 * sc, 0.4 * sc, 0xffffff, null, 10, 7);
+                pb.box(sx, sy + 1.35 * sc, sz + 0.48 * sc, 0.12 * sc, 0.12 * sc, 0.35 * sc, 0xf07818);
+                pb.tube([[sx, sy + 1.68 * sc, sz], [sx, sy + 2.02 * sc, sz]], [0.26 * sc, 0.23 * sc], 8, 0x20252c, true);
+                pb.box(sx, sy + 1.08 * sc, sz, 0.84 * sc, 0.16 * sc, 0.84 * sc, 0xd82924);
+                snowmanCount++;
+            }
+        }
+
+        // 4) Glossy ice crystal clusters along the verge
+        let iceCount = 0;
+        for (let k = 0; k < 130; k++) {
+            const d = lerp(startS + 40, finishS - 40, (k + rng() * 0.6) / 130), i = clamp(Math.round(d), 0, stage.n - 1);
+            if (nearFeat(i, 25)) continue;
+            const side = rng() < 0.5 ? -1 : 1, p = atOffset(d, side * (stage.hw[i] + 7 + rng() * 14));
+            const nSp = 3 + Math.floor(rng() * 3);
+            for (let s = 0; s < nSp; s++) {
+                const a = rng() * TAU, rr = rng() * 1.8, bx = p.x + Math.cos(a) * rr, bz = p.z + Math.sin(a) * rr, by = terr(bx, bz) - 0.3;
+                const h = 1.8 + rng() * 3.4, rad = 0.45 + rng() * 0.5;
+                pbIce.tube([[bx, by, bz], [bx + (rng() - 0.5) * 0.5, by + h * 0.55, bz + (rng() - 0.5) * 0.5], [bx + (rng() - 0.5) * 0.8, by + h, bz + (rng() - 0.5) * 0.8]], [rad, rad * 0.65, 0.05], 6, s % 2 ? 0x9fdcf2 : 0xcdf1ff, true);
+                iceCount++;
+            }
+        }
+
+        const solidMat = regMat(stdMat({ vertexColors: true, roughness: 0.85 }, "snowVarietySolid"));
+        const winMat = regMat(stdMat({ vertexColors: true, color: 0xffd27a, emissive: 0xff9d2e, emissiveIntensity: 1.15, roughness: 0.4 }, "snowVarietyWin"));
+        const iceMat = regMat(stdMat({ vertexColors: true, roughness: 0.14, metalness: 0.15 }, "snowVarietyIce"));
+        for (const [b, m] of [[pb, solidMat], [pbWin, winMat], [pbIce, iceMat]]) {
+            const g = regGeo(b.build()), mesh = new C.Xe(g, m);
+            mesh.castShadow = m !== winMat;
+            mesh.receiveShadow = true;
+            group.add(mesh);
+        }
+
+        const bc = atOffset(startS + (finishS - startS) * 0.3, 0);
+        const birds = makeBirdFlock(group, disposables, regGeo, regMat, [
+            { x: bc.x, y: terr(bc.x, bc.z) + 75, z: bc.z, r: 55 },
+        ], 9);
+        window.__wrSnowVariety = { course: "snow", houseCount, poleCount, snowmanCount, iceCount, birdCount: birds.count, visualOnly: true };
+        return {
+            update(dt) { birds.update(dt || 0); },
+            dispose() {
+                window.__wrSnowVariety = null;
+                group.removeFromParent();
+                for (const d of disposables) d.dispose && d.dispose();
+            },
+            debug() { return Object.assign({}, window.__wrSnowVariety || {}); },
+        };
+    }
+
     function buildForestVariety(x, world) {
         const { scene, stage } = x;
         const group = new C.qs();
@@ -1374,9 +1557,14 @@ float oSx(float z){ return oBx(z) + 42.0 + 8.0*sin(z*0.0043 + 0.8); }`)
         }
         let dropCursor = 0, splashAcc = 0;
         const wPos = window.__wrScenery || (window.__wrScenery = { waterfallCount: waterfalls.length, houseCount, cowCount, clearingCount, fordCount: fords.length, waterfallDist: Infinity, inWater: false });
+        const forestBirds = makeBirdFlock(group, disposables, regGeo, regMat, [
+            { x: atOffset(startS + 700, 0).x, y: groundAt(atOffset(startS + 700, 0).x, atOffset(startS + 700, 0).z) + 65, z: atOffset(startS + 700, 0).z, r: 45 },
+            { x: atOffset(startS + 2200, 0).x, y: groundAt(atOffset(startS + 2200, 0).x, atOffset(startS + 2200, 0).z) + 70, z: atOffset(startS + 2200, 0).z, r: 60 },
+        ], 7);
 
         function update(dt, cam) {
             const t = (update._t = (update._t || 0) + (dt || 0));
+            forestBirds.update(dt || 0);
             if (wtex) wtex.offset.y = (wtex.offset.y + (dt || 0) * 1.75) % 1;
             for (const w of waterfalls) {
                 for (const ms of w.mists) {
@@ -1449,7 +1637,7 @@ float oSx(float z){ return oBx(z) + 42.0 + 8.0*sin(z*0.0043 + 0.8); }`)
                 for (const d of disposables) d.dispose && d.dispose();
             },
             debug() {
-                return { course: stage.id, houseCount, cowCount, waterfallCount: waterfalls.length, clearingCount, fordCount: fords.length, villageS, waterfallSamples: waterfalls.map((w) => w.index), clearingSamples: chosenClear.map((c) => c.i), points: { waterfalls: waterfalls.map((w) => ({ x: w.x, y: w.baseY + 16, z: w.z, i: w.index, side: w.side })), village: { i: villageS, d: 0 }, clearings: chosenClear.map((cc) => { const p = atOffset(cc.i, cc.side * 35); return { x: p.x, y: groundAt(p.x, p.z) + 2, z: p.z, i: cc.i, side: cc.side }; }) } };
+                return { course: stage.id, houseCount, cowCount, birdCount: forestBirds.count, waterfallCount: waterfalls.length, clearingCount, fordCount: fords.length, villageS, waterfallSamples: waterfalls.map((w) => w.index), clearingSamples: chosenClear.map((c) => c.i), points: { waterfalls: waterfalls.map((w) => ({ x: w.x, y: w.baseY + 16, z: w.z, i: w.index, side: w.side })), village: { i: villageS, d: 0 }, clearings: chosenClear.map((cc) => { const p = atOffset(cc.i, cc.side * 35); return { x: p.x, y: groundAt(p.x, p.z) + 2, z: p.z, i: cc.i, side: cc.side }; }) } };
             },
         };
     }
@@ -1457,6 +1645,7 @@ float oSx(float z){ return oBx(z) + 42.0 + 8.0*sin(z*0.0043 + 0.8); }`)
     __ctx.buildCustomScenery = async function buildCustomScenery(x, world) {
         const { scene, stage, world: wctx } = x, id = stage.id, isBV = id === "bavaria", isSL = id === "srilanka";
         if (id === "forest") return buildForestVariety(x, world);
+        if (id === "snow") return buildSnowVariety(x, world);
         const group = new C.qs();
         scene.add(group);
         const disposables = [], extraSolids = [];
@@ -1513,6 +1702,7 @@ float oSx(float z){ return oBx(z) + 42.0 + 8.0*sin(z*0.0043 + 0.8); }`)
 
         const meshMat = regMat(stdMat({ vertexColors: true, roughness: 0.72, metalness: 0.02 }, "customMat_" + id));
         let cowCount = 0, palmCount = 0, houseCount = 0, trafficCount = 0, vehicles = [], trafficSolids = [];
+        let bvBirds = null, slBirds = null, bvCrossCount = 0, bvFencePosts = 0, slFlagCount = 0;
 
         const paintMat = regMat(stdMat({ color: 0xf4f2ea, roughness: 0.7, side: C.Mi, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, "markings_" + id));
         const markGeo = makeRoadMarkings(stage);
@@ -1567,6 +1757,46 @@ float oSx(float z){ return oBx(z) + 42.0 + 8.0*sin(z*0.0043 + 0.8); }`)
                 const bMat = regMat(stdMat({ vertexColors: true, roughness: 0.9 }, "baleBV"));
                 mkInst(baleGeo, bMat, bales.map((b) => ({ x: b.x, y: b.y, z: b.z, yaw: b.yaw })));
             }
+
+            // Bavarian wooden alpine fences along meadow stretches (visual-only, well off road)
+            const pbF = new PB(), dsMbv = (stage.length || 9000) / (stage.n || 4500);
+            for (const [frac, side] of [[0.06, 1], [0.22, -1], [0.53, 1], [0.75, -1]]) {
+                const s0 = lerp(stage.startS, stage.finishS, frac), nPost = 42, stepIdx = (3.2 / dsMbv);
+                let prevTop = null, prevMid = null;
+                for (let k = 0; k <= nPost; k++) {
+                    const si = Math.round(s0 + (k * stepIdx)), gyOff = stage.hw[clamp(si, 0, stage.n - 1)] + 7.5;
+                    const [px, pz] = roadPos(si, side * gyOff), gy = stage.terr(px, pz);
+                    pbF.box(px, gy + 0.65, pz, 0.18, 1.3, 0.18, 0x7d5c38);
+                    bvFencePosts++;
+                    if (prevTop) {
+                        const mx = (px + prevTop[0]) / 2, mz = (pz + prevTop[1]) / 2, myTop = (gy + 1.2 + prevTop[2]) / 2, myMid = (gy + 0.65 + prevTop[3]) / 2;
+                        const len = Math.hypot(px - prevTop[0], pz - prevTop[1]), yawR = Math.atan2(px - prevTop[0], pz - prevTop[1]), tilt = Math.atan2((gy + 1.2) - prevTop[2], len || 1);
+                        pbF.box(mx, myTop, mz, 0.1, 0.12, len + 0.1, 0x8f6b42, yawR, -tilt, 0);
+                        pbF.box(mx, myMid, mz, 0.1, 0.12, len + 0.1, 0x86623b, yawR, -tilt, 0);
+                    }
+                    prevTop = [px, pz, gy + 1.2, gy + 0.65];
+                }
+            }
+            const pbFGeo = regGeo(pbF.build()), pbFMesh = new C.Xe(pbFGeo, meshMat);
+            pbFMesh.castShadow = true; pbFMesh.receiveShadow = true;
+            group.add(pbFMesh);
+
+            // Bavarian summit cross on the highest pass point shoulder
+            const spanA = Math.round(lerp(stage.startS, stage.finishS, 0.2)), spanB = Math.round(lerp(stage.startS, stage.finishS, 0.8));
+            let sumI = spanA;
+            for (let i = spanA; i < spanB; i++) if (stage.y[i] > stage.y[sumI]) sumI = i;
+            const [cx, cz] = roadPos(sumI, stage.hw[sumI] + 26), cy = stage.terr(cx, cz);
+            const pbC = new PB();
+            pbC.tube([[cx, cy - 0.3, cz], [cx, cy + 1.4, cz], [cx, cy + 2.1, cz]], [2.1, 1.5, 0.9], 9, 0x7e8280, true);
+            pbC.box(cx, cy + 6.2, cz, 0.55, 9.0, 0.55, 0x4c331e);
+            pbC.box(cx, cy + 8.6, cz, 5.2, 0.5, 0.5, 0x4c331e);
+            pbC.sphere(cx, cy + 8.6, cz + 0.3, 0.22, 0.22, 0.22, 0xf2c230, null, 8, 6);
+            pbC.sphere(cx, cy + 10.75, cz, 0.28, 0.28, 0.28, 0xf2c230, null, 8, 6);
+            const pbCGeo = regGeo(pbC.build()), pbCMesh = new C.Xe(pbCGeo, meshMat);
+            pbCMesh.castShadow = true; pbCMesh.receiveShadow = true;
+            group.add(pbCMesh);
+            bvCrossCount = 1;
+            bvBirds = makeBirdFlock(group, disposables, regGeo, regMat, [{ x: cx, y: cy + 48, z: cz, r: 52 }], 9);
         }
 
         if (isSL) {
@@ -1835,12 +2065,56 @@ uniform float uTime;`)
                     im.instanceMatrix.needsUpdate = true;
                 stage.__overtakesDone = overtakesDone;
             };
+            // Sri Lankan colorful Buddhist prayer-flag strings along roadside bamboo poles (visual-only)
+            {
+                const pbP = new PB(), pbFl = new PB(), fFlut = [];
+                const flagCols = [0x1e6fd9, 0xf4c430, 0xe03a2e, 0xf7f7f2, 0xf28c28];
+                const dsMsl = (stage.length || 9000) / (stage.n || 4500), spanIdx = Math.round(28 / dsMsl);
+                for (let k = 0; k < 16; k++) {
+                    const si = Math.round(lerp(stage.startS, stage.finishS, (k + 0.6) / 17)), side = k % 2 ? -1 : 1, dOff = side * (stage.hw[si] + 2.9);
+                    const [x1, z1] = roadPos(si, dOff), [x2, z2] = roadPos(si + spanIdx, side * (stage.hw[clamp(si + spanIdx, 0, stage.n - 1)] + 2.9));
+                    const gy1 = stage.terr(x1, z1), gy2 = stage.terr(x2, z2);
+                    for (const [px, py, pz] of [[x1, gy1, z1], [x2, gy2, z2]]) {
+                        pbP.tube([[px, py - 0.2, pz], [px, py + 5.3, pz]], [0.09, 0.07], 6, 0xc2ad68, true);
+                        pbP.tube([[px, py + 4.6, pz], [px, py + 4.7, pz]], [0.105, 0.105], 6, 0x5d4b26, false);
+                    }
+                    const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz) || 1, ux = dx / len, uz = dz / len, nFlags = 15, wHalf = 0.48, drop = 0.92;
+                    for (let j = 0; j < nFlags; j++) {
+                        const u0 = j / nFlags, u1 = (j + 0.78) / nFlags;
+                        const xa = x1 + dx * u0, za = z1 + dz * u0, xb = x1 + dx * u1, zb = z1 + dz * u1;
+                        const ya = lerp(gy1 + 5.0, gy2 + 5.0, u0) - 0.5 * Math.sin(Math.PI * u0), yb = lerp(gy1 + 5.0, gy2 + 5.0, u1) - 0.5 * Math.sin(Math.PI * u1);
+                        const tl = [xa, ya, za], tr = [xb, yb, zb], br = [xb, yb - drop, zb], bl = [xa, ya - drop, za];
+                        pbFl.quad(tl, tr, br, bl, flagCols[j % 5]);
+                        fFlut.push(0, 0, 1, 0, 1, 1);
+                    }
+                    slFlagCount += nFlags;
+                }
+                const flGeo = regGeo(pbFl.build());
+                flGeo.setAttribute("aFlutter", new C.qe(new Float32Array(fFlut), 1));
+                const flMat = regMat(stdMat({ vertexColors: true, side: C.Mi, roughness: 0.82 }, "slPrayerFlags", (sh) => {
+                    sh.uniforms.uTime = C.Ge.uTime;
+                    sh.vertexShader = sh.vertexShader
+                        .replace("#include <common>", `#include <common>\nuniform float uTime;\nattribute float aFlutter;`)
+                        .replace("#include <begin_vertex>", `#include <begin_vertex>
+transformed.x += aFlutter * 0.24 * sin(uTime * 4.6 + position.x * 0.35 + position.z * 0.45);
+transformed.z += aFlutter * 0.2 * cos(uTime * 3.8 + position.z * 0.4);`);
+                }));
+                const pGeo = regGeo(pbP.build());
+                const pMesh = new C.Xe(pGeo, regMat(stdMat({ vertexColors: true, roughness: 0.85 }, "slFlagPoles"))), fMesh = new C.Xe(flGeo, flMat);
+                pMesh.castShadow = true; fMesh.castShadow = false;
+                group.add(pMesh); group.add(fMesh);
+                slBirds = makeBirdFlock(group, disposables, regGeo, regMat, [
+                    { x: stage.x[Math.round(stage.startS + (stage.finishS - stage.startS) * 0.35)], y: 36, z: stage.z[Math.round(stage.startS + (stage.finishS - stage.startS) * 0.35)], r: 60 },
+                ], 10);
+            }
+
             advance(0);
             stage.__trafficVehicles = vehicles;
 
             return {
                 update(dt) {
                     advance(dt || 0);
+                    if (slBirds) slBirds.update(dt || 0);
                     const tm = (this._t = (this._t || 0) + (dt || 0));
                     for (const b of boats) {
                         b.m.position.y = 0.05 + 0.14 * Math.sin(tm * 1.4 + b.ph);
@@ -1859,6 +2133,8 @@ uniform float uTime;`)
                         course: id,
                         palmCount,
                         houseCount,
+                        flagCount: slFlagCount,
+                        birdCount: slBirds ? slBirds.count : 0,
                         trafficCount,
                         sampleTraffic: vehicles.slice(0, 10).map((v) => ({ type: v.def.name, dir: v.dir, s: +v.sPos.toFixed(2), laneD: +v.laneD.toFixed(2), speed: +v.curSpeed.toFixed(2), x: +v.x.toFixed(1), z: +v.z.toFixed(1) })),
                     };
@@ -1867,7 +2143,9 @@ uniform float uTime;`)
         }
 
         return {
-            update() {},
+            update(dt) {
+                if (bvBirds) bvBirds.update(dt || 0);
+            },
             dispose() {
                 if (stage.__extraSolids === extraSolids)
                     stage.__extraSolids = [];
@@ -1876,7 +2154,7 @@ uniform float uTime;`)
                 group.removeFromParent();
             },
             debug() {
-                return { course: id, cowCount, palmCount, houseCount };
+                return { course: id, cowCount, palmCount, houseCount, fencePosts: bvFencePosts, summitCross: bvCrossCount, birdCount: bvBirds ? bvBirds.count : 0 };
             },
         };
     };

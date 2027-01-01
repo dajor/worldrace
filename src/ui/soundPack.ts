@@ -231,8 +231,8 @@ export function installSoundPack(rally: any): any {
       const v = actor && actor.v;
       if (!paused && screen === 'hud' && v) {
         const spdKmh = Math.max(0, Number(v.speed) || Math.hypot(v.vel?.[0] || 0, v.vel?.[2] || 0)) * 3.6;
-        if (spdKmh > 32) {
-          windTarget = Math.min(0.26, Math.pow((spdKmh - 32) / 110, 1.35) * 0.24);
+        if (spdKmh > 35) {
+          windTarget = Math.min(0.34, Math.pow((spdKmh - 35) / 105, 1.28) * 0.32);
         }
         const ws = window.__wrScenery;
         if (ws && typeof ws.waterfallDist === 'number' && isFinite(ws.waterfallDist)) {

@@ -8,6 +8,7 @@ import { installKidsGraphics } from './ui/kidsGraphics';
 import { installI18nVoice } from './ui/i18nVoice';
 import { installVersionBadges } from './ui/versionBadges';
 import { installSoundPack } from './ui/soundPack';
+import { installSpeedFeel } from './ui/speedFeel';
 import { installArcadeTheme } from './ui/arcadeTheme';
 import { installAuthGate } from './ui/authGate';
 
@@ -106,6 +107,7 @@ async function initWorldRaceExtras(): Promise<void> {
   if (!w.__wrExtrasInstalled) {
     w.__wrExtrasInstalled = true;
     installSoundPack(w.rally);
+    installSpeedFeel(w.rally);
     installTouchControls(w.rally);
     const cloud = installCloudSocial(w.rally);
     installKidsMode(w.rally);
