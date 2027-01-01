@@ -1,4 +1,6 @@
 // @ts-nocheck
+import { createSarvazExtras } from './sarvazReference';
+
 export function init(__ctx: any): void {
     const C = __ctx;
     const PI = Math.PI, TAU = PI * 2;
@@ -152,9 +154,40 @@ export function init(__ctx: any): void {
         return C.dn(m);
     }
 
+    function physMat(opts, key, onBeforeCompile) {
+        const m = new C.Mn(opts);
+        if (onBeforeCompile) m.onBeforeCompile = onBeforeCompile;
+        m.customProgramCacheKey = () => key;
+        return C.dn(m);
+    }
+
+    function splitVehicleGeo(geo, chromeSet, glassSet, lampSet) {
+        const pos = geo.attributes.position.array, norm = geo.attributes.normal.array, col = geo.attributes.color.array;
+        const b = [[], [], [], []], bn = [[], [], [], []], bc = [[], [], [], []];
+        for (let i = 0; i < pos.length; i += 9) {
+            const rKey = col[i].toFixed(3) + ',' + col[i + 1].toFixed(3) + ',' + col[i + 2].toFixed(3);
+            const k = lampSet.has(rKey) ? 3 : (glassSet.has(rKey) ? 2 : (chromeSet.has(rKey) ? 1 : 0));
+            for (let v = 0; v < 3; v++) {
+                const pi = i + v * 3;
+                b[k].push(pos[pi], pos[pi + 1], pos[pi + 2]);
+                bn[k].push(norm[pi], norm[pi + 1], norm[pi + 2]);
+                bc[k].push(col[pi], col[pi + 1], col[pi + 2]);
+            }
+        }
+        return b.map((arr, idx) => {
+            if (!arr.length) return null;
+            const g = new C.Ci();
+            g.setAttribute('position', new C.qe(new Float32Array(arr), 3));
+            g.setAttribute('normal', new C.qe(new Float32Array(bn[idx]), 3));
+            g.setAttribute('color', new C.qe(new Float32Array(bc[idx]), 3));
+            g.computeBoundingSphere();
+            return g;
+        });
+    }
+
     function wheel(pb, x, y, z, r, w) {
         pb.tube([[x - w / 2, y, z], [x + w / 2, y, z]], [r, r], 14, 0x17181b, true);
-        pb.tube([[x - w / 2 - 0.008, y, z], [x + w / 2 + 0.008, y, z]], [r * 0.57, r * 0.57], 10, 0xb2b8bf, true);
+        pb.tube([[x - w / 2 - 0.008, y, z], [x + w / 2 + 0.008, y, z]], [r * 0.57, r * 0.57], 10, 0x6e7680, true);
         pb.tube([[x - w / 2 - 0.013, y, z], [x + w / 2 + 0.013, y, z]], [r * 0.25, r * 0.25], 8, 0x2d2f33, true);
     }
 
@@ -352,8 +385,11 @@ export function init(__ctx: any): void {
 
         // Headlamp with chrome bezel + amber indicators on the curved cowl (aligned to surface normal)
         const hp = noseP(0.5, 0.62), hN = (() => { const a = noseP(0.5, 0.64), b = noseP(0.5, 0.6), dy = a[1] - b[1], dz = a[2] - b[2], l = Math.hypot(dy, dz) || 1; return [-dz / l, dy / l]; })();
-        pb.tube([[hp[0], hp[1] - hN[0] * 0.02, hp[2] - hN[1] * 0.02], [hp[0] + hN[0] * 0.022, hp[1] + hN[1] * 0.022, hp[2] + hN[1] * 0.022]], [0.112, 0.112], 18, chrome, true);
-        pb.tube([[hp[0] + hN[0] * 0.02, hp[1] + hN[1] * 0.02, hp[2] + hN[1] * 0.02], [hp[0] + hN[0] * 0.032, hp[1] + hN[1] * 0.032, hp[2] + hN[1] * 0.032]], [0.088, 0.088], 18, 0xfff3c8, true);
+        pb.tube([[hp[0], hp[1] - hN[0] * 0.025, hp[2] - hN[1] * 0.025], [hp[0] + hN[0] * 0.024, hp[1] + hN[1] * 0.024, hp[2] + hN[1] * 0.024]], [0.132, 0.132], 20, chrome, true);
+        pb.tube([[hp[0] + hN[0] * 0.022, hp[1] + hN[1] * 0.022, hp[2] + hN[1] * 0.022], [hp[0] + hN[0] * 0.034, hp[1] + hN[1] * 0.034, hp[2] + hN[1] * 0.034]], [0.105, 0.105], 18, 0xfff4cc, true);
+        for (const s of [-1, 1]) {
+            pb.tube(Array.from({ length: 7 }, (_, k) => { const p = noseP(0.5 + s * 0.27, 0.25 + k * 0.1); return [p[0], p[1], p[2] + 0.004]; }), Array(7).fill(0.016), 6, trim, false);
+        }
         for (const s of [-1, 1]) {
             const u = 0.5 + s * 0.22, a = lerp(-Math.PI * 0.62, Math.PI * 0.62, u), nx = Math.sin(a), nz = Math.cos(a), tp = noseP(u, 0.56);
             pb.tube([[tp[0] - nx * 0.01, tp[1] - 0.003, tp[2] - nz * 0.01], [tp[0] + nx * 0.016, tp[1] + 0.005, tp[2] + nz * 0.016]], [0.044, 0.044], 12, chrome, true);
@@ -441,17 +477,17 @@ export function init(__ctx: any): void {
 
         // Curved windshield glass + rubber surround + wiper
         const wsPt = (u, v) => {
-            const x = lerp(-0.47, 0.47, u), xt = x * 0.95;
-            const zB = 0.9 - 0.1 * (x / 0.47) * (x / 0.47), zT = 0.75 - 0.08 * (xt / 0.45) * (xt / 0.45);
-            return [lerp(x, xt, v), lerp(1.075, 1.53, v), lerp(zB, zT, v)];
+            const x = lerp(-0.45, 0.45, u), xt = x * 0.94;
+            const zB = 0.88 - 0.08 * (x / 0.45) * (x / 0.45), zT = 0.76 - 0.06 * (xt / 0.42) * (xt / 0.42);
+            return [lerp(x, xt, v), lerp(1.08, 1.51, v), lerp(zB, zT, v)];
         };
-        gridPatch(pb, wsPt, 16, 4, 0x8fb6c9, (u, v, p) => [p[0] * 0.4, 0.25, 1]);
+        gridPatch(pb, wsPt, 18, 5, (u, v) => colArr(v > 0.76 ? 0x3a657d : 0x244455), (u, v, p) => [p[0] * 0.4, 0.25, 1]);
         const wsLoop = [];
         for (let k = 0; k <= 8; k++) wsLoop.push(wsPt(k / 8, 0));
         for (let k = 1; k <= 4; k++) wsLoop.push(wsPt(1, k / 4));
         for (let k = 7; k >= 0; k--) wsLoop.push(wsPt(k / 8, 1));
         for (let k = 3; k >= 0; k--) wsLoop.push(wsPt(0, k / 4));
-        pb.tube(wsLoop, Array(wsLoop.length).fill(0.021), 8, darkMetal, true);
+        pb.tube(wsLoop, Array(wsLoop.length).fill(0.018), 8, chrome, true);
         pb.tube([[0.16, 1.08, 0.905], [-0.06, 1.3, 0.85]], [0.007, 0.007], 5, darkMetal, true);
         pb.tube([[-0.17, 1.19, 0.882], [0.06, 1.42, 0.81]], [0.009, 0.009], 5, darkMetal, true);
 
@@ -472,6 +508,8 @@ export function init(__ctx: any): void {
             };
             gridPatch(pb, valFn, 24, 3, canopyCol, () => [s, 0, 0]);
             gridPatch(pb, (u, v) => { const p = valFn(u, v); p[0] -= s * 0.012; return p; }, 24, 3, 0x1c1d20, () => [-s, 0, 0]);
+            // Rolled-up fabric side curtain along upper doorway
+            pb.tube([[s * 0.6, 1.43, 0.84], [s * 0.6, 1.43, -1.06]], [0.042, 0.042], 10, canopyCol, true);
             // Trim stripe along valance hem
             pb.tube(Array.from({ length: 25 }, (_, k) => { const p = valFn(k / 24, 0.82); p[0] += s * 0.006; return p; }), Array(25).fill(0.011), 6, trim, false);
             // Canvas header connecting windshield top to roof front
@@ -528,14 +566,19 @@ export function init(__ctx: any): void {
     }
 
     const PIX5 = {
-        C: ["01110", "10001", "10000", "10001", "01110"],
-        O: ["01110", "10001", "10001", "10001", "01110"],
-        L: ["10000", "10000", "10000", "10000", "11111"],
-        M: ["10001", "11011", "10101", "10001", "10001"],
-        B: ["11110", "10001", "11110", "10001", "11110"],
-        G: ["01110", "10001", "10111", "10001", "01111"],
-        A: ["01110", "10001", "11111", "10001", "10001"],
-        E: ["11111", "10000", "11110", "10000", "11111"],
+        A: ["01110", "10001", "11111", "10001", "10001"], B: ["11110", "10001", "11110", "10001", "11110"],
+        C: ["01110", "10001", "10000", "10001", "01110"], D: ["11110", "10001", "10001", "10001", "11110"],
+        E: ["11111", "10000", "11110", "10000", "11111"], F: ["11111", "10000", "11110", "10000", "10000"],
+        G: ["01110", "10001", "10111", "10001", "01111"], H: ["10001", "10001", "11111", "10001", "10001"],
+        I: ["01110", "00100", "00100", "00100", "01110"], J: ["00111", "00010", "00010", "10010", "01100"],
+        K: ["10001", "10010", "11100", "10010", "10001"], L: ["10000", "10000", "10000", "10000", "11111"],
+        M: ["10001", "11011", "10101", "10001", "10001"], N: ["10001", "11001", "10101", "10011", "10001"],
+        O: ["01110", "10001", "10001", "10001", "01110"], P: ["11110", "10001", "11110", "10000", "10000"],
+        Q: ["01110", "10001", "10001", "10010", "01101"], R: ["11110", "10001", "11110", "10010", "10001"],
+        S: ["01111", "10000", "01110", "00001", "11110"], T: ["11111", "00100", "00100", "00100", "00100"],
+        U: ["10001", "10001", "10001", "10001", "01110"], V: ["10001", "10001", "10001", "01010", "00100"],
+        W: ["10001", "10001", "10101", "11011", "10001"], X: ["10001", "01010", "00100", "01010", "10001"],
+        Y: ["10001", "01010", "00100", "00100", "00100"], Z: ["11111", "00010", "00100", "01000", "11111"],
     };
 
     function pixelText(pb, text, cx, cy, z, px, hex) {
@@ -550,7 +593,7 @@ export function init(__ctx: any): void {
     }
 
     function busGeo(body, stripe, accent, roofCol, destText, opts = {}) {
-        const pb = new PB(), chrome = 0xc8cfd6, darkMetal = 0x222428, glassDark = 0x1e3342, glassSky = 0x456c82;
+        const pb = new PB(), chrome = 0xc8cfd6, darkMetal = 0x222428, glassDark = 0x162c3a, glassSky = 0x3b657e;
         const isSLTB = !!opts.sltb;
 
         // Wheels (wide tires + chrome arch trim)
@@ -599,35 +642,37 @@ export function init(__ctx: any): void {
                     pb.tube([[s * 1.16, 0.72, z + 0.36], [s * 1.19, 1.6, z + 0.36]], [0.015, 0.015], 6, chrome, true);
                     continue;
                 }
-                pb.box(s * 1.158, 1.86, z, 0.03, 0.78, 0.8, glassDark);
-                pb.box(s * 1.17, 2.12, z, 0.012, 0.22, 0.78, glassSky);
-                pb.box(s * 1.172, 1.48, z, 0.012, 0.025, 0.8, chrome);
+                const wz = (u, v) => [s * 1.158, lerp(1.47, 2.25, v), lerp(z - 0.39, z + 0.39, u)];
+                gridPatch(pb, wz, 4, 4, glassDark, () => [s, 0, 0]);
+                pb.box(s * 1.17, 1.47, z, 0.012, 0.025, 0.8, chrome);
             }
             // Vertical window pillars in body color
             for (let j = 0; j <= 8; j++)
                 pb.box(s * 1.166, 1.86, -3.84 + j * 0.96, 0.026, 0.86, 0.09, body);
         }
 
-        // Closed front & rear wall panels bridging body bands to roof
-        pb.box(0, 1.06, 4.24, 2.3, 0.84, 0.06, body);
-        pb.box(0, 2.52, 4.16, 2.28, 0.16, 0.12, body);
+        // Flush front shell (no roof top-hat steps): continuous panels around windshield and integrated destination band
+        pb.box(0, 0.86, 4.24, 2.3, 0.52, 0.08, body);
+        pb.box(0, 2.5, 4.24, 2.3, 0.34, 0.08, body);
+        pb.box(0, 2.68, 4.2, 2.32, 0.1, 0.14, roofCol);
         pb.box(0, 1.5, -4.22, 2.3, 1.52, 0.06, body);
         pb.box(0, 2.48, -4.2, 2.3, 0.5, 0.08, body);
 
-        // Raked front windshield with center post, two wipers and sun visor with bunting
-        const wsB = (u, v) => { const x = lerp(-1.04, 1.04, u); return [x, lerp(1.44, 2.48, v), lerp(4.31, 4.16, v) + 0.03 * (1 - (x / 1.05) ** 2)]; };
-        gridPatch(pb, wsB, 12, 4, glassDark, () => [0, 0.2, 1]);
-        const wsTopBand = (u, v) => { const x = lerp(-1.03, 1.03, u); return [x, lerp(2.2, 2.46, v), lerp(4.2, 4.165, v) + 0.03]; };
-        gridPatch(pb, wsTopBand, 12, 2, glassSky, () => [0, 0.2, 1]);
-        pb.tube([[0, 1.44, 4.33], [0, 2.48, 4.18]], [0.024, 0.024], 6, body, true);
-        pb.tube(Array.from({ length: 7 }, (_, k) => wsB(k / 6, 0)), Array(7).fill(0.02), 6, darkMetal, false);
+        // Curved glossy windshield set into chrome frame, integrated below destination band
+        const wsB = (u, v) => { const x = lerp(-1.04, 1.04, u); return [x, lerp(1.12, 2.32, v), lerp(4.31, 4.26, v) - 0.04 * (x / 1.05) * (x / 1.05)]; };
+        gridPatch(pb, wsB, 16, 6, (u, v) => colArr(v > 0.86 ? glassSky : glassDark), (u, v, p) => [p[0] * 0.3, 0.2, 1]);
+        pb.tube([[0, 1.12, 4.32], [0, 2.32, 4.27]], [0.016, 0.016], 6, chrome, true);
+        for (const s of [-1, 1]) pb.tube([[s * 1.05, 1.12, 4.26], [s * 1.05, 2.32, 4.22]], [0.022, 0.022], 8, chrome, true);
+        pb.tube(Array.from({ length: 9 }, (_, k) => wsB(k / 8, 0)), Array(9).fill(0.018), 6, chrome, false);
+        pb.tube(Array.from({ length: 9 }, (_, k) => wsB(k / 8, 1)), Array(9).fill(0.018), 6, chrome, false);
         for (const s of [-1, 1]) {
-            pb.tube([[s * 0.42, 1.46, 4.33], [s * 0.12, 1.95, 4.26]], [0.011, 0.011], 5, darkMetal, true);
-            pb.tube([[s * 0.02, 1.84, 4.29], [s * 0.24, 2.08, 4.25]], [0.013, 0.013], 5, darkMetal, true);
+            pb.tube([[s * 0.48, 1.14, 4.33], [s * 0.14, 1.62, 4.29]], [0.012, 0.012], 6, darkMetal, true);
+            pb.tube([[s * 0.48, 1.14, 4.34], [s * 0.8, 1.14, 4.28]], [0.01, 0.01], 5, chrome, true);
         }
-        // Sun visor above windshield
-        pb.box(0, 2.62, 4.28, 2.22, 0.06, 0.34, accent, 0, 0.18, 0);
-        pb.box(0, 2.57, 4.43, 2.2, 0.05, 0.03, stripe);
+        pb.box(0, 1.12, 4.29, 2.28, 0.055, 0.03, stripe);
+        pb.box(0, 2.32, 4.27, 2.28, 0.045, 0.03, accent);
+        // Slim sun visor under roof brow
+        pb.box(0, 2.7, 4.28, 2.26, 0.05, 0.28, accent, 0, 0.12, 0);
         // Festive bunting pennants hanging below visor
         const penCols = [0xf5c400, 0xe83b2e, 0x28a050, 0x2574d8, 0xffffff, 0xff7b1c];
         for (let k = 0; k < 11; k++) {
@@ -636,10 +681,10 @@ export function init(__ctx: any): void {
             pb.tri([x - 0.075, 2.54, 4.4], [x + 0.075, 2.54, 4.4], [x, 2.43, 4.4], penCols[k % penCols.length]);
         }
 
-        // Destination board with pixel lettering
-        pb.box(0, 2.72, 4.22, 1.94, 0.34, 0.06, darkMetal);
-        pb.box(0, 2.72, 4.255, 1.84, 0.27, 0.015, 0xf8cf1d);
-        pixelText(pb, destText, 0, 2.72, 4.27, 0.034, 0x1b1c1e);
+        // Destination board recessed cleanly inside front band
+        pb.box(0, 2.49, 4.285, 1.98, 0.27, 0.03, darkMetal);
+        pb.box(0, 2.49, 4.303, 1.88, 0.22, 0.012, 0xf8cf1d);
+        pixelText(pb, destText, 0, 2.49, 4.313, 0.031, 0x1b1c1e);
 
         // Front grille, chrome slats, quad headlights and heavy chrome bullbar bumper
         pb.box(0, 1.02, 4.275, 1.1, 0.42, 0.03, darkMetal);
@@ -656,8 +701,9 @@ export function init(__ctx: any): void {
         pb.box(0, 0.52, 4.38, 2.42, 0.22, 0.18, chrome);
         pb.tube([[-1.08, 0.62, 4.46], [-1.08, 1.22, 4.44], [-0.75, 1.34, 4.46], [0, 1.38, 4.48], [0.75, 1.34, 4.46], [1.08, 1.22, 4.44], [1.08, 0.62, 4.46]], Array(7).fill(0.03), 8, chrome, true);
         pb.tube([[-1.08, 0.82, 4.46], [0, 0.84, 4.49], [1.08, 0.82, 4.46]], [0.026, 0.026, 0.026], 8, chrome, true);
-        // Front yellow/white plate
-        pb.box(0, 0.52, 4.475, 0.46, 0.13, 0.012, 0xf4f1e6);
+        // Chrome grille surround + yellow Sri Lankan plate
+        pb.tube([[-0.56, 0.8, 4.29], [-0.56, 1.24, 4.29], [0.56, 1.24, 4.29], [0.56, 0.8, 4.29], [-0.56, 0.8, 4.29]], Array(5).fill(0.02), 8, chrome, false);
+        pb.box(0, 0.52, 4.475, 0.46, 0.13, 0.012, 0xf5d020);
         pb.box(0, 0.52, 4.483, 0.34, 0.03, 0.006, 0x222428);
 
         // Long double-arm wing mirrors
@@ -683,8 +729,10 @@ export function init(__ctx: any): void {
             // Luggage bundles and strapped bags sitting directly on crossbars
             const bags = [[0x7c4b2c, -0.48, -2.5, 0.82, 0.42, 1.25], [0x2c5c8f, 0.42, -2.3, 0.78, 0.4, 1.05], [0x667c34, -0.26, -0.95, 1.05, 0.45, 1.15], [0xc8bca0, 0.36, 0.65, 0.74, 0.4, 1.35], [0x9c3b30, -0.22, 2.05, 0.92, 0.36, 1.05]];
             for (const [c, bx, bz, sx, sy, sz] of bags) {
-                pb.box(bx, 2.91 + sy / 2, bz, sx, sy, sz, c);
-                pb.box(bx, 2.91 + sy / 2, bz, sx + 0.02, 0.03, 0.05, darkMetal);
+                pb.sphere(bx, 2.91 + sy * 0.52, bz, sx * 0.56, sy * 0.56, sz * 0.52, c, null, 10, 7);
+                pb.box(bx, 2.91 + sy * 0.52, bz, sx + 0.03, 0.035, 0.06, darkMetal);
+                pb.tube([[bx - sx * 0.3, 2.91, bz], [bx - sx * 0.3, 2.91 + sy, bz]], [0.014, 0.014], 5, darkMetal, false);
+                pb.tube([[bx + sx * 0.3, 2.91, bz], [bx + sx * 0.3, 2.91 + sy, bz]], [0.014, 0.014], 5, darkMetal, false);
             }
         } else {
             // Low roof hatch / AC pod on SLTB roof
@@ -1125,14 +1173,21 @@ float oSx(float z){ return oBx(z) + 42.0 + 8.0*sin(z*0.0043 + 0.8); }`)
             { x: bc.x, y: terr(bc.x, bc.z) + 75, z: bc.z, r: 55 },
         ], 9);
         window.__wrSnowVariety = { course: "snow", houseCount, poleCount, snowmanCount, iceCount, birdCount: birds.count, visualOnly: true };
+        const groundH = (gx, gz) => { try { const g = stage.ground(gx, gz, { h: 0, nx: 0, ny: 0, nz: 0, surf: 0, s: 0, d: 0 }); return g && Number.isFinite(g.h) ? g.h : terr(gx, gz); } catch { return terr(gx, gz); } };
+        const sarvaz = createSarvazExtras({ C, PB, stdMat, parentGroup: group, disposables, regMat, regGeo, stage, atOffset, frameAt, terr: groundH, scene });
+        window.__wrSarvazGfx = { setEnabled: (v) => sarvaz.setEnabled(v), isEnabled: () => sarvaz.isEnabled(), stats: () => sarvaz.stats() };
         return {
-            update(dt) { birds.update(dt || 0); },
+            update(dt, cam) {
+                birds.update(dt || 0);
+                sarvaz.update(dt || 0, cam);
+            },
             dispose() {
                 window.__wrSnowVariety = null;
+                window.__wrSarvazGfx = null;
                 group.removeFromParent();
                 for (const d of disposables) d.dispose && d.dispose();
             },
-            debug() { return Object.assign({}, window.__wrSnowVariety || {}); },
+            debug() { return Object.assign({}, window.__wrSnowVariety || {}, { sarvaz: sarvaz.stats() }); },
         };
     }
 
@@ -1874,14 +1929,14 @@ uniform float uTime;`)
             mkInst(stiltGeo, meshMat, stilts);
 
             const vDefs = [
-                { name: "tukYellow", geo: tukTukGeo(0xf7c400, 0x2465c4, 0x2b5ea7, 0x242629, 0xe8e2d0), weight: 14, cruise: [10.5, 13.5], mass: 380, segs: [[-0.62, 0.72], [0.65, 0.72]], h: 1.72 },
+                { name: "tukYellow", geo: tukTukGeo(0xd8a400, 0x2465c4, 0x2b5ea7, 0x242629, 0xe8e2d0), weight: 14, cruise: [10.5, 13.5], mass: 380, segs: [[-0.62, 0.72], [0.65, 0.72]], h: 1.72 },
                 { name: "tukBlue", geo: tukTukGeo(0x2465c4, 0xf5d020, 0xf2efe4, 0x1e2636, 0xd83a2a), weight: 11, cruise: [10.5, 13.5], mass: 380, segs: [[-0.62, 0.72], [0.65, 0.72]], h: 1.72 },
                 { name: "tukGreen", geo: tukTukGeo(0x2b9450, 0xf2e7c9, 0xd83a2a, 0x1f3326, null), weight: 11, cruise: [10.5, 13.5], mass: 380, segs: [[-0.62, 0.72], [0.65, 0.72]], h: 1.72 },
                 { name: "tukRed", geo: tukTukGeo(0xb92b35, 0xf5c400, 0x2f6b40, 0x2a1e22, 0x2b6cb0), weight: 10, cruise: [10.5, 13.5], mass: 380, segs: [[-0.62, 0.72], [0.65, 0.72]], h: 1.72 },
                 { name: "busExpressRed", geo: busGeo(0xd82320, 0xf8cc1a, 0x1d63c8, 0xf2e7ce, "GALLE", { rack: true }), weight: 7, cruise: [23, 29.5], mass: 5400, segs: [[-2.7, 1.15], [-0.9, 1.15], [0.9, 1.15], [2.7, 1.15]], h: 3.15, passer: true },
                 { name: "busExpressBlue", geo: busGeo(0x1648a8, 0xf5d020, 0xe12b25, 0xf4efe2, "COLOMBO", { rack: true }), weight: 6, cruise: [22.5, 28.5], mass: 5400, segs: [[-2.7, 1.15], [-0.9, 1.15], [0.9, 1.15], [2.7, 1.15]], h: 3.15, passer: true },
-                { name: "busExpressGreen", geo: busGeo(0x1e9448, 0xf7d13b, 0xe83b2e, 0xf4efe2, "GALLE", { rack: true }), weight: 5, cruise: [22, 28], mass: 5400, segs: [[-2.7, 1.15], [-0.9, 1.15], [0.9, 1.15], [2.7, 1.15]], h: 3.15, passer: true },
-                { name: "busExpressViolet", geo: busGeo(0x8e2a9b, 0xffd21f, 0x29b6d8, 0x2b2333, "GALLE", { rack: true }), weight: 4, cruise: [24, 30], mass: 5400, segs: [[-2.7, 1.15], [-0.9, 1.15], [0.9, 1.15], [2.7, 1.15]], h: 3.15, passer: true },
+                { name: "busExpressGreen", geo: busGeo(0x1e9448, 0xf7d13b, 0xe83b2e, 0xf4efe2, "KANDY", { rack: true }), weight: 5, cruise: [22, 28], mass: 5400, segs: [[-2.7, 1.15], [-0.9, 1.15], [0.9, 1.15], [2.7, 1.15]], h: 3.15, passer: true },
+                { name: "busExpressViolet", geo: busGeo(0x8e2a9b, 0xffd21f, 0x29b6d8, 0x2b2333, "MATARA", { rack: true }), weight: 4, cruise: [24, 30], mass: 5400, segs: [[-2.7, 1.15], [-0.9, 1.15], [0.9, 1.15], [2.7, 1.15]], h: 3.15, passer: true },
                 { name: "busSLTBRed", geo: busGeo(0xc91f1f, 0xf2ecdc, 0xf5c400, 0xf4efe6, "COLOMBO", { sltb: true }), weight: 4, cruise: [19, 24], mass: 5600, segs: [[-2.7, 1.15], [-0.9, 1.15], [0.9, 1.15], [2.7, 1.15]], h: 3.05, passer: true },
                 { name: "carWhite", geo: carGeo(0xf1f2f4), weight: 7, cruise: [17, 22], mass: 1250, segs: [[-0.9, 0.86], [0.9, 0.86]], h: 1.5, passer: true },
                 { name: "carSilver", geo: carGeo(0xa9b2ba), weight: 6, cruise: [17, 22], mass: 1250, segs: [[-0.9, 0.86], [0.9, 0.86]], h: 1.5, passer: true },
@@ -1890,7 +1945,18 @@ uniform float uTime;`)
                 { name: "vanWhite", geo: vanGeo(0xf3f2ec), weight: 6, cruise: [15, 19], mass: 1650, segs: [[-1.3, 0.94], [0, 0.94], [1.3, 0.94]], h: 2.0, passer: false },
                 { name: "lorry", geo: lorryGeo(0xe06b24), weight: 3, cruise: [11, 13.5], mass: 6000, segs: [[-2.1, 1.12], [0, 1.12], [2.1, 1.12]], h: 2.85, passer: false },
             ];
-            const vMat = regMat(stdMat({ vertexColors: true, roughness: 0.42, metalness: 0.16 }, "trafficSL"));
+            const chromeHexes = [0xc4cad1, 0xc8cfd6, 0x8b939d, 0xd4dde3, 0x6e7680];
+            const glassHexes = [0x244455, 0x3a657d, 0x162c3a, 0x3b657e, 0x223540, 0x1e2c36];
+            const lampHexes = [0xfff3c8, 0xfff4cc, 0xf59a18, 0xd92418];
+            const keySet = (arr) => new Set(arr.map((h) => { const c = colArr(h); return c[0].toFixed(3) + ',' + c[1].toFixed(3) + ',' + c[2].toFixed(3); }));
+            const chromeSet = keySet(chromeHexes), glassSet = keySet(glassHexes), lampSet = keySet(lampHexes);
+            const vMatBody = regMat(physMat({ vertexColors: true, roughness: 0.72, metalness: 0.0, clearcoat: 0.0, specularIntensity: 0.14, envMapIntensity: 0.3 }, "trafficSLBodyCC"));
+            const vMatChrome = regMat(stdMat({ vertexColors: true, roughness: 0.2, metalness: 0.86, envMapIntensity: 0.65 }, "trafficSLChrome"));
+            const vMatGlass = regMat(physMat({ vertexColors: true, roughness: 0.2, metalness: 0.08, clearcoat: 0.6, clearcoatRoughness: 0.08, specularIntensity: 0.7, envMapIntensity: 1.0 }, "trafficSLGlassCC"));
+            const vMatLamp = regMat(stdMat({ vertexColors: true, roughness: 0.22, metalness: 0.1 }, "trafficSLLamp", (sh) => {
+                sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * 2.6;\n#include <opaque_fragment>');
+            }));
+            window.__wrTrafficMatStats = { buckets: 4, instancesMeshes: 0 };
             const totalW = vDefs.reduce((a, b) => a + b.weight, 0);
             const rngT = C.va(2026), minS = 35, maxS = stage.n - 35, span = maxS - minS, N = 152;
             for (let i = 0; i < N; i++) {
@@ -1931,17 +1997,24 @@ uniform float uTime;`)
                 const list = vehicles.filter((v) => v.def === def);
                 if (!list.length)
                     continue;
-                const geo = regGeo(def.geo), im = new C.Zn(geo, vMat, list.length);
-                im.castShadow = true;
-                im.receiveShadow = true;
-                im.frustumCulled = false;
-                im.instanceMatrix.setUsage(C.Si);
-                list.forEach((v, idx) => { v.slot = idx; v.im = im; });
-                im.count = list.length;
-                im.instanceMatrix.needsUpdate = true;
-                group.add(im);
-                disposables.push(im);
-                imByDef.set(def, im);
+                const parts = splitVehicleGeo(def.geo, chromeSet, glassSet, lampSet);
+                const mats = [vMatBody, vMatChrome, vMatGlass, vMatLamp], ims = [];
+                parts.forEach((g, pi) => {
+                    if (!g) return;
+                    regGeo(g);
+                    const im = new C.Zn(g, mats[pi], list.length);
+                    im.castShadow = pi !== 2;
+                    im.receiveShadow = true;
+                    im.frustumCulled = false;
+                    im.instanceMatrix.setUsage(C.Si);
+                    im.count = list.length;
+                    group.add(im);
+                    disposables.push(im);
+                    ims.push(im);
+                    window.__wrTrafficMatStats.instancesMeshes++;
+                });
+                list.forEach((v, idx) => { v.slot = idx; v.im = ims[0]; v.ims = ims; });
+                imByDef.set(def, ims[0]);
             }
             trafficCount = vehicles.length;
 
@@ -2052,8 +2125,8 @@ uniform float uTime;`)
                     q.setFromEuler(eul);
                     pv.set(v.x, v.y, v.z);
                     m4.compose(pv, q, sv);
-                    v.im.setMatrixAt(v.slot, m4);
-                    dirtySet.add(v.im);
+                    if (v.ims) for (const im of v.ims) { im.setMatrixAt(v.slot, m4); dirtySet.add(im); }
+                    else { v.im.setMatrixAt(v.slot, m4); dirtySet.add(v.im); }
                     const sy = Math.sin(v.yaw), cy = Math.cos(v.yaw);
                     for (const s of v.solids) {
                         s.x = v.x + sy * s.off;

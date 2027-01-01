@@ -519,6 +519,9 @@ ${s
   lay(2, w * a * grass, wp.xz, .9, far, nf.g); lay(3, w * a * (1. - grass) * (1. - lit), wp.xz, 1., far, nf.b); lay(4, w * a * (1. - grass) * lit, wp.xz, 1., far, nf.g); layRock(5, w * rock, wp, N, 1.1, far); lay(7, w * wetB, wp.xz, .8, far, nf.b);`}
 }`;
 function fx(s, t, e, i) {
+    const snowPro = !!t && !(typeof location !== "undefined" && new URLSearchParams(location.hash.slice(1)).has("fresh"));
+    if (snowPro)
+        s.uSarvazOn = __ctx.Ge.uSarvazSnow || (__ctx.Ge.uSarvazSnow = { value: 1 });
     let n = new __ctx.rn({ color: 16777215, roughness: 1, metalness: 0 });
     return ((n.name = i ? "road" : "land"),
         (n.envMapIntensity = 1),
@@ -537,7 +540,7 @@ uniform sampler2D uH; uniform vec4 uHp; varying vec3 vNw;`)
                         .replace("#include <beginnormal_vertex>", "vec3 objectNormal = vec3(0., 1., 0.);")),
                 (r.fragmentShader = r.fragmentShader
                     .replace("#include <common>", `#include <common>
-${i ? "varying vec4 vRoad; varying vec3 vKind; varying vec3 vNw;" : "varying vec3 vNw;"} vec3 gN; float gRo, gAO, gWet;`)
+${i ? "varying vec4 vRoad; varying vec3 vKind; varying vec3 vNw;" : "varying vec3 vNw;"} vec3 gN; float gRo, gAO, gWet; ${snowPro ? "uniform float uSarvazOn;" : ""}`)
                     .replace("#include <map_pars_fragment>", "")
                     .replace("void main() {", gT(t, e) +
                     `
@@ -560,9 +563,10 @@ void main() {`)
             puddle = on * smoothstep(.55, .72, nz.b * .55 + nf.r * .3 + rut * .22 - loose * .2) * uWetAll; gWet = clamp(max(uWetAll * .85, wet * 1.2), 0., 1.);`}`
                     : "N = vec3(ct.r * 2. - 1.004, 0., ct.g * 2. - 1.004); N.y = sqrt(max(.02, 1. - dot(N.xz, N.xz))); natureGround(wp, N, ct.b * 51., ct.a, cn.r, far, nz, nf, 1.); float pol = 0.; gWet = uWetAll * .6;"}
           sC /= sW; sN /= sW; sR /= sW; sH /= sW;
-          sN *= 1. - .55 * smoothstep(60., 260., dist); ${t ? "sR = mix(sR, .42, pol * .8); sC *= mix(1., .90, pol); sN *= mix(1., .55, pol);" : "sC *= mix(vec3(1.), vec3(.80, .79, .78), pol); sN *= mix(1., .6, pol);"}
+          sN *= 1. - .55 * smoothstep(60., 260., dist); ${t ? (snowPro && i ? "if (uSarvazOn < 0.5) { sR = mix(sR, .42, pol * .8); sC *= mix(1., .90, pol); sN *= mix(1., .55, pol); } else { sR = mix(sR, .36, pol * .85); sC *= mix(1., .92, pol); sN *= mix(1., .65, pol); float iceRut = on * exp(-pow((ad - .79) / .26, 2.)) * (.7 + .3 * nf.r) * (1. - edge); sR = mix(sR, .05, iceRut * .92); sC = mix(sC, sC * vec3(.78, .92, 1.08), iceRut * .85); float sastR = sin(dot(wp.xz, vec2(2.4, 1.3)) + nz.g * 7.); sN += vec2(.12, .08) * sastR * (1. - on) * (1. - far * .5); }" : "sR = mix(sR, .42, pol * .8); sC *= mix(1., .90, pol); sN *= mix(1., .55, pol);") : "sC *= mix(vec3(1.), vec3(.80, .79, .78), pol); sN *= mix(1., .6, pol);"}
           float mac = texture2D(uNoise, wp.xz / 310.).r * .6 + nz.g * .4; sC *= ${t ? "mix(.94, 1.05, mac)" : "mix(vec3(.74, .76, .74), vec3(1.26, 1.2, 1.14), mac)"};
           ${t ? "" : "float dk = gWet * (1. - .35 * sH); sC *= mix(1., .52, dk); sR = mix(sR, .46 + .3 * sH, gWet * .8); puddle *= smoothstep(.62, .30, sH); sR = mix(sR, .05, puddle); sC *= mix(1., .55, puddle); sN *= 1. - puddle * .97;"}
+          ${snowPro && !i ? "if (uSarvazOn > 0.5) { float sas = sin(dot(wp.xz, vec2(2.1, 1.2)) + nz.b * 6.) * .6 + sin(dot(wp.xz, vec2(-1.3, 2.6)) + nf.g * 7.) * .4; sN += vec2(sas * .42, sas * .3) * (1. - far * .35); sC *= mix(vec3(.91, .95, 1.04), vec3(1.05, 1.03, 1.0), .5 + .5 * sas); }" : ""}
           gRo = sR; gAO = mix(1., .45 + .75 * sH, .55 * (1. - .6 * far)); gAO = min(gAO, 1.); gN = normalize(vec3(N.x + sN.x, N.y, N.z + sN.y)); diffuseColor.rgb = sC; }`)
                     .replace("#include <roughnessmap_fragment>", "float roughnessFactor = gRo;")
                     .replace("#include <normal_fragment_begin>", "float faceDirection = 1.; vec3 normal = normalize((viewMatrix * vec4(gN, 0.)).xyz); vec3 nonPerturbedNormal = normal;")
@@ -572,11 +576,11 @@ void main() {`)
                     .replace("#include <opaque_fragment>", t
                     ? `{ // snow crystals that catch the sun, and light that comes back out of the snow
           vec3 wp = vFogW, V = normalize(uCam - wp); float dist = length(uCam - wp); vec2 c = floor(wp.xz * 55.); vec3 h = fract(sin(vec3(dot(c, vec2(127.1, 311.7)), dot(c, vec2(269.5, 183.3)), dot(c, vec2(419.2, 371.9)))) * 43758.5453); vec3 fn = normalize(vec3(h.x - .5, .55 + h.z * .5, h.y - .5)); float gl = pow(max(dot(fn, normalize(V + uSunDir)), 0.), 420.) * smoothstep(34., 6., dist) * step(.5, h.z);
-          outgoingLight += reflectedLight.directDiffuse * gl * 16.; }
+          outgoingLight += reflectedLight.directDiffuse * gl * 16.; ${snowPro ? "if (uSarvazOn > 0.5) { float fwdS = pow(max(dot(-V, uSunDir), 0.), 4.); outgoingLight += sC * (vec3(.30, .44, .72) * .03 + vec3(1., .92, .8) * fwdS * .14); }" : ""} }
 #include <opaque_fragment>`
                     : "#include <opaque_fragment>")));
         }),
-        (n.customProgramCacheKey = () => "ground" + t + i + (e.key ? "-" + e.key : "")),
+        (n.customProgramCacheKey = () => "ground" + t + i + (e.key ? "-" + e.key : "") + (snowPro ? "-sar2" : "")),
         dn(n));
 }
 var Zs = 64;
