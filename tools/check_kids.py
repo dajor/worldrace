@@ -83,6 +83,48 @@ def main():
           return { applied: window.__wrKidsGfx.isApplied(), unlinked, ao: r.g.post.settings.ao, dof: r.g.post.settings.dof, filter: document.getElementById('view').style.filter };
         }""")
         check('kids_comic_graphics_active_no_shader_errors', gfx['applied'] and gfx['unlinked'] == 0 and gfx['ao'] == 0 and gfx['filter'] != '', gfx)
+
+        # Comic toggle A/B visual difference on the exact same camera pose + props/coins untouched
+        from PIL import Image
+        import numpy as np
+
+        pg.evaluate("""() => {
+          const r = window.rally, st = r.flow.stage, sFix = (st.startS || 0) + 52;
+          window.__comicTestS = sFix;
+          const v = r.g.actor.v;
+          v.reset(sFix, 0); v.hold = true; r.input.held.clear();
+          for (let i = 0; i < 30; i++) r.g.frame(1/60, 'move');
+          window.__wrKidsGfx.enable();
+        }""")
+        pg.wait_for_timeout(800)
+        pg.evaluate("() => { const v = window.rally.g.actor.v; v.reset(window.__comicTestS, 0); v.hold = true; for (let i = 0; i < 20; i++) window.rally.g.frame(1/60, 'move'); }")
+        pg.wait_for_timeout(250)
+        on_state = pg.evaluate("() => ({ style: window.__wrKidsGfx.isStyleApplied(), props: window.__wrKidsGfx.debugObjects().length, coins: window.__wrKidsGfx.getStats().coins, s: window.rally.g.actor.s })")
+        pg.screenshot(path=str(out / 'comic_ab_on.png'))
+
+        # Toggle via real Kids menu button (proves button wiring, not just API)
+        pg.click('#wrKidsHud [data-k="menu"]')
+        pg.wait_for_selector('#wrKidsMenu.on', timeout=10000)
+        pg.click('#kmToggleGfx')
+        pg.click('#kmCloseMenuBtn')
+        pg.wait_for_timeout(1000)
+        pg.evaluate("() => { const v = window.rally.g.actor.v; v.reset(window.__comicTestS, 0); v.hold = true; window.rally.input.held.clear(); for (let i = 0; i < 20; i++) window.rally.g.frame(1/60, 'move'); }")
+        pg.wait_for_timeout(250)
+        off_state = pg.evaluate("() => ({ style: window.__wrKidsGfx.isStyleApplied(), enabled: window.__wrKidsGfx.isEnabled(), appliedProps: window.__wrKidsGfx.isApplied(), props: window.__wrKidsGfx.debugObjects().length, coins: window.__wrKidsGfx.getStats().coins, filter: document.getElementById('view').style.filter, s: window.rally.g.actor.s })")
+        pg.screenshot(path=str(out / 'comic_ab_off.png'))
+
+        im_on = np.asarray(Image.open(out / 'comic_ab_on.png').convert('RGB'), dtype=np.int16)
+        im_off = np.asarray(Image.open(out / 'comic_ab_off.png').convert('RGB'), dtype=np.int16)
+        diff = np.abs(im_on - im_off)
+        mean_diff = float(diff.mean())
+        pct_big = float((diff.max(axis=2) > 40).mean() * 100)
+        Image.fromarray(np.clip(diff.max(axis=2) * 3, 0, 255).astype('uint8')).save(out / 'comic_ab_diff.png')
+        diff_info = {'meanDiff': round(mean_diff, 2), 'pctPixelsDiffGt40': round(pct_big, 1), 'on': on_state, 'off': off_state}
+        check('comic_toggle_off_keeps_items_and_coins', on_state['style'] is True and off_state['style'] is False and off_state['enabled'] is False and off_state['appliedProps'] is True and on_state['props'] == off_state['props'] and off_state['props'] > 10 and on_state['coins'] == off_state['coins'] and off_state['filter'] == '', diff_info)
+        check('comic_toggle_produces_strong_visible_pixel_difference', mean_diff >= 10 and pct_big >= 15 and abs(on_state['s'] - off_state['s']) < 2.0, diff_info)
+
+        pg.evaluate("() => { window.__wrKidsGfx.enable(); window.rally.g.actor.v.hold = false; }")
+        pg.wait_for_timeout(400)
         # Mario-Kart elements: item box gives turbo, coin increments counter, exact cleanup
         mb = pg.evaluate("""async () => {
           const item = window.__wrKidsGfx.debugTargets().item, v = window.rally.g.actor.v;

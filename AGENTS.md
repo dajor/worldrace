@@ -52,7 +52,7 @@ Passkeys (`rpID`) are domain-specific – a passkey registered on one domain onl
 - `src/ui/` – World Race extensions:
   - `authGate.ts` – Login/Register first screen at startup (`window.__wrAuthGate`; skipped for `#drive=` and `fresh`).
   - `kidsMode.ts` – Mode Chooser + Kids menu + Kids helpers.
-  - `kidsGraphics.ts` – toy shading, item boxes, coins, turbo, clouds, rainbow gates.
+  - `kidsGraphics.ts` – **Comic-Cel-Look** (4 anti-aliased log-luminance bands via `onBeforeCompile` + `fwidth`, cool shadow tint, rim highlight, punchy saturation) plus item boxes, coins, turbo, clouds, rainbow gates. The `Comic-Look` toggle (`#kmToggleGfx` / `__wrKidsGfx.enable|disable`) switches **only the style** (`applyStyle`/`clearStyle`); props and coin counts stay intact (`isApplied` = props built, `isStyleApplied` = cel style active). `apply` sets `applied = true` only after props actually build so early calls before textures load retry cleanly. Tested by a pixel-diff A/B check in `tools/check_kids.py` (≥ 15% pixels diff > 40).
   - `touchControls.ts` – multi-touch steering/gas/brake, measured non-overlapping clusters, manual `+`/`−` buttons, repair, restart, gearbox toggle, fullscreen, VisualViewport anchoring.
   - `cloudSocial.ts` – auth API wrapper, account/leaderboard modals (`window.__wrCloud`), start social card.
   - `i18nVoice.ts` – language selection, UI dictionary, TTS voice selection/style/radio queue (`window.__wrLang`).

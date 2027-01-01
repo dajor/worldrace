@@ -12,6 +12,7 @@ export function installKidsGraphics(rally: any): any {
   let rootGroup: any = null;
   let patchedMats: Array<{ m: any; obc: any; ck: any; rough: any }> = [];
   let colorSaves: Array<{ m: any; col: any }> = [];
+  let styleApplied = false;
   let addedObjects: any[] = [];
   let disposableGeos: any[] = [];
   let disposableMats: any[] = [];
@@ -33,12 +34,27 @@ export function installKidsGraphics(rally: any): any {
   let audioCtx: any = null;
   let boostBadge: HTMLElement | null = null;
 
-  // Bright glossy toy shading: smooth lighting, lifted shadows, richer saturation (no posterize speckle)
+  // Bold Mario-Kart-like cel shading: 4 anti-aliased log-luminance bands, saturated hues, cool shadow tint, crisp rim
   const TOY_CHUNK = `
   {
-    float lumW = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
-    outgoingLight = max(outgoingLight, diffuseColor.rgb * 0.58);
-    outgoingLight = max(mix(vec3(lumW), outgoingLight, 1.18), vec3(0.0));
+    float lum = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
+    float l = log2(1.0 + max(lum, 0.0));
+    float fw = max(fwidth(l) * 0.65, 0.012);
+    float b1 = smoothstep(0.42 - fw, 0.42 + fw, l);
+    float b2 = smoothstep(1.25 - fw, 1.25 + fw, l);
+    float b3 = smoothstep(2.35 - fw, 2.35 + fw, l);
+    float targetLum = mix(0.30, 0.78, b1);
+    targetLum = mix(targetLum, 1.85, b2);
+    targetLum = mix(targetLum, 3.8, b3);
+    float scale = clamp(targetLum / max(lum, 0.025), 0.42, 3.0);
+    vec3 cel = max(outgoingLight, vec3(0.0)) * scale;
+    float cg = dot(cel, vec3(0.2126, 0.7152, 0.0722));
+    cel = max(mix(vec3(cg), cel, 1.22), vec3(0.0));
+    cel = mix(cel * vec3(0.88, 0.94, 1.16) + vec3(0.02, 0.03, 0.065), cel, b1);
+    vec3 vDir = normalize(vViewPosition);
+    float rim = 1.0 - max(dot(normalize(normal), vDir), 0.0);
+    cel += max(diffuseColor.rgb, vec3(0.04)) * smoothstep(0.70, 0.93, rim) * 0.48;
+    outgoingLight = cel;
   }
   `;
 
@@ -57,9 +73,9 @@ export function installKidsGraphics(rally: any): any {
     };
     m.customProgramCacheKey = function () {
       const base = typeof origCK === 'function' ? origCK.call(this) : '';
-      return 'wrKidsToy1|' + String(base);
+      return 'wrKidsCel2|' + String(base);
     };
-    if (typeof m.roughness === 'number') m.roughness = Math.min(m.roughness, 0.34);
+    if (typeof m.roughness === 'number') m.roughness = Math.min(m.roughness, 0.26);
     m.needsUpdate = true;
     patchedMats.push({ m, obc: origOBC, ck: origCK, rough: origRough });
   }
@@ -188,7 +204,7 @@ export function installKidsGraphics(rally: any): any {
     appliedStageRef = worldNow && worldNow.stage;
     appliedStageId = (rally.flow && rally.flow.stage && rally.flow.stage.id) || (worldNow && worldNow.stage && worldNow.stage.id) || null;
     rootGroup = null;
-    applied = true;
+    applied = false;
 
     const stdMats = new Set();
     let BufferGeo = null, BufAttr = null, BasicCtor = null, StdCtor = null, TexCtor = null, InstCtor = null, SphereGeo = null, MeshCtor = null;
@@ -227,36 +243,10 @@ export function installKidsGraphics(rally: any): any {
       addedObjects.push(rootGroup);
     }
 
-    for (const m of stdMats) {
-      patchMaterial(m);
-      if (m.color && m.color.clone) {
-        colorSaves.push({ m, col: m.color.clone() });
-        try {
-          const hsl = {};
-          m.color.getHSL(hsl);
-          m.color.setHSL(hsl.h, Math.min(1, hsl.s * 1.15 + 0.03), Math.min(0.88, hsl.l * 1.05 + 0.02));
-        } catch {}
-      }
-    }
-
-    // Post settings: clean, bright, toy-like with a touch of bloom for items
-    const post = rally.g && rally.g.post;
-    if (post && post.settings) {
-      savedPost = {};
-      const setP = (k, v) => { if (k in post.settings) { savedPost[k] = post.settings[k]; post.settings[k] = v; } };
-      setP('motionBlur', 0); setP('dof', false); setP('grain', 0); setP('ao', 0);
-      setP('vignette', 0); setP('sharpen', 0); setP('lens', 0); setP('flare', 0);
-      setP('bloom', 0.3);
-    }
-    const view = document.getElementById('view');
-    if (view) {
-      savedFilter = view.style.filter || '';
-      view.style.filter = 'saturate(1.25) contrast(1.06) brightness(1.04)';
-    }
-
     ensureBadges();
     coinCount = 0; turboCount = 0; boostT = 0;
     updateCoinHud();
+    if (enabled) applyStyle(scene);
 
     const st = rally.flow && rally.flow.stage;
     if (!st || !BufferGeo || !BufAttr || !MeshCtor || !StdCtor || !BasicCtor || !TexCtor) return;
@@ -422,6 +412,7 @@ export function installKidsGraphics(rally: any): any {
       c.mesh = m;
     }
 
+    applied = true;
     lastT = performance.now();
     const loop = (t: number) => {
       rafId = requestAnimationFrame(loop);
@@ -523,7 +514,77 @@ export function installKidsGraphics(rally: any): any {
     return document.getElementById('wrKidsMenu') && document.getElementById('wrKidsMenu').classList.contains('on');
   }
 
+  function applyStyle(scene: any) {
+    if (styleApplied || !enabled) return;
+    scene = scene || (rally.theatre && rally.theatre.world && rally.theatre.world.scene);
+    if (!scene) return;
+    const stdMats = new Set();
+    scene.traverse((o: any) => {
+      if (!o.isMesh) return;
+      const ml = Array.isArray(o.material) ? o.material : [o.material];
+      for (const m of ml) {
+        if (!m) continue;
+        if ((m.isMeshStandardMaterial || m.isMeshPhysicalMaterial) && !(m.transparent && m.opacity < 0.95)) stdMats.add(m);
+      }
+    });
+    for (const m of stdMats) {
+      patchMaterial(m);
+      if (m.color && m.color.clone) {
+        colorSaves.push({ m, col: m.color.clone() });
+        try {
+          const hsl = {};
+          m.color.getHSL(hsl);
+          m.color.setHSL(hsl.h, Math.min(1, hsl.s * 1.18 + 0.03), Math.min(0.9, hsl.l * 1.04 + 0.02));
+        } catch {}
+      }
+    }
+    const post = rally.g && rally.g.post;
+    if (post && post.settings) {
+      savedPost = {};
+      const setP = (k, v) => { if (k in post.settings) { savedPost[k] = post.settings[k]; post.settings[k] = v; } };
+      setP('motionBlur', 0); setP('dof', false); setP('grain', 0); setP('ao', 0);
+      setP('vignette', 0); setP('sharpen', 1.2); setP('lens', 0); setP('flare', 0);
+      setP('bloom', 0.35);
+    }
+    const view = document.getElementById('view');
+    if (view) {
+      savedFilter = view.style.filter || '';
+      view.style.filter = 'saturate(1.16) contrast(1.11) brightness(1.02)';
+    }
+    styleApplied = true;
+    try { rally.paint && rally.paint(); } catch {}
+  }
+
+  function clearStyle() {
+    if (!styleApplied && !patchedMats.length) return;
+    for (const p of patchedMats) {
+      try {
+        p.m.onBeforeCompile = p.obc;
+        p.m.customProgramCacheKey = p.ck;
+        p.m.roughness = p.rough;
+        p.m.needsUpdate = true;
+      } catch {}
+    }
+    patchedMats = [];
+    for (const cs of colorSaves) {
+      try { cs.m.color.copy(cs.col); } catch {}
+    }
+    colorSaves = [];
+    if (savedPost && rally.g && rally.g.post && rally.g.post.settings) {
+      for (const k of Object.keys(savedPost)) rally.g.post.settings[k] = savedPost[k];
+    }
+    savedPost = null;
+    const view = document.getElementById('view');
+    if (view && savedFilter !== null) {
+      view.style.filter = savedFilter;
+      savedFilter = null;
+    }
+    styleApplied = false;
+    try { rally.paint && rally.paint(); } catch {}
+  }
+
   function cleanup(repaint = true) {
+    clearStyle();
     if (rafId) {
       cancelAnimationFrame(rafId);
       rafId = 0;
@@ -553,32 +614,6 @@ export function installKidsGraphics(rally: any): any {
     }
     disposableTex = [];
 
-    for (const p of patchedMats) {
-      try {
-        p.m.onBeforeCompile = p.obc;
-        p.m.customProgramCacheKey = p.ck;
-        p.m.roughness = p.rough;
-        p.m.needsUpdate = true;
-      } catch {}
-    }
-    patchedMats = [];
-
-    for (const cs of colorSaves) {
-      try { cs.m.color.copy(cs.col); } catch {}
-    }
-    colorSaves = [];
-
-    if (savedPost && rally.g && rally.g.post && rally.g.post.settings) {
-      for (const k of Object.keys(savedPost)) rally.g.post.settings[k] = savedPost[k];
-      savedPost = null;
-    }
-
-    const view = document.getElementById('view');
-    if (view && savedFilter !== null) {
-      view.style.filter = savedFilter;
-      savedFilter = null;
-    }
-
     if (applied && repaint) {
       try { rally.paint && rally.paint(); } catch {}
     }
@@ -589,25 +624,26 @@ export function installKidsGraphics(rally: any): any {
     appliedStageId = null;
   }
 
-  function isWanted() {
+  function kidsActive() {
     const k = (window as any).__wrKids;
-    return enabled && k && k.isActive();
+    return !!(k && k.isActive());
   }
 
   setInterval(() => {
     try {
-      const want = !!isWanted();
-      const scene = rally.theatre && rally.theatre.world && rally.theatre.world.scene;
-      const currentUuid = scene ? scene.uuid : null;
-      if (!want) {
-        if (applied) cleanup(true);
+      if (!kidsActive()) {
+        if (applied || styleApplied) cleanup(true);
         return;
       }
+      const scene = rally.theatre && rally.theatre.world && rally.theatre.world.scene;
+      const currentUuid = scene ? scene.uuid : null;
       if (!scene || !currentUuid) return;
       const wNow = rally.theatre && rally.theatre.world;
       const stNow = wNow && wNow.stage;
       const sidNow = (rally.flow && rally.flow.stage && rally.flow.stage.id) || (stNow && stNow.id) || null;
       if (!applied || appliedSceneUuid !== currentUuid || appliedWorldRef !== wNow || appliedStageRef !== stNow || appliedStageId !== sidNow) apply(scene);
+      else if (enabled && !styleApplied) applyStyle(scene);
+      else if (!enabled && styleApplied) clearStyle();
     } catch (e) {
       console.warn('Kids graphics update skipped:', e && e.message);
     }
@@ -616,6 +652,7 @@ export function installKidsGraphics(rally: any): any {
   const api = {
     isEnabled: () => enabled,
     isApplied: () => applied,
+    isStyleApplied: () => styleApplied,
     getBoost: () => boostT,
     getStats: () => ({ coins: coinCount, turbos: turboCount, boostT: +boostT.toFixed(2) }),
     debugObjects: () => addedObjects,
@@ -624,18 +661,25 @@ export function installKidsGraphics(rally: any): any {
     enable() {
       enabled = true;
       try { localStorage.setItem(STORE_KEY, 'on'); } catch {}
+      if (kidsActive()) {
+        const scene = rally.theatre && rally.theatre.world && rally.theatre.world.scene;
+        if (!applied && scene) apply(scene);
+        else applyStyle(scene);
+      }
     },
     disable() {
       enabled = false;
       try { localStorage.setItem(STORE_KEY, 'off'); } catch {}
-      cleanup(true);
+      clearStyle();
     },
     reapply() {
-      const k = (window as any).__wrKids;
-      if (k && k.isActive()) {
-        cleanup(false);
+      if (kidsActive()) {
         const scene = rally.theatre && rally.theatre.world && rally.theatre.world.scene;
-        if (scene) apply(scene);
+        if (!applied && scene) apply(scene);
+        else if (enabled) applyStyle(scene);
+        else clearStyle();
+      } else if (applied || styleApplied) {
+        cleanup(true);
       }
     },
   };
