@@ -473,6 +473,8 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
   setInterval(() => tickRecovery(0.25), 250);
 
   function syncKidsVisibility() {
+    kids.menuOpen = menu.classList.contains('on');
+    kids.chooserOpen = chooser.classList.contains('on');
     document.body.classList.toggle('wr-kids-active', kids.active);
     const onHud = kids.active && rally.ui && rally.ui.screen === 'hud' && !kids.menuOpen && !chooser.classList.contains('on') && !resultOverlay.classList.contains('on');
     hudBar.classList.toggle('on', onHud);
@@ -806,7 +808,7 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
     ['hud (Kids)', 'Ziel erreicht (results)', 'Kids-Ergebnis (#wrKidsResult) + automatischer Leaderboard-Upload (mode=kids)'],
     ['results (Kids)', 'Nochmal fahren (#krAgain)', 'hud (gleiche Kids-Strecke)'],
     ['results (Kids)', 'Anderes Level wählen (#krOther)', 'kidsMenu (OHNE native leave/select!)'],
-    ['results (Kids)', 'Zu World Race (normal) (#krClassic)', 'classicMenu (kids.active=false, rally.page(menu))'],
+    ['results (Kids)', 'Spielart wählen (#krClassic)', 'chooser (kids.active bleibt true; #mcBackKids -> kidsMenu, explizites #mcPickClassic -> classicMenu)'],
     ['results (Classic)', 'Trophäe: Bestenliste öffnen', 'boardModal (Kurs & Modus vorgewählt)'],
     ['results (Classic)', 'Nächste Strecke / Wiederholen (nativ)', 'classicSelect / briefing (Classic)'],
     ['classicMenu', 'Einzelrennen', 'classicSelect'],

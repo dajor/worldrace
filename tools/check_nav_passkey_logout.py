@@ -240,6 +240,25 @@ def main():
         })""")
         check('kids_logout_opens_authgate_then_returns_to_kids', km_hidden_in_auth and back_kids['kidsActive'] and back_kids['kidsMenuOn'], {'hidden': km_hidden_in_auth, **back_kids})
 
+        # Kids result link graph: modal buttons return to Kids result, Nochmal fahren restarts Kids run
+        pg.evaluate("async () => { await window.__wrKids.startKidsLevel('forest'); }")
+        pg.wait_for_function("() => window.rally.ui.screen === 'hud' && window.__wrKids.isActive()", timeout=120000)
+        pg.evaluate("() => { const r = window.rally; r.noIntro = true; for (let i=0;i<120;i++) r.g.frame(1/60,'move'); r.toFinish(90); }")
+        pg.wait_for_function("() => window.rally.ui.screen === 'results' && document.getElementById('wrKidsResult').classList.contains('on')", timeout=60000)
+        pg.click('#krAccountBtn')
+        pg.wait_for_selector('#wrModalRoot.on', timeout=15000)
+        pg.click('#wrModalClose')
+        pg.wait_for_function("() => !document.getElementById('wrModalRoot').classList.contains('on') && document.getElementById('wrKidsResult').classList.contains('on') && window.__wrKids.isActive()", timeout=10000)
+        check('kids_result_account_modal_close_returns_to_kids_result', True)
+        pg.click('#krBoardBtn')
+        pg.wait_for_selector('#wrModalRoot.on', timeout=15000)
+        pg.click('#wrModalClose')
+        pg.wait_for_function("() => !document.getElementById('wrModalRoot').classList.contains('on') && document.getElementById('wrKidsResult').classList.contains('on') && window.__wrKids.isActive()", timeout=10000)
+        check('kids_result_board_modal_close_returns_to_kids_result', True)
+        pg.click('#krAgain')
+        pg.wait_for_function("() => window.rally.ui.screen === 'hud' && window.__wrKids.isActive() && !document.getElementById('wrKidsResult').classList.contains('on')", timeout=120000)
+        check('kids_result_krAgain_starts_new_kids_run', True)
+
         # Switch to Classic -> native menu with Einzelrennen works normally outside Kids
         pg.set_viewport_size({'width': 1280, 'height': 800})
         pg.evaluate("() => window.__wrKids.setMode('classic')")
