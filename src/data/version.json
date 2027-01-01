@@ -1,6 +1,21 @@
 {
-  "version": "1.8.0",
+  "version": "1.9.0",
   "history": [
+    {
+      "version": "1.9.0",
+      "date": "2027-01-01",
+      "title": "Link-Struktur geprueft und fest im Gate verankert: Kids-Ergebnis-Rueckwege, State-Sync und",
+      "changes": [
+        "Link-Struktur geprueft und fest im Gate verankert: Kids-Ergebnis-Rueckwege, State-Sync und Sitemap-Doku",
+        "Deterministische Wartezeit auf Kontolabel im Nav-Test",
+        "Kids-Wechseldialoge mit Rueckweg ins Kids-Menue, Kids-Menue-Button klarer und deterministische Label-Wartezeit im Gate-Test",
+        "ESC im Kids-Modus oeffnet garantiert Kids-Pause mit sichtbaren Einstellungen (Real-Key-E2E-Test auf 844x335)",
+        "Offline-Modus mit Service Worker und Cache-Storage für alle Spieledateien plus Offline-, WebKit- und Safari-Retry-Tests im Release-Gate",
+        "Behebt start: Load failed auf Safari durch Datei-Retry mit Backoff, Timeout und Byteprüfung; Modus-Wahl Querformat-Balance und Netzwerk-Fehlertext",
+        "Sichtbarer Start-Knopf im klassischen Menü führt direkt zur Rennstrecken-Auswahl",
+        "Release-Workflow: Checkout- und npm-ci-Retries gegen Netzausfallfenster auf dem lokalen Runner"
+      ]
+    },
     {
       "version": "1.8.0",
       "date": "2026-12-31",
