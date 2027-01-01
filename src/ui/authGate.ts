@@ -16,6 +16,7 @@ export function installAuthGate(rally: any, cloud: any): any {
       login: 'Einloggen',
       register: 'Registrieren',
       guest: 'Weiter ohne Konto (als Gast spielen)',
+      board: '🏆 Bestenlisten',
       loggedInAs: 'Bereits angemeldet als',
       continueBtn: 'Weiter zum Spiel',
       working: 'Einen Moment …',
@@ -35,6 +36,7 @@ export function installAuthGate(rally: any, cloud: any): any {
       login: 'Log in',
       register: 'Sign up',
       guest: 'Continue without account (play as guest)',
+      board: '🏆 Leaderboards',
       loggedInAs: 'Currently signed in as',
       continueBtn: 'Continue to game',
       working: 'One moment …',
@@ -54,6 +56,7 @@ export function installAuthGate(rally: any, cloud: any): any {
       login: 'Connexion',
       register: 'S’inscrire',
       guest: 'Continuer sans compte (invité)',
+      board: '🏆 Classements',
       loggedInAs: 'Déjà connecté en tant que',
       continueBtn: 'Continuer vers le jeu',
       working: 'Un instant …',
@@ -73,6 +76,7 @@ export function installAuthGate(rally: any, cloud: any): any {
       login: 'Accedi',
       register: 'Registrati',
       guest: 'Continua senza account (ospite)',
+      board: '🏆 Classifiche',
       loggedInAs: 'Già connesso come',
       continueBtn: 'Continua al gioco',
       working: 'Un momento …',
@@ -92,6 +96,7 @@ export function installAuthGate(rally: any, cloud: any): any {
       login: 'Entrar',
       register: 'Registrarse',
       guest: 'Continuar sin cuenta (invitado)',
+      board: '🏆 Clasificaciones',
       loggedInAs: 'Ya conectado como',
       continueBtn: 'Continuar al juego',
       working: 'Un momento …',
@@ -135,6 +140,10 @@ body.wr-auth-gate-open .rlyBtn,body.wr-auth-gate-open .rlyFull,body.wr-auth-gate
 #wrAuthGate .ag-guest{margin-top:12px;background:transparent;color:#d4dde3;border:1.5px dashed rgba(255,255,255,.28);min-height:46px;font-size:13px;font-weight:700}
 #wrAuthGate .ag-continue{display:none;margin-bottom:12px;background:#23a34a;color:#fff}
 #wrAuthGate .ag-passive-note{margin:10px 0 0;text-align:center;color:#7f8c96;font-size:11px}
+#wrAuthGate .ag-foot-row{margin:12px 0 0;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#wrAuthGate .ag-board-link{background:rgba(242,194,48,.14);color:#f2c230;border:1px solid rgba(242,194,48,.45);border-radius:10px;padding:8px 13px;min-height:40px;font:800 13px/1.2 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+#wrAuthGate .ag-foot-hint{color:#7f8c96;font-size:11px;line-height:1.25;text-align:right}
+@media (max-width:380px){#wrAuthGate .ag-foot-hint{display:none}}
 @media (max-width:380px){#wrAuthGate .ag-card{padding:18px 16px}#wrAuthGate .ag-title{font-size:22px}}
 @media (orientation:landscape) and (max-height:540px){
   #wrAuthGate{padding:8px 12px}
@@ -152,7 +161,9 @@ body.wr-auth-gate-open .rlyBtn,body.wr-auth-gate-open .rlyFull,body.wr-auth-gate
   #wrAuthGate .ag-in{min-height:44px;padding:9px 11px;margin-bottom:6px;font-size:16px}
   #wrAuthGate .ag-guest{margin-top:7px;min-height:38px;padding:7px 10px;font-size:12px}
   #wrAuthGate .ag-msg.show{margin-top:6px;padding:6px 10px;font-size:12px}
-  #wrAuthGate .ag-passive-note{display:none}
+  #wrAuthGate .ag-foot-row{margin-top:4px}
+  #wrAuthGate .ag-board-link{min-height:40px;padding:5px 10px;font-size:12px}
+  #wrAuthGate .ag-foot-hint{font-size:10px}
 }
 `;
 
@@ -189,7 +200,10 @@ body.wr-auth-gate-open .rlyBtn,body.wr-auth-gate-open .rlyFull,body.wr-auth-gate
       </div>
       <div class="ag-msg" id="agMsg" role="alert"></div>
       <button type="button" class="ag-btn ag-guest" id="wrAuthSkip"></button>
-      <p class="ag-passive-note">Face ID, Touch ID & Windows Hello über Passkeys · Passkeys gelten für diese Domain.</p>
+      <div class="ag-foot-row">
+        <button type="button" class="ag-board-link" id="wrAuthBoardBtn">🏆 Bestenlisten</button>
+        <span class="ag-foot-hint">Face ID · Touch ID · Windows Hello</span>
+      </div>
     </div>`;
   document.body.appendChild(root);
 
@@ -205,6 +219,11 @@ body.wr-auth-gate-open .rlyBtn,body.wr-auth-gate-open .rlyFull,body.wr-auth-gate
     try { cloud.prewarmLoginOptions && cloud.prewarmLoginOptions(); } catch {}
   }
   try { root.addEventListener('keydown', (ev: KeyboardEvent) => { ev.stopPropagation(); }); } catch {}
+  root.querySelector('#wrAuthBoardBtn').addEventListener('click', (ev) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    try { cloud.openLeaderboard && cloud.openLeaderboard('board'); } catch {}
+  });
 
   root.querySelectorAll('.ag-in').forEach((el: any) => {
     el.addEventListener('focus', () => {
@@ -232,6 +251,7 @@ body.wr-auth-gate-open .rlyBtn,body.wr-auth-gate-open .rlyFull,body.wr-auth-gate
     set('#wrAuthLogin', L.login);
     set('#wrAuthRegister', L.register);
     set('#wrAuthSkip', L.guest);
+    set('#wrAuthBoardBtn', L.board || '🏆 Bestenlisten');
     set('#wrAuthContinue', L.continueBtn);
     (root.querySelector('#wrAuthUser') as HTMLInputElement).placeholder = L.userPh;
     (root.querySelector('#wrAuthPass') as HTMLInputElement).placeholder = L.passPh;

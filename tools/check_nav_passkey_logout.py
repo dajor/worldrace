@@ -75,6 +75,29 @@ def main():
         }""")
         check('authgate_tracks_visual_viewport_offset_on_keyboard', abs(kb['top'] - 210) < 2 and kb['inside'] and abs(kb['gateBottom'] - 640) < 2, kb)
 
+        # 1b) Leaderboard link on first screen (AuthGate) opens modal on top and returns to AuthGate on close
+        bbtn = pg.evaluate("""() => {
+          const b = document.getElementById('wrAuthBoardBtn');
+          const r = b.getBoundingClientRect(), g = document.getElementById('wrAuthSkip').getBoundingClientRect();
+          const card = document.querySelector('#wrAuthGate .ag-card').getBoundingClientRect();
+          return { vis: getComputedStyle(b).display !== 'none' && r.width > 60, h: r.height, inView: r.top >= 0 && r.bottom <= innerHeight, noOverlap: r.top >= g.bottom - 1, cardFit: card.top >= -1 && card.bottom <= innerHeight + 1, label: b.innerText };
+        }""")
+        check('authgate_board_link_visible_fits_no_overlap', bbtn['vis'] and bbtn['h'] >= 36 and bbtn['inView'] and bbtn['noOverlap'] and bbtn['cardFit'] and len(bbtn['label']) > 3, bbtn)
+        pg.click('#wrAuthBoardBtn')
+        pg.wait_for_selector('#wrModalRoot.on #wrCommunityStrip [data-k="reg"] b', timeout=20000)
+        pg.wait_for_function("() => document.querySelector('#wrCommunityStrip [data-k=\"reg\"] b').textContent.trim() !== '…'", timeout=20000)
+        m_over = pg.evaluate("""() => {
+          const m = document.getElementById('wrModalRoot'), g = document.getElementById('wrAuthGate');
+          const mr = m.getBoundingClientRect();
+          const topEl = document.elementFromPoint(mr.left + mr.width / 2, mr.top + 30);
+          return { modalZ: Number(getComputedStyle(m).zIndex), gateZ: Number(getComputedStyle(g).zIndex), gateStillOpen: window.__wrAuthGate.isOpen(), modalOnTop: m.contains(topEl) };
+        }""")
+        check('authgate_board_link_opens_modal_above_authgate', m_over['modalZ'] > m_over['gateZ'] and m_over['gateStillOpen'] and m_over['modalOnTop'], m_over)
+        pg.click('#wrModalClose')
+        pg.wait_for_function("() => !document.getElementById('wrModalRoot').classList.contains('on')", timeout=10000)
+        back_auth = pg.evaluate("() => window.__wrAuthGate.isOpen()")
+        check('authgate_board_modal_close_returns_to_authgate', back_auth is True, back_auth)
+
         # 2) 1-tap Passkey registration with empty username from AuthGate
         pg.click('#wrAuthPkRegister', timeout=15000)
         pg.wait_for_function("() => { const u = window.__wrCloud.getUser(); return u && !u.isGuest && !window.__wrAuthGate.isOpen(); }", timeout=30000)
@@ -222,6 +245,13 @@ def main():
           boxBottom: Math.round(document.querySelector('#wrModeChooser .mc-box').getBoundingClientRect().bottom), vh: innerHeight,
         })""")
         check('kids_result_switch_button_opens_chooser_with_return_path', ch_from_kids['chooserOn'] and ch_from_kids['kidsStillActive'] and ch_from_kids['backVisible'], ch_from_kids)
+        pg.click('#mcBoardBtn')
+        pg.wait_for_selector('#wrModalRoot.on #wrCommunityStrip [data-k="reg"] b', timeout=20000)
+        ch_board = pg.evaluate("() => document.getElementById('wrModeChooser').classList.contains('on') && Number(getComputedStyle(document.getElementById('wrModalRoot')).zIndex) > Number(getComputedStyle(document.getElementById('wrModeChooser')).zIndex)")
+        pg.click('#wrModalClose')
+        pg.wait_for_function("() => !document.getElementById('wrModalRoot').classList.contains('on')", timeout=10000)
+        ch_after = pg.evaluate("() => document.getElementById('wrModeChooser').classList.contains('on')")
+        check('chooser_board_button_opens_modal_and_returns_to_chooser', ch_board is True and ch_after is True, {'during': ch_board, 'after': ch_after})
         pg.click('#mcBackKids')
         pg.wait_for_function("() => document.getElementById('wrKidsMenu').classList.contains('on') && !document.getElementById('wrModeChooser').classList.contains('on')", timeout=10000)
         back_menu_ok = pg.evaluate("() => window.__wrKids.isActive() && window.__wrKids.state().menuOpen")

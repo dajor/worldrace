@@ -68,7 +68,7 @@ Top-of-stack overlay priority: Account/Board modal `#wrModalRoot` (z 148) → Au
 
 Allowed navigation edges:
 
-- Boot → `auth` (unless `#drive=` or `fresh`) → `chooser` (or Kids menu if logging out/continuing during a Kids pause).
+- Boot → `auth` (unless `#drive=` or `fresh`) → `chooser` (or Kids menu if logging out/continuing during a Kids pause). Both `auth` (`#wrAuthBoardBtn`, localized footer button) and `chooser` (`#mcBoardBtn` in the account strip) open `boardModal` (`#wrModalRoot`, z 148) **on top** of the overlay without closing it; closing the modal returns to `auth` / `chooser`.
 - `chooser`: `World Race spielen` (`#mcPickClassic`) → `setMode('classic')` (`kids.active=false`) → native `menu` (Einzelrennen, Rallye-Wochenende, Garage, Einstellungen, Steuerung). `Kids-Modus starten` (`#mcPickKids`) → `setMode('kids')` → `kidsMenu`.
 - `kidsMenu` → level card → `hud` Kids (`startKidsLevel`, `kids.inRun=true`); `Modus wechseln` → `chooser`; `Konto` → `accountModal`; `Abmelden` (`#kmLogoutBtn`) → `logoutToGate()` → `auth`.
 - Kids `hud`: native `pause` is intercepted and opens `kidsMenu` as Kids pause (`#kmCloseMenuBtn` resumes). Any native Classic menu screen (`menu`, `select`, `garage`, `weekend`, `service`, `standings`, `podium`, `settings`, `controls`) is blocked while `kids.active` and routed to `kidsMenu` – Kids mode never drops into Classic `Einzelrennen` (`select`).

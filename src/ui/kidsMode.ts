@@ -229,6 +229,7 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
       <div class="mc-account-strip" id="mcAccountStrip">
         <span id="mcAcctLabel">Nicht eingeloggt</span>
         <button type="button" id="mcBackKids" style="display:none">← Kids-Menü</button>
+        <button type="button" id="mcBoardBtn" style="white-space:nowrap">🏆 Bestenliste</button>
         <button type="button" id="mcAcctBtn">Konto / Passkey</button>
         <button type="button" id="mcLogoutBtn" class="danger" style="display:none">Abmelden</button>
       </div>
@@ -666,6 +667,10 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
   }, 500);
 
   chooser.querySelector('#mcAcctBtn').addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); openKidsAccount(); });
+  chooser.querySelector('#mcBoardBtn').addEventListener('click', (ev) => {
+    ev.preventDefault(); ev.stopPropagation();
+    try { const c = (window as any).__wrCloud; if (c && c.openLeaderboard) c.openLeaderboard('board'); } catch {}
+  });
   chooser.querySelector('#mcBackKids').addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); closeChooser(); openKidsMenu(false); });
   chooser.querySelector('#mcLogoutBtn').addEventListener('click', (ev) => {
     ev.preventDefault(); ev.stopPropagation();
@@ -794,10 +799,12 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
   };
   const SITEMAP_LINKS = [
     ['auth', 'Weiter / Login / Registrieren / Gast', 'chooser (oder Kids-Menü/Pause, wenn aus Pause aufgerufen)'],
+    ['auth', 'Bestenlisten (#wrAuthBoardBtn)', 'boardModal (liegt mit z 148 über AuthGate z 126; Schließen kehrt zu auth zurück)'],
     ['auth', 'Abmelden (aus eingeloggtem Zustand)', 'auth (Session gelöscht)'],
     ['chooser', 'World Race spielen (#mcPickClassic)', 'classicMenu (kids.active=false)'],
     ['chooser', 'Kids-Modus starten (#mcPickKids)', 'kidsMenu (kids.active=true, kids.inRun=false)'],
     ['chooser', 'Konto / Passkey (#mcAcctBtn)', 'accountModal'],
+    ['chooser', 'Bestenliste (#mcBoardBtn)', 'boardModal (über Chooser, Schließen kehrt zum Chooser zurück)'],
     ['chooser', 'Abmelden (#mcLogoutBtn)', 'auth'],
     ['kidsMenu', 'Level-Karte / Los geht’s (#data-go / km-card)', 'hud (Kids-Strecke startKidsLevel, kids.inRun=true)'],
     ['kidsMenu', 'Weiterfahren (#kmCloseMenuBtn, nur aus laufender Kids-Fahrt)', 'hud (resume, kids.menuOpen=false)'],
