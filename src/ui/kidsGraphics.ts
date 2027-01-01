@@ -138,25 +138,29 @@ export function installKidsGraphics(rally: any): any {
     return { pos, norm: pos.slice() };
   }
 
-  function buildCoinGeometry(BufferGeo: any, BufAttr: any, radius = 0.62, halfTh = 0.085, segs = 20) {
-    const pos: number[] = [], norm: number[] = [];
+  function buildCoinGeometry(BufferGeo: any, BufAttr: any, radius = 1.05, halfTh = 0.18, segs = 24) {
+    const pos: number[] = [], norm: number[] = [], col: number[] = [];
+    const cRim = [0.85, 0.38, 0.04], cSide = [0.95, 0.52, 0.05], cFace = [1.0, 0.78, 0.16], cInner = [1.0, 0.92, 0.45];
+    const innerR = radius * 0.62;
+    const pushTri = (pts, n, rgb) => {
+      for (const p of pts) { pos.push(p[0], p[1], p[2]); norm.push(n[0], n[1], n[2]); col.push(rgb[0], rgb[1], rgb[2]); }
+    };
     for (let i = 0; i < segs; i++) {
       const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
       const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
-      // side quad
       const p00 = [c0 * radius, s0 * radius, -halfTh], p10 = [c1 * radius, s1 * radius, -halfTh];
       const p11 = [c1 * radius, s1 * radius, halfTh], p01 = [c0 * radius, s0 * radius, halfTh];
-      for (const [p, n] of [[p00, [c0, s0, 0]], [p10, [c1, s1, 0]], [p11, [c1, s1, 0]], [p00, [c0, s0, 0]], [p11, [c1, s1, 0]], [p01, [c0, s0, 0]]]) {
-        pos.push(p[0], p[1], p[2]); norm.push(n[0], n[1], 0);
-      }
-      // caps
+      pushTri([p00, p10, p11, p00, p11, p01], [c0, s0, 0], cSide);
       for (const side of [1, -1]) {
         const z = side * halfTh, n = [0, 0, side];
-        const tri = side > 0 ? [[0, 0, z], [c0 * radius, s0 * radius, z], [c1 * radius, s1 * radius, z]] : [[0, 0, z], [c1 * radius, s1 * radius, z], [c0 * radius, s0 * radius, z]];
-        for (const p of tri) { pos.push(p[0], p[1], p[2]); norm.push(n[0], n[1], n[2]); }
+        const ord = (arr) => side > 0 ? arr : arr.slice().reverse();
+        pushTri(ord([[0, 0, z], [c0 * innerR, s0 * innerR, z], [c1 * innerR, s1 * innerR, z]]), n, cInner);
+        const r0 = [c0 * innerR, s0 * innerR, z], r1 = [c1 * innerR, s1 * innerR, z];
+        const o0 = [c0 * radius, s0 * radius, z], o1 = [c1 * radius, s1 * radius, z];
+        pushTri(ord([r0, o0, o1, r0, o1, r1]), n, (i % 2 === 0 ? cFace : cRim));
       }
     }
-    return cleanGeo(BufferGeo, BufAttr, pos, norm);
+    return cleanGeo(BufferGeo, BufAttr, pos, norm, 'color', col, 3);
   }
 
   function makeItemTexture(TextureCtor: any) {
@@ -388,16 +392,16 @@ export function installKidsGraphics(rally: any): any {
 
     coinData = [];
     coinMeshes = [];
-    for (let sPos = (st.startS || 0) + 90; sPos < end; sPos += 110) {
-      const laneBase = ((Math.round(sPos / 110) % 3) - 1) * 1.6;
-      for (let k = 0; k < 4; k++) {
-        const cs = sPos + k * 4.5, i = clampIdx(Math.round(cs), 0, st.n - 1), lane = laneBase + Math.sin(k * 0.8) * 0.8;
-        const wx = st.x[i] - st.tz[i] * lane, wy = (st.y ? st.y[i] : 0) + 1.05, wz = st.z[i] + st.tx[i] * lane;
-        coinData.push({ x: wx, y: wy, z: wz, lane, sPos: cs, cd: 0, ph: k * 0.5 + sPos * 0.05, mesh: null });
+    for (let sPos = (st.startS || 0) + 90; sPos < end; sPos += 65) {
+      const laneBase = ((Math.round(sPos / 65) % 3) - 1) * 2.1;
+      for (let k = 0; k < 6; k++) {
+        const cs = sPos + k * 4.8, i = clampIdx(Math.round(cs), 0, st.n - 1), lane = laneBase + Math.sin(k * 0.55) * 0.55;
+        const wx = st.x[i] - st.tz[i] * lane, wy = (st.y ? st.y[i] : 0) + 1.25, wz = st.z[i] + st.tx[i] * lane;
+        coinData.push({ x: wx, y: wy, z: wz, lane, sPos: cs, cd: 0, ph: k * 1.15 + sPos * 0.05, mesh: null });
       }
     }
-    const coinGeo = buildCoinGeometry(BufferGeo, BufAttr, 0.6, 0.09, 20);
-    const coinMat = new StdCtor({ color: 0xffd21f, roughness: 0.25, metalness: 0.35, emissive: 0x8a5a00, emissiveIntensity: 0.25 });
+    const coinGeo = buildCoinGeometry(BufferGeo, BufAttr, 1.05, 0.18, 24);
+    const coinMat = new StdCtor({ color: 0xffffff, vertexColors: true, roughness: 0.22, metalness: 0.3, emissive: 0xffb400, emissiveIntensity: 0.3 });
     disposableMats.push(coinMat);
     for (let i = 0; i < coinData.length; i++) {
       const c = coinData[i];
@@ -654,10 +658,15 @@ export function installKidsGraphics(rally: any): any {
     isApplied: () => applied,
     isStyleApplied: () => styleApplied,
     getBoost: () => boostT,
-    getStats: () => ({ coins: coinCount, turbos: turboCount, boostT: +boostT.toFixed(2) }),
+    getStats: () => ({ coins: coinCount, turbos: turboCount, coinsTotal: coinData.length, boostT: +boostT.toFixed(2) }),
     debugObjects: () => addedObjects,
     getAppliedStageId: () => appliedStageId,
-    debugTargets: () => ({ item: itemData.find(b => b.cd === 0) || null, coin: coinData.find(c => c.cd === 0) || null, propsCount: rootGroup ? 1 : addedObjects.length }),
+    debugTargets: () => {
+      const p = rally.g && rally.g.actor && rally.g.actor.v && rally.g.actor.v.pos;
+      let nearCoins = 0;
+      if (p) for (const c of coinData) { if (c.cd > 0) continue; const dx = c.x - p[0], dz = c.z - p[2]; if (dx * dx + dz * dz < 120 * 120) nearCoins++; }
+      return { item: itemData.find(b => b.cd === 0) || null, coin: coinData.find(c => c.cd === 0) || null, nearCoins, propsCount: rootGroup ? 1 : addedObjects.length };
+    },
     enable() {
       enabled = true;
       try { localStorage.setItem(STORE_KEY, 'on'); } catch {}

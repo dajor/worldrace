@@ -148,6 +148,21 @@ def main():
           return { stats: window.__wrKidsGfx.getStats(), hudCoins: document.getElementById('wrKidsCoins').textContent, glErr, unlinked };
         }""")
         check('kids_mario_kart_item_turbo_and_coins_work', mb['stats']['turbos'] >= 1 and mb['stats']['coins'] >= 1 and 'Münzen:' in mb['hudCoins'] and mb['glErr'] == 0 and mb['unlinked'] == 0, mb)
+
+        # Big, dense, clearly visible coin trails on track
+        coin_vis = pg.evaluate("""() => {
+          const r = window.rally, st = r.flow.stage;
+          let s0 = (st.startS || 0) + 90;
+          while (Math.abs(((Math.round(s0 / 65) % 3) - 1) * 2.1) > 0.2) s0 += 65;
+          const v = r.g.actor.v; v.reset(s0 - 26, 0); v.hold = true; r.input.held.clear();
+          for (let i = 0; i < 25; i++) r.g.frame(1/60, 'move');
+          return { total: window.__wrKidsGfx.getStats().coinsTotal, near: window.__wrKidsGfx.debugTargets().nearCoins };
+        }""")
+        pg.wait_for_timeout(2800)
+        pg.evaluate("() => { const v = window.rally.g.actor.v; v.hold = true; for (let i = 0; i < 8; i++) window.rally.g.frame(1/60, 'move'); }")
+        pg.screenshot(path=str(out / 'kids_coins_visible.png'))
+        check('kids_big_coin_lines_visible_near_car', coin_vis['total'] >= 450 and coin_vis['near'] >= 14, coin_vis)
+        pg.evaluate("() => { window.rally.g.actor.v.hold = false; }")
         check('kids_zero_time_penalty_rules', drive_res['penalty'] == 0, drive_res['penalty'])
 
         # Test Smart Steering guardrail at road edge: place car at d = +7.5 (far right) with no steer input
