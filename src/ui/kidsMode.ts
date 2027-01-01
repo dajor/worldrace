@@ -524,7 +524,7 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
       const isTouch = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
       if (isTouch && t) t.enable();
       if (rally.ui.screen === 'hud' || rally.ui.screen === 'pause') {
-        try { rally.flow.handle({ type: 'command', name: 'menu' }); } catch {}
+        try { rally.flow.handle({ type: 'menu' }); } catch {}
       }
       openKidsMenu(false);
     } else {

@@ -174,6 +174,29 @@ def main():
         res_after_resume = pg.evaluate("() => ({ kidsActive: window.__wrKids.isActive(), inRun: window.__wrKids.state().inRun })")
         check('kids_pause_continue_resumes_same_kids_run', res_after_resume['kidsActive'] and res_after_resume['inRun'], res_after_resume)
 
+        # Real ESC key press on tightest landscape (with Safari bars)
+        pg.set_viewport_size({'width': 844, 'height': 335})
+        pg.wait_for_timeout(300)
+        pg.keyboard.press('Escape')
+        pg.wait_for_function("() => document.getElementById('wrKidsMenu').classList.contains('on')", timeout=10000)
+        pg.wait_for_timeout(500)
+        esc_info = pg.evaluate('''() => {
+          const ids = ['kmToggleGas', 'kmToggleAssist', 'kmToggleGfx'];
+          const togs = ids.map(id => { const r = document.getElementById(id).getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; });
+          const cb = document.getElementById('kmCloseMenuBtn');
+          return { kidsMenuOn: document.getElementById('wrKidsMenu').classList.contains('on'), allTogglesInView: togs.every(Boolean), closeVis: getComputedStyle(cb).display !== 'none' };
+        }''')
+        check('kids_real_esc_opens_kids_settings_visible_844x335', esc_info['kidsMenuOn'] and esc_info['allTogglesInView'] and esc_info['closeVis'], esc_info)
+        pg.click('#kmToggleGas')
+        gas_state = pg.evaluate('() => window.__wrKids.state().autoGas')
+        pg.click('#kmToggleGas')
+        gas_back = pg.evaluate('() => window.__wrKids.state().autoGas')
+        check('kids_esc_settings_toggles_work', gas_state is False and gas_back is True, {'afterFirstClick': gas_state, 'afterSecondClick': gas_back})
+        pg.click('#kmCloseMenuBtn')
+        pg.wait_for_function("() => window.rally.ui.screen === 'hud' && !document.getElementById('wrKidsMenu').classList.contains('on')", timeout=15000)
+        pg.set_viewport_size({'width': 1280, 'height': 800})
+
+
         # 7) Kids finish -> Kids result -> "Anderes Level wählen" does NOT go to native Einzelrennen (select)
         pg.evaluate("""() => { const r = window.rally; for (let i=0;i<120;i++) r.g.frame(1/60, 'move'); r.toFinish(90); }""")
         pg.wait_for_function("() => window.rally.ui.screen === 'results' && document.getElementById('wrKidsResult').classList.contains('on')", timeout=60000)
@@ -208,7 +231,7 @@ def main():
         pg.wait_for_function("() => { const b = document.getElementById('wrBtnStart'); const r = b.getBoundingClientRect(); return b.innerText.includes('Rennen starten') && r.width > 10 && r.height > 10 && getComputedStyle(b).display !== 'none'; }", timeout=15000)
         pg.click('#wrBtnStart')
         pg.wait_for_function("() => window.rally.ui.screen === 'select'", timeout=30000)
-        pg.evaluate("() => window.rally.flow.handle({ type: 'command', name: 'menu' })")
+        pg.evaluate("async () => { await window.rally.page('menu'); }")
         pg.wait_for_function("() => window.rally.ui.screen === 'menu'", timeout=30000)
         pg.evaluate("() => rally.flow.go('select')")
         pg.wait_for_function("() => window.rally.ui.screen === 'select'", timeout=30000)
