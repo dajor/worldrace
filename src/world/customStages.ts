@@ -13,11 +13,47 @@ export function init(__ctx: any): void {
         return [c.r, c.g, c.b];
     }
 
+    class F32Buf {
+        constructor(cap = 1024) {
+            this.arr = new Float32Array(cap);
+            this.len = 0;
+        }
+        push(a, b, c) {
+            const n = b === undefined ? 1 : c === undefined ? 2 : 3;
+            if (this.len + n > this.arr.length)
+                this._grow(this.len + n);
+            const i = this.len;
+            this.arr[i] = a;
+            if (n > 1) this.arr[i + 1] = b;
+            if (n > 2) this.arr[i + 2] = c;
+            this.len += n;
+        }
+        push3(a, b, c) {
+            if (this.len + 3 > this.arr.length)
+                this._grow(this.len + 3);
+            const i = this.len;
+            this.arr[i] = a;
+            this.arr[i + 1] = b;
+            this.arr[i + 2] = c;
+            this.len += 3;
+        }
+        _grow(min) {
+            let cap = this.arr.length * 2;
+            while (cap < min) cap *= 2;
+            const next = new Float32Array(cap);
+            next.set(this.arr.subarray(0, this.len));
+            this.arr = next;
+        }
+        slice() {
+            return this.arr.slice(0, this.len);
+        }
+    }
+
     class PB {
         constructor() {
-            this.pos = [];
-            this.norm = [];
-            this.col = [];
+            this.pos = new F32Buf();
+            this.norm = new F32Buf();
+            this.col = new F32Buf();
             this._c = new C.Ae();
         }
         mat(x, y, z, sx = 1, sy = 1, sz = 1, yaw = 0, pitch = 0, roll = 0) {
@@ -25,28 +61,28 @@ export function init(__ctx: any): void {
             return new C.Pe().compose(new C._t(x, y, z), q, new C._t(sx, sy, sz));
         }
         addGeo(geo, m, hex, colorFn) {
-            const g = geo.index ? geo.toNonIndexed() : geo;
-            const p = g.attributes.position.array, n = g.attributes.normal ? g.attributes.normal.array : null, e = m.elements;
+            const p = geo.attributes.position.array, idx = geo.index ? geo.index.array : null, cnt = idx ? idx.length : p.length / 3, n = geo.attributes.normal ? geo.attributes.normal.array : null, e = m.elements;
             const sx = Math.hypot(e[0], e[1], e[2]) || 1, sy = Math.hypot(e[4], e[5], e[6]) || 1, sz = Math.hypot(e[8], e[9], e[10]) || 1;
             const a00 = e[0] / (sx * sx), a10 = e[1] / (sx * sx), a20 = e[2] / (sx * sx), a01 = e[4] / (sy * sy), a11 = e[5] / (sy * sy), a21 = e[6] / (sy * sy), a02 = e[8] / (sz * sz), a12 = e[9] / (sz * sz), a22 = e[10] / (sz * sz);
             if (hex != null)
                 this._c.set(hex);
             const br = this._c.r, bg = this._c.g, bb = this._c.b;
-            for (let i = 0; i < p.length; i += 3) {
+            for (let k = 0; k < cnt; k++) {
+                const vi = idx ? idx[k] : k, i = vi * 3;
                 const px = p[i], py = p[i + 1], pz = p[i + 2];
-                this.pos.push(e[0] * px + e[4] * py + e[8] * pz + e[12], e[1] * px + e[5] * py + e[9] * pz + e[13], e[2] * px + e[6] * py + e[10] * pz + e[14]);
+                this.pos.push3(e[0] * px + e[4] * py + e[8] * pz + e[12], e[1] * px + e[5] * py + e[9] * pz + e[13], e[2] * px + e[6] * py + e[10] * pz + e[14]);
                 if (n) {
                     const nx = n[i], ny = n[i + 1], nz = n[i + 2];
                     let tx = a00 * nx + a01 * ny + a02 * nz, ty = a10 * nx + a11 * ny + a12 * nz, tz = a20 * nx + a21 * ny + a22 * nz;
                     const il = 1 / (Math.hypot(tx, ty, tz) || 1);
-                    this.norm.push(tx * il, ty * il, tz * il);
+                    this.norm.push3(tx * il, ty * il, tz * il);
                 } else
-                    this.norm.push(0, 1, 0);
+                    this.norm.push3(0, 1, 0);
                 if (colorFn) {
                     const cc = colorFn(px, py, pz);
-                    this.col.push(cc[0], cc[1], cc[2]);
+                    this.col.push3(cc[0], cc[1], cc[2]);
                 } else
-                    this.col.push(br, bg, bb);
+                    this.col.push3(br, bg, bb);
             }
             return this;
         }
@@ -123,9 +159,9 @@ export function init(__ctx: any): void {
             const il = 1 / (Math.hypot(nx, ny, nz) || 1), cc = Array.isArray(color) ? color : colArr(color);
             nx *= il; ny *= il; nz *= il;
             for (const p of [a, b, c]) {
-                this.pos.push(p[0], p[1], p[2]);
-                this.norm.push(nx, ny, nz);
-                this.col.push(cc[0], cc[1], cc[2]);
+                this.pos.push3(p[0], p[1], p[2]);
+                this.norm.push3(nx, ny, nz);
+                this.col.push3(cc[0], cc[1], cc[2]);
             }
             return this;
         }
@@ -134,9 +170,9 @@ export function init(__ctx: any): void {
         }
         build() {
             const g = new C.Ci();
-            g.setAttribute("position", new C.qe(new Float32Array(this.pos), 3));
-            g.setAttribute("normal", new C.qe(new Float32Array(this.norm), 3));
-            g.setAttribute("color", new C.qe(new Float32Array(this.col), 3));
+            g.setAttribute("position", new C.qe(this.pos.slice(), 3));
+            g.setAttribute("normal", new C.qe(this.norm.slice(), 3));
+            g.setAttribute("color", new C.qe(this.col.slice(), 3));
             g.computeBoundingSphere();
             return g;
         }

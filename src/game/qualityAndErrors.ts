@@ -193,6 +193,8 @@ function x1() {
 }
 __ctx.x1 = x1;
 function ro(s, t = "") {
+    if (typeof window !== "undefined" && window.__wrGfxRecovery && /graphics driver stopped|context lost/i.test(String((s && s.message) || s)))
+        return window.__wrGfxRecovery.handleLoss(s);
     console.error(s);
     let e = String((s && s.message) || s);
     if (/Download failed for|Load failed|Failed to fetch|HTTP 5\d\d/i.test(e) && !window.rally?.ready)

@@ -24,9 +24,11 @@ async function x4() {
         (i.info.autoReset = !1),
         (i.debug.checkShaderErrors = e.has("check")),
         t.addEventListener("webglcontextlost", (st) => {
-            (st.preventDefault(),
-                (m = !1),
-                __ctx.ro(new Error("The graphics driver stopped (context lost)"), "graphics"));
+            (st.preventDefault(), (m = !1));
+            if (__ctx.onGfxContextLost)
+                __ctx.onGfxContextLost(st);
+            else
+                __ctx.ro(new Error("The graphics driver stopped (context lost)"), "graphics");
         }),
         __ctx.Ea.progress(0.02, "Reading files"),
         __ctx.ub());
@@ -825,7 +827,11 @@ async function x4() {
             ee(Lt / 1e3);
         }
         catch (ae) {
-            ((m = !1), h.suspend && h.suspend(), __ctx.ro(ae, "frame"));
+            ((m = !1), h.suspend && h.suspend());
+            if (__ctx.onGfxContextLost && (i.getContext().isContextLost() || /context lost|graphics driver stopped/i.test(String((ae && ae.message) || ae))))
+                __ctx.onGfxContextLost(ae);
+            else
+                __ctx.ro(ae, "frame");
             return;
         }
         let $t = performance.now() - Pt;

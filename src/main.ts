@@ -11,6 +11,7 @@ import { installSoundPack } from './ui/soundPack';
 import { installSpeedFeel } from './ui/speedFeel';
 import { installArcadeTheme } from './ui/arcadeTheme';
 import { installAuthGate } from './ui/authGate';
+import { installGfxRecovery, resumeAfterGfxReload } from './ui/gfxRecovery';
 
 declare global {
   interface Window {
@@ -85,6 +86,7 @@ preseedMobileDefaults();
 
 const ctx = createRuntimeContext();
 window.__engine = ctx;
+installGfxRecovery();
 
 async function initSimApi(): Promise<void> {
   const deadline = performance.now() + 120000;
@@ -117,6 +119,8 @@ async function initWorldRaceExtras(): Promise<void> {
     installVersionBadges(w.rally);
     installArcadeTheme(w.rally);
   }
+  installGfxRecovery(w.rally);
+  await resumeAfterGfxReload(w.rally);
 }
 
 initWorldRaceExtras().catch((err) => console.error('World Race extras init failed:', err));

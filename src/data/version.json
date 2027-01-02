@@ -1,6 +1,15 @@
 {
-  "version": "1.15.1",
+  "version": "1.15.2",
   "history": [
+    {
+      "version": "1.15.2",
+      "date": "2027-01-02",
+      "title": "Context-lost-Absturz beim Spielwechsel behoben – automatische Rueckkehr ins Spiel",
+      "changes": [
+        "Fehler graphics driver stopped (context lost) beim Spiel-/Levelwechsel behoben: statt Absturzdialog The game has stopped erscheint eine kurze Wiederherstellungsanzeige und das Spiel kehrt automatisch in das gewaehlte Spiel und Level zurueck (auch mitten beim Streckenwechsel, ohne Login-Sperre)",
+        "Weniger temporäre Speicherlast beim Stufenwechsel (PB typisierte Puffer ohne toNonIndexed-Kopien, GC-Pausen zwischen Weltwechseln)"
+      ]
+    },
     {
       "version": "1.15.1",
       "date": "2027-01-02",

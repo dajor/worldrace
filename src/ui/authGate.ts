@@ -1,7 +1,8 @@
 // @ts-nocheck
+import { hasFreshGfxResume } from './gfxRecovery';
 export function installAuthGate(rally: any, cloud: any): any {
   const hashParams = new URLSearchParams(location.hash.slice(1));
-  const skippedByHash = hashParams.has('drive') || hashParams.has('fresh');
+  const skippedByHash = hashParams.has('drive') || hashParams.has('fresh') || hasFreshGfxResume();
 
   const I18N: Record<string, Record<string, string>> = {
     de: {

@@ -102,7 +102,7 @@ function createTheatre({ renderer: s, assets: t, quality: e, onCut: i = () => { 
     }
     async function b(y) {
         let w = e(), S = y.car, M = h !== __ctx.Hd(y);
-        if ((M && (i(), d(), v()),
+        if ((M && (i(), d(), v(), await new Promise((z) => setTimeout(z, 0))),
             !(l !== __ctx.m1(y) &&
                 ((m.stage = null),
                     (l = ""),
@@ -110,6 +110,7 @@ function createTheatre({ renderer: s, assets: t, quality: e, onCut: i = () => { 
                     a(0, "Building the road"),
                     (m.stage = await __ctx.ex(y.course, { reverse: !!y.reverse }, (_, T) => a(_ * 0.12, T))),
                     (l = __ctx.m1(y)),
+                    (await new Promise((z) => setTimeout(z, 0))),
                     m.builds.stage++,
                     m.cams ? m.cams.setStage(m.stage) : (m.cams = __ctx.createCameraRig({ stage: m.stage })),
                     (m.cams.snowing = 0),

@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { hasFreshGfxResume } from './gfxRecovery';
 const KIDS_LEVELS = [
   {
     id: 'bavaria',
@@ -1068,8 +1069,8 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
   (window as any).__wrKids = api;
   (window as any).__wrSitemap = api.sitemap;
 
-  // Show chooser on load unless direct #drive= link was used
-  const directDrive = (location.hash || '').includes('drive=');
+  // Show chooser on load unless direct #drive= link or graphics-recovery handoff is active
+  const directDrive = (location.hash || '').includes('drive=') || hasFreshGfxResume();
   if (!directDrive) openChooser();
 
   return api;
