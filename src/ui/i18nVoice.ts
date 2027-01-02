@@ -1,4 +1,5 @@
 // @ts-nocheck
+import voiceDeSprite from '../data/voiceDeSprite.json';
 
 const LANGS = {
   de: { label: 'Deutsch', bcp: 'de-DE', prefix: 'de' },
@@ -404,7 +405,7 @@ export function installI18nVoice(rally: any): any {
   let voiceMode = 'original';
   try {
     const vm = localStorage.getItem('wr.voiceMode');
-    if (vm === 'tts' || vm === 'original') voiceMode = vm;
+    if (vm === 'tts' || vm === 'original' || vm === 'deRadio') voiceMode = vm;
   } catch {}
 
   // TTS state
@@ -434,6 +435,90 @@ export function installI18nVoice(rally: any): any {
     if (lang === 'en') return !useEnglishTts();
     return true;
   }
+  function useDeSamples(): boolean {
+    return voiceMode === 'deRadio' && lang === 'de';
+  }
+  let deJu: any = null;
+  let deLoadPromise: Promise<any> | null = null;
+  let deLoadFailed = false;
+  let deLoadAttempts = 0;
+  const deTimers = new Set<number>();
+  let deHissEndAt = 0;
+
+  function clearDeTimers() {
+    for (const id of deTimers) clearTimeout(id);
+    deTimers.clear();
+    deHissEndAt = 0;
+  }
+
+  function stopDeSamples() {
+    clearDeTimers();
+    try { if (deJu && typeof deJu.clear === 'function') deJu.clear(); } catch {}
+    try { (window as any).__wrSound?.setHiss(false); } catch {}
+  }
+
+  function ensureGermanVoiceSprite(): Promise<any> {
+    if (deJu && deJu.b && deJu.b[0]) return Promise.resolve(deJu);
+    if (deLoadPromise) return deLoadPromise;
+    const a = rally && (rally as any).audio;
+    if (!a || !a.voice || !a.ctx || !a.ready) return Promise.reject(new Error('audio not ready'));
+    const ctx = a.ctx, JuCls = a.voice.constructor;
+    deLoadPromise = fetch('/assets/audio/voice_de.m4a', { cache: 'force-cache' })
+      .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+      .then((ab) => new Promise((res, rej) => { ctx.decodeAudioData(ab, res, rej); }))
+      .then((buf) => {
+        if (!deJu || !deJu.b || !deJu.b[0]) {
+          deJu = new JuCls(ctx, buf, voiceDeSprite as any, a.n.voiceIn, Math.random, null);
+          deJu.onduck = (s: number, e: number) => { try { if (typeof a._duck === 'function') a._duck(s, e); } catch {} };
+        }
+        deLoadFailed = false;
+        deLoadAttempts = 0;
+        return deJu;
+      })
+      .catch((err) => { deLoadFailed = true; deLoadPromise = null; throw err; });
+    return deLoadPromise;
+  }
+
+  function retryLoadGermanSpriteOnce() {
+    if (deJu && deJu.b && deJu.b[0]) return;
+    ensureGermanVoiceSprite().catch(() => {
+      if (deLoadAttempts >= 25) return;
+      deLoadAttempts++;
+      window.setTimeout(() => retryLoadGermanSpriteOnce(), 1000);
+    });
+  }
+
+  function sayGermanSamples(t: any, e: any = {}): any {
+    if (!deJu || !deJu.b || !deJu.b[0]) {
+      retryLoadGermanSpriteOnce();
+      if (deLoadFailed) return null;
+      return { start: 0.05, duration: estimateSpeechText(translateCall(t, 'de'), 'de', 1.2) };
+    }
+    const rate = e && e.rate ? e.rate : (e && e.urgent ? 1.07 : 1.03);
+    const res = deJu.say(t, Object.assign({}, e, { rate }));
+    const snd = (window as any).__wrSound;
+    if (snd && res) {
+      try {
+        if (snd.pttClick) snd.pttClick(false);
+        const now = performance.now();
+        const speakStartMs = Math.max(30, (res.start || 0) * 1000);
+        deHissEndAt = Math.max(deHissEndAt, now + ((res.start || 0) + (res.duration || 0.4)) * 1000 + 80);
+        if (snd.radioOn && snd.radioOn()) {
+          const id1 = window.setTimeout(() => { deTimers.delete(id1); try { snd.setHiss(true); } catch {} }, speakStartMs);
+          deTimers.add(id1);
+        }
+        const remainMs = Math.max(60, deHissEndAt - performance.now());
+        const id2 = window.setTimeout(() => {
+          deTimers.delete(id2);
+          try { snd.setHiss(false); } catch {}
+          try { snd.pttClick(true); } catch {}
+        }, remainMs);
+        deTimers.add(id2);
+      } catch {}
+    }
+    return res;
+  }
+
   function isSilentTtsTest(): boolean {
     try { return localStorage.getItem('wr.silentTts') === '1'; } catch { return false; }
   }
@@ -550,6 +635,7 @@ export function installI18nVoice(rally: any): any {
   let blockSpeakUntil = 0;
   function stopAllTts() {
     clearTtsTimers();
+    stopDeSamples();
     try { (window as any).__wrSound?.setHiss(false); } catch {}
     ttsQueue.length = 0;
     activeItem = null;
@@ -615,6 +701,14 @@ export function installI18nVoice(rally: any): any {
         if (!useOriginalVoice()) return null;
         return origInner(t, e);
       };
+      if (!a.voice.__wrPauseWrapped && typeof a.voice.pause === 'function') {
+        const origPause = a.voice.pause.bind(a.voice);
+        a.voice.pause = function (t: any) {
+          try { if (deJu && typeof deJu.pause === 'function') deJu.pause(!!t); } catch {}
+          return origPause(t);
+        };
+        a.voice.__wrPauseWrapped = true;
+      }
       a.voice.__wrLangGuarded = true;
     } catch {}
   }
@@ -637,6 +731,10 @@ export function installI18nVoice(rally: any): any {
     }
 
     audio.estimate = function (t, ...rest) {
+      if (useDeSamples()) {
+        if (deJu && deJu.b && deJu.b[0]) return deJu.estimate(t);
+        return estimateSpeechText(translateCall(t, 'de'), 'de', 1.2);
+      }
       if (useOriginalVoice() || !LANGS[lang]) return origEstimate.apply(this, [t, ...rest]);
       const text = lang === 'en' ? englishFromTokens(t) : translateCall(t, lang);
       return estimateSpeechText(text, lang, eRateFor(false));
@@ -649,6 +747,11 @@ export function installI18nVoice(rally: any): any {
     }
 
     audio.say = function (t, e: any = {}) {
+      if (useDeSamples()) {
+        if (this.voiceOn === false) return null;
+        const r = sayGermanSamples(t, e);
+        if (r || !deLoadFailed) return r;
+      }
       if (useOriginalVoice() || !LANGS[lang]) return origSay.apply(this, [t, e]);
       if (this.voiceOn === false || !ttsSupported) return null;
       if (this.voice && this.voice.speaking) clearNativeVoiceQueue();
@@ -698,8 +801,9 @@ export function installI18nVoice(rally: any): any {
     attachVoicePlayer();
     try {
       const screen = rally.ui && rally.ui.screen;
-      if (screen && screen !== 'hud' && (ttsQueue.length || activeItem)) stopAllTts();
-      if (rally.audio && rally.audio.voiceOn === false && (ttsQueue.length || activeItem)) stopAllTts();
+      const deActive = !!(deJu && ((deJu.q && deJu.q.length) || deJu.speaking));
+      if (screen && screen !== 'hud' && (ttsQueue.length || activeItem || deActive)) stopAllTts();
+      if (rally.audio && rally.audio.voiceOn === false && (ttsQueue.length || activeItem || deActive)) stopAllTts();
     } catch {}
   }, 600);
 
@@ -823,7 +927,7 @@ export function installI18nVoice(rally: any): any {
       lb.id = 'kmLangBtn';
       lb.className = 'km-toggle';
       lb.textContent = langLabelShort();
-      lb.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); openLangModal(); });
+      lb.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); openLangModal(true); });
       kmBtns.appendChild(lb);
     }
     const ct = CARD_TEXT[lang] || CARD_TEXT.de;
@@ -886,12 +990,19 @@ export function installI18nVoice(rally: any): any {
     } catch {}
   }
 
+  function ensureKidsVoiceForMenu() {
+    if (lang === 'de' && voiceMode === 'original') setVoiceMode('deRadio');
+    else if (voiceMode === 'deRadio') retryLoadGermanSpriteOnce();
+  }
+
   function setLang(code: string) {
     if (!LANGS[code]) return;
     stopAllTts();
     clearNativeVoiceQueue();
     lang = code;
+    if (lang === 'en' && voiceMode === 'deRadio') voiceMode = 'original';
     try { localStorage.setItem('wr.lang', code); } catch {}
+    try { localStorage.setItem('wr.voiceMode', voiceMode); } catch {}
     if (lang !== 'en' || voiceMode === 'tts') refreshVoices();
     applyDomTranslation();
     updateButtonLabels();
@@ -900,12 +1011,13 @@ export function installI18nVoice(rally: any): any {
   }
 
   function setVoiceMode(mode: string) {
-    if (mode !== 'original' && mode !== 'tts') return;
+    if (mode !== 'original' && mode !== 'tts' && mode !== 'deRadio') return;
     stopAllTts();
     clearNativeVoiceQueue();
     voiceMode = mode;
     try { localStorage.setItem('wr.voiceMode', voiceMode); } catch {}
     if (voiceMode === 'tts') refreshVoices();
+    if (voiceMode === 'deRadio') retryLoadGermanSpriteOnce();
     try { window.dispatchEvent(new CustomEvent('wr-voice-mode-change', { detail: { mode: voiceMode } })); } catch {}
   }
 
@@ -925,12 +1037,14 @@ export function installI18nVoice(rally: any): any {
     btn.id = 'wrBtnLang';
     btn.style.cssText = 'width:100%;font-weight:700;';
     btn.textContent = `Sprache: ${lang.toUpperCase()}`;
-    btn.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); openLangModal(); });
+    btn.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); openLangModal(false); });
     bar.appendChild(btn);
     bar.__wrSocialBarButtonsAdded = true;
   }
 
-  function openLangModal() {
+  let langModalFromKids = false;
+  function openLangModal(fromKids?: boolean) {
+    if (fromKids !== undefined) langModalFromKids = fromKids;
     // Reuse existing modal shell from cloudSocial if available, else own modal
     const cloud = (window as any).__wrCloud;
     // Build a dedicated simple modal overlay to avoid touching cloud modal internals
@@ -968,6 +1082,7 @@ export function installI18nVoice(rally: any): any {
               <select id="wrVoiceModeSel" style="width:100%;padding:9px 10px;border-radius:8px;border:1px solid rgba(242,194,48,.4);background:#0e1318;color:#f2f0ea;font:600 13px system-ui,sans-serif">
                 <option value="original">Original-Beifahrer (englische Aufnahme, empfohlen)</option>
                 <option value="tts">Systemstimme (TTS in Menüsprache)</option>
+                <option value="deRadio">Deutsche Funk-Aufnahme (Headset-Klang)</option>
               </select>
             </label>
             <label style="display:grid;gap:5px;font-size:12px;font-weight:700;color:#c8d2d8">Stimme wählen / Voice
@@ -1001,7 +1116,7 @@ export function installI18nVoice(rally: any): any {
       const modeSel = ov.querySelector('#wrVoiceModeSel') as HTMLSelectElement;
       modeSel.addEventListener('change', () => {
         setVoiceMode(modeSel.value);
-        openLangModal();
+        openLangModal(langModalFromKids);
         testVoiceNow();
       });
       const voiceSel = ov.querySelector('#wrVoiceSelect') as HTMLSelectElement;
@@ -1039,18 +1154,28 @@ export function installI18nVoice(rally: any): any {
     }).join('');
     list.querySelectorAll('button[data-l]').forEach((b: HTMLElement) => {
       b.addEventListener('click', () => {
-        setLang(b.dataset.l);
-        openLangModal();
+        const code = b.dataset.l;
+        setLang(code);
+        if (langModalFromKids) {
+          if (code === 'de') setVoiceMode('deRadio');
+          else if (code === 'en') setVoiceMode('original');
+          else setVoiceMode('tts');
+        }
+        openLangModal(langModalFromKids);
         testVoiceNow();
       });
     });
     const modeSel = ov.querySelector('#wrVoiceModeSel') as HTMLSelectElement;
-    if (modeSel) modeSel.value = voiceMode === 'tts' ? 'tts' : 'original';
+    if (modeSel) modeSel.value = voiceMode;
     const voiceSel = ov.querySelector('#wrVoiceSelect') as HTMLSelectElement;
     const pool = voicePoolFor(lang);
     if (useOriginalVoice()) {
       voiceSel.innerHTML = `<option value="__original__">Original Rallye-Stimme (Aufnahme)</option>`;
       voiceSel.value = '__original__';
+      voiceSel.disabled = true;
+    } else if (useDeSamples()) {
+      voiceSel.innerHTML = `<option value="__de_samples__">Deutsche Aufnahme (Funkprofil, Headset)</option>`;
+      voiceSel.value = '__de_samples__';
       voiceSel.disabled = true;
     } else if (lang === 'en') {
       voiceSel.innerHTML = `<option value="__original__">Original Rallye-Stimme (Aufnahme)</option>` +
@@ -1076,7 +1201,9 @@ export function installI18nVoice(rally: any): any {
     if (!ov) return;
     const info = ov.querySelector('#wrLangVoiceInfo') as HTMLElement;
     const v = chosenVoices[lang];
-    if (useOriginalVoice()) {
+    if (useDeSamples()) {
+      info.textContent = `Aktiv: Deutsche Beifahrer-Aufnahme über die Original-Sample-Engine mit Rallye-Funkfilter, Kompression und Push-to-Talk-Klicks (Headset-Klang, offline-fähig).`;
+    } else if (useOriginalVoice()) {
       info.textContent = `Aktiv: echte aufgenommene englische Co-Piloten-Stimme (Original-Aufnahme, Funkfilter) – auch wenn die Menüs auf ${LANGS[lang].label} stehen. Für eine gesprochene Stimme in der Menüsprache oben auf „Systemstimme (TTS)“ umstellen.`;
     } else {
       info.textContent = v
@@ -1104,6 +1231,12 @@ export function installI18nVoice(rally: any): any {
 
   function testVoiceNow() {
     if (useOriginalVoice()) { testOriginalVoice(); return; }
+    if (useDeSamples()) {
+      try { (window as any).__wrSound?.unlock(); } catch {}
+      if (rally.audio && rally.audio.voiceOn === false) return;
+      const r = sayGermanSamples(['left 3 long tightens', 'into', 'd50', 'right 2'], { urgent: false });
+      if (r || !deLoadFailed) return;
+    }
     const text = lang === 'en'
       ? 'Left three long tightens, 50 meters, right two'
       : translateCall(['left 3 long tightens', 'into', 'd50', 'right 2'], lang);
@@ -1150,12 +1283,17 @@ export function installI18nVoice(rally: any): any {
     }
   }, true);
 
+  if (voiceMode === 'deRadio') retryLoadGermanSpriteOnce();
+
   const api = {
     get: () => lang,
     set: (c: string) => setLang(c),
     getVoiceMode: () => voiceMode,
     setVoiceMode: (m: string) => setVoiceMode(m),
     isOriginalVoice: () => useOriginalVoice(),
+    useDeSamples: () => useDeSamples(),
+    ensureKidsVoiceForMenu: () => ensureKidsVoiceForMenu(),
+    deVoiceDiag: () => ({ voiceMode, lang, loaded: !!(deJu && deJu.b && deJu.b[0]), stems: deJu && deJu.ix ? Object.keys(deJu.ix).length : 0, bufferDur: deJu && deJu.b && deJu.b[0] ? +deJu.b[0].duration.toFixed(2) : 0, speaking: !!(deJu && deJu.speaking), qLen: deJu && deJu.q ? deJu.q.length : 0, outIsVoiceIn: !!(deJu && rally.audio && deJu.out === rally.audio.n.voiceIn), lastPhrases: deJu ? deJu.lastPhrases || [] : [], loadFailed: deLoadFailed }),
     codes: () => ORDER.slice(),
     langs: () => Object.fromEntries(Object.entries(LANGS).map(([k, v]) => [k, v.label])),
     translate: (t: any, code?: string) => translateCall(t, code || lang),
@@ -1172,7 +1310,7 @@ export function installI18nVoice(rally: any): any {
     radioOn: () => (window as any).__wrSound ? (window as any).__wrSound.radioOn() : true,
     ttsSupported: () => ttsSupported,
     applyUi: () => applyDomTranslation(),
-    openModal: () => openLangModal(),
+    openModal: () => openLangModal(false),
     closeModal: () => { const ov = document.getElementById('wrLangModal'); if (ov) ov.style.display = 'none'; },
   };
   (window as any).__wrLang = api;

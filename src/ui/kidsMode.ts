@@ -244,6 +244,28 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
   .kr-btns{gap:7px}
   .kr-btns button{padding:10px;font-size:14px;min-height:40px}
 }
+@media (orientation:landscape) and (max-height:380px){
+  #wrKidsMenu{padding:6px 10px}
+  .km-top{margin-bottom:4px;flex-wrap:nowrap}
+  .km-logo{font-size:20px}
+  .km-ghost{padding:4px 8px;font-size:11px;min-height:40px}
+  .km-cards{gap:8px}
+  .km-card{border-width:2px;border-radius:12px}
+  .km-card img{height:38px!important}
+  .km-card .km-body{padding:4px 8px 5px!important}
+  .km-badge{display:none}
+  .km-body h3{font-size:13px!important;margin:0 0 3px;line-height:1.1}
+  .km-go{padding:4px 8px;font-size:12px;min-height:40px;border-radius:9px}
+  .km-carbar{margin-top:4px;padding:2px 8px;gap:6px;border-radius:11px}
+  .km-carbar .km-car-svg{width:64px;height:22px}
+  .km-carbar .km-car-names{min-width:80px}
+  .km-carbar .km-car-name{font-size:11px}
+  .km-carbar .km-car-livname{font-size:10px}
+  .km-carbar .km-model-chip{min-height:40px;padding:3px 8px;font-size:11px}
+  .km-foot{margin-top:4px;padding:3px 10px;gap:6px;flex-wrap:nowrap}
+  .km-foot > span{display:none}
+  .km-toggle{padding:4px 9px;font-size:11px;min-height:40px}
+}
 @media (pointer:coarse){
   #wrModeChooser,#wrKidsResult{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
   #wrModeChooser{background:#101c28}
@@ -694,6 +716,7 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
   }
 
   function openKidsMenu(hold = true) {
+    try { (window as any).__wrLang?.ensureKidsVoiceForMenu && (window as any).__wrLang.ensureKidsVoiceForMenu(); } catch {}
     kids.menuOpen = true;
     kids.currentCourse = kids.currentCourse || null;
     resultOverlay.classList.remove('on');
@@ -710,6 +733,7 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
   }
 
   async function startKidsLevel(courseId: string) {
+    try { (window as any).__wrLang?.ensureKidsVoiceForMenu && (window as any).__wrLang.ensureKidsVoiceForMenu(); } catch {}
     kids.currentCourse = courseId;
     kids.active = true;
     kids.menuOpen = false;

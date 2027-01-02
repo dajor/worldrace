@@ -136,6 +136,7 @@ def main():
             ('sarvaz-reference-graphics-2-0', [py, '-u', 'tools/check_sarvaz_graphics.py', '--base', base_no_slash]),
             ('sri-lanka-tuktuk-bus-material-style', [py, '-u', 'tools/check_vehicle_style.py', '--base', base_no_slash]),
             ('kids-car-picker', [py, '-u', 'tools/check_kids_car_picker.py', '--base', base_no_slash]),
+            ('german-radio-codriver-samples', [py, '-u', 'tools/check_de_radio_voice.py', '--base', base_no_slash]),
             ('graphics-2-0-three-biomes', [py, '-u', 'tools/check_biome_graphics20.py', '--base', base_no_slash]),
             ('navigation-passkey-attach-logout-sitemap', [py, '-u', 'tools/check_nav_passkey_logout.py', '--base', base_no_slash]),
             ('asset-loader-network-retry', [py, '-u', 'tools/check_asset_retry.py', '--base', base_no_slash]),
