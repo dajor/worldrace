@@ -1,6 +1,17 @@
 {
-  "version": "1.16.0",
+  "version": "1.16.1",
   "history": [
+    {
+      "version": "1.16.1",
+      "date": "2027-01-02",
+      "title": "Kids-Reifen im Comic-Look wieder original schwarz mit sauberer Felge",
+      "changes": [
+        "Kids-Reifen und Autolack ohne Cel-Shader – Originalreifen und Felgen im Comic-Modus sauber",
+        "Kids-Comic-Look (TOY_CHUNK) patcht keine Materialien mehr am Fahrzeug (Auto, Räder, Felgen, Rad-Blur-Scheiben, Bremsscheiben, Schmutzfänger) und keine transparenten Materialien",
+        "Vorher wirkten Reifen bei Fahrt wie flache helle oder roetlich verfaerbte Scheiben und der Autolack hatte fleckige Cel-Bander",
+        "Neue Gate-Pruefung in check_kids.py stellt sicher, dass 0 Auto- oder Transparentmaterialien gepatcht sind, die Welt aber weiterhin Comic-Look hat"
+      ]
+    },
     {
       "version": "1.16.0",
       "date": "2027-01-02",

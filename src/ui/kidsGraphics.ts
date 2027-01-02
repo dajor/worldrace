@@ -523,12 +523,21 @@ export function installKidsGraphics(rally: any): any {
     scene = scene || (rally.theatre && rally.theatre.world && rally.theatre.world.scene);
     if (!scene) return;
     const stdMats = new Set();
+    const skipMats = new Set();
+    for (const grp of [rally.theatre && rally.theatre.car && rally.theatre.car.group, rally.theatre && rally.theatre.ghost && rally.theatre.ghost.group]) {
+      if (!grp || typeof grp.traverse !== 'function') continue;
+      grp.traverse((o: any) => {
+        if (!o.isMesh) return;
+        const ml = Array.isArray(o.material) ? o.material : [o.material];
+        for (const m of ml) if (m) skipMats.add(m);
+      });
+    }
     scene.traverse((o: any) => {
       if (!o.isMesh) return;
       const ml = Array.isArray(o.material) ? o.material : [o.material];
       for (const m of ml) {
-        if (!m) continue;
-        if ((m.isMeshStandardMaterial || m.isMeshPhysicalMaterial) && !(m.transparent && m.opacity < 0.95)) stdMats.add(m);
+        if (!m || skipMats.has(m)) continue;
+        if ((m.isMeshStandardMaterial || m.isMeshPhysicalMaterial) && !m.transparent) stdMats.add(m);
       }
     });
     for (const m of stdMats) {

@@ -123,6 +123,31 @@ def main():
         check('comic_toggle_off_keeps_items_and_coins', on_state['style'] is True and off_state['style'] is False and off_state['enabled'] is False and off_state['appliedProps'] is True and on_state['props'] == off_state['props'] and off_state['props'] > 10 and on_state['coins'] == off_state['coins'] and off_state['filter'] == '', diff_info)
         check('comic_toggle_produces_strong_visible_pixel_difference', mean_diff >= 10 and pct_big >= 15 and abs(on_state['s'] - off_state['s']) < 2.0, diff_info)
 
+        car_iso = pg.evaluate("""() => {
+          window.__wrKidsGfx.enable();
+          const r = window.rally, carMats = new Set();
+          r.theatre.car.group.traverse(o => {
+            if (!o.isMesh) return;
+            (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m && carMats.add(m));
+          });
+          const isCel = (m) => { try { return String(m.customProgramCacheKey && m.customProgramCacheKey()).indexOf('wrKidsCel2|') === 0; } catch (e) { return false; } };
+          let patchedCarMats = 0;
+          carMats.forEach(m => { if (isCel(m)) patchedCarMats++; });
+          let patchedTransparent = 0, patchedWorld = 0;
+          r.theatre.world.scene.traverse(o => {
+            if (!o.isMesh) return;
+            (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
+              if (!m) return;
+              if (m.transparent && isCel(m)) patchedTransparent++;
+              if (!m.transparent && isCel(m) && !carMats.has(m)) patchedWorld++;
+            });
+          });
+          return { carMats: carMats.size, patchedCarMats, patchedTransparent, patchedWorld };
+        }""")
+        check('comic_style_keeps_car_wheel_and_transparent_materials_unpatched',
+              car_iso['patchedCarMats'] == 0 and car_iso['patchedTransparent'] == 0 and car_iso['patchedWorld'] > 50 and car_iso['carMats'] > 5,
+              car_iso)
+
         pg.evaluate("() => { window.__wrKidsGfx.enable(); window.rally.g.actor.v.hold = false; }")
         pg.wait_for_timeout(400)
         # Mario-Kart elements: item box gives turbo, coin increments counter, exact cleanup
