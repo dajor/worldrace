@@ -256,6 +256,220 @@ export function installSoundPack(rally: any): any {
     } catch {}
   }, 110);
 
+  // Biome ambient soundscape: surf, alpine wind + cowbells, alpine whistles, forest canopy & birdsong.
+  // Runs through n.live (respects master volume/pause) and ducks down while the co-driver speaks.
+  const isAmbFresh = typeof location !== 'undefined' && location.hash.includes('fresh');
+  let ambEnabled = true;
+  try { ambEnabled = localStorage.getItem('wr.ambient') !== 'off'; } catch {}
+
+  function makePanOut(ctx, outNode, pan) {
+    if (ctx.createStereoPanner) {
+      const p = ctx.createStereoPanner();
+      p.pan.value = Math.max(-1, Math.min(1, pan || 0));
+      p.connect(outNode);
+      return p;
+    }
+    return outNode;
+  }
+
+  function buildAmbience(a) {
+    if (a.__wrAmbience && a.__wrAmbience.ctx === a.ctx) return a.__wrAmbience;
+    const ctx = a.ctx, n = a.n, nb = noiseFor(ctx);
+    const master = ctx.createGain();
+    master.gain.value = 0;
+    master.connect(n.live);
+
+    const src = (buf, rate, offset) => {
+      const s = ctx.createBufferSource();
+      s.buffer = buf; s.loop = true; s.playbackRate.value = rate;
+      s.start(ctx.currentTime, offset || 0);
+      return s;
+    };
+    const loopChain = (buf, rate, off, filterType, freq, q) => {
+      const s = src(buf, rate, off);
+      const f = ctx.createBiquadFilter();
+      f.type = filterType; f.frequency.value = freq; f.Q.value = q;
+      const g = ctx.createGain(); g.gain.value = 0;
+      s.connect(f); f.connect(g); g.connect(master);
+      return { s, f, g };
+    };
+
+    const surfDeep = loopChain(nb.pink, 0.72, 0.3, 'lowpass', 340, 0.5);
+    const surfFoam = loopChain(nb.pink, 1.35, 1.1, 'bandpass', 1950, 0.7);
+    const breeze = loopChain(nb.pink, 0.85, 0.7, 'bandpass', 620, 0.9);
+    const rustle = loopChain(nb.pink, 1.2, 1.7, 'highpass', 2700, 0.6);
+
+    a.__wrAmbience = {
+      ctx, master,
+      surfDeep, surfFoam, breeze, rustle,
+      courseSeen: '', nextBirdAt: 0, nextBellAt: 0, nextAlpineAt: 0,
+      birdsPlayed: 0, bellsPlayed: 0, activeNow: false, lastMasterTarget: 0,
+      targets: { surfDeep: 0, surfFoam: 0, breeze: 0, rustle: 0 },
+    };
+    return a.__wrAmbience;
+  }
+
+  function toneSyllable(ctx, dest, t0, fA, fB, dur, peak, type = 'sine') {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(Math.max(40, fA), t0);
+    if (fB && fB !== fA) o.frequency.exponentialRampToValueAtTime(Math.max(40, fB), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(peak, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(dest);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+    o.onended = () => { try { o.disconnect(); g.disconnect(); } catch {} };
+  }
+
+  function playBirdMotif(ctx, outNode, now, kind, flavor) {
+    const pan = (Math.random() * 2 - 1) * 0.78;
+    const dest = makePanOut(ctx, outNode, pan);
+    const hasPan = dest !== outNode;
+    const mult = flavor === 'tropical' ? 1.32 : 1;
+    if (kind === 'alpine') {
+      const f = 2500 + Math.random() * 700;
+      toneSyllable(ctx, dest, now, f, f * 0.68, 0.32, 0.022, 'sine');
+      toneSyllable(ctx, dest, now + 0.42, f * 0.95, f * 0.64, 0.26, 0.016, 'sine');
+      if (hasPan) setTimeout(() => { try { dest.disconnect(); } catch {} }, 1100);
+      return;
+    }
+    if (kind === 'trill') {
+      const f = (2100 + Math.random() * 1100) * mult;
+      const syll = 4 + Math.floor(Math.random() * 3);
+      for (let i = 0; i < syll; i++) toneSyllable(ctx, dest, now + i * 0.068, f * (i % 2 ? 1.18 : 0.95), f * (i % 2 ? 1.0 : 1.25), 0.055, 0.03);
+    } else if (kind === 'sweep') {
+      const f = (1750 + Math.random() * 700) * mult;
+      toneSyllable(ctx, dest, now, f, f * 1.62, 0.2, 0.03);
+      toneSyllable(ctx, dest, now + 0.28, f * 1.45, f * 0.85, 0.24, 0.026);
+    } else {
+      const f = (1950 + Math.random() * 900) * mult;
+      toneSyllable(ctx, dest, now, f, f * 0.78, 0.13, 0.03);
+      toneSyllable(ctx, dest, now + 0.19, f * 0.92, f * 0.72, 0.15, 0.028);
+    }
+    if (hasPan) setTimeout(() => { try { dest.disconnect(); } catch {} }, 1900);
+  }
+
+  function playCowbellBurst(ctx, outNode, t0) {
+    const pan = (Math.random() * 2 - 1) * 0.75;
+    const dest = makePanOut(ctx, outNode, pan);
+    const f0 = 470 + Math.random() * 260;
+    const strikes = 2 + Math.floor(Math.random() * 3);
+    for (let s = 0; s < strikes; s++) {
+      const ts = t0 + s * (0.115 + Math.random() * 0.05);
+      const decay = 0.24 + Math.random() * 0.12, pk = 0.05 * (1 - s * 0.13);
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f0 * 1.8; bp.Q.value = 1.9;
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, ts);
+      env.gain.exponentialRampToValueAtTime(pk, ts + 0.004);
+      env.gain.exponentialRampToValueAtTime(0.0001, ts + decay);
+      const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), og2 = ctx.createGain();
+      o1.type = 'triangle'; o1.frequency.value = f0 * (0.98 + Math.random() * 0.04);
+      o2.type = 'square'; o2.frequency.value = f0 * 1.41;
+      og2.gain.value = 0.32;
+      o1.connect(bp); o2.connect(og2); og2.connect(bp);
+      bp.connect(env); env.connect(dest);
+      o1.start(ts); o2.start(ts); o1.stop(ts + decay + 0.03); o2.stop(ts + decay + 0.03);
+      if (s === strikes - 1) o1.onended = () => { try { bp.disconnect(); env.disconnect(); o1.disconnect(); o2.disconnect(); og2.disconnect(); } catch {} };
+    }
+    if (dest !== outNode) setTimeout(() => { try { dest.disconnect(); } catch {} }, Math.ceil((strikes * 0.2 + 0.5) * 1000));
+  }
+
+  setInterval(() => {
+    try {
+      const a = rally && rally.audio;
+      if (!a || !a.ready || !a.ctx || !a.n) return;
+      const A = buildAmbience(a), ctx = a.ctx, now = ctx.currentTime;
+      const screen = rally.ui && rally.ui.screen;
+      const paused = !!rally.paused || document.hidden || ctx.state !== 'running';
+      const stage = (rally.flow && rally.flow.stage && rally.flow.stage.id) || '';
+      const active = !!(ambEnabled && !isAmbFresh && !paused && screen === 'hud' && stage);
+      A.activeNow = active;
+
+      if (A.courseSeen !== stage) {
+        A.courseSeen = stage;
+        A.nextBirdAt = now + 0.85;
+        A.nextBellAt = now + 0.7;
+        A.nextAlpineAt = now + 5.5;
+      }
+
+      const gust = 0.5 + 0.5 * Math.sin(now * 0.27) * Math.sin(now * 0.11 + 0.8);
+      const wave = Math.pow(Math.max(0, 0.52 + 0.34 * Math.sin(now * 0.62) + 0.18 * Math.sin(now * 0.93 + 1.4)), 1.6);
+      let surfDeep = 0, surfFoam = 0, breeze = 0, rustle = 0, breezeFreq = 620;
+      if (active) {
+        if (stage === 'srilanka') {
+          surfDeep = 0.08 + 0.08 * wave;
+          surfFoam = 0.032 * Math.pow(wave, 1.5);
+          breeze = 0.05; breezeFreq = 520; rustle = 0.015;
+          if (now >= A.nextBirdAt) {
+            playBirdMotif(ctx, A.master, now + 0.02, Math.random() < 0.5 ? 'trill' : 'sweep', 'tropical');
+            A.nextBirdAt = now + 3.6 + Math.random() * 4.5;
+            A.birdsPlayed++;
+          }
+        } else if (stage === 'bavaria') {
+          breeze = 0.05 + 0.04 * gust; breezeFreq = 430; rustle = 0.011;
+          if (now >= A.nextBellAt) {
+            playCowbellBurst(ctx, A.master, now + 0.02);
+            if (Math.random() < 0.5) playCowbellBurst(ctx, A.master, now + 0.95 + Math.random() * 0.8);
+            A.nextBellAt = now + 3.8 + Math.random() * 5.5;
+            A.bellsPlayed++;
+          }
+          if (now >= A.nextAlpineAt) {
+            playBirdMotif(ctx, A.master, now + 0.02, 'alpine', 'alpine');
+            A.nextAlpineAt = now + 11 + Math.random() * 12;
+          }
+        } else if (stage === 'snow') {
+          breeze = 0.075 + 0.05 * gust; breezeFreq = 560; rustle = 0.005;
+          if (now >= A.nextAlpineAt) {
+            playBirdMotif(ctx, A.master, now + 0.02, 'alpine', 'alpine');
+            A.nextAlpineAt = now + 13 + Math.random() * 14;
+          }
+        } else {
+          breeze = 0.048 + 0.03 * gust; breezeFreq = 820; rustle = 0.016;
+          if (now >= A.nextBirdAt) {
+            const r = Math.random();
+            playBirdMotif(ctx, A.master, now + 0.02, r < 0.4 ? 'twoTone' : r < 0.75 ? 'trill' : 'sweep', 'forest');
+            A.nextBirdAt = now + 2.2 + Math.random() * 4.0;
+            A.birdsPlayed++;
+          }
+        }
+      }
+      const vSpeaking = (a.voice && a.voice.speaking) || (window.__wrLang && window.__wrLang.isDeSpeaking && window.__wrLang.isDeSpeaking());
+      const masterT = active ? (vSpeaking ? 0.45 : 1.0) : 0;
+      A.lastMasterTarget = masterT;
+      A.targets = { surfDeep, surfFoam, breeze, rustle };
+
+      const tc = active ? 0.45 : 0.2;
+      A.master.gain.setTargetAtTime(masterT, now, active ? (vSpeaking ? 0.18 : 0.4) : 0.2);
+      A.surfDeep.g.gain.setTargetAtTime(surfDeep, now, tc);
+      A.surfDeep.f.frequency.setTargetAtTime(260 + 240 * wave, now, 0.5);
+      A.surfFoam.g.gain.setTargetAtTime(surfFoam, now, 0.3);
+      A.breeze.g.gain.setTargetAtTime(breeze, now, tc);
+      A.breeze.f.frequency.setTargetAtTime(breezeFreq, now, 0.5);
+      A.rustle.g.gain.setTargetAtTime(rustle, now, tc);
+    } catch {}
+  }, 180);
+
+  function setAmbientEnabled(on) {
+    ambEnabled = !!on;
+    try { localStorage.setItem('wr.ambient', ambEnabled ? 'on' : 'off'); } catch {}
+  }
+
+  function ambientDiag() {
+    const a = rally && rally.audio, A = a && a.__wrAmbience;
+    return {
+      ambientEnabled: ambEnabled,
+      ambientSkippedFresh: isAmbFresh,
+      ambientCourse: A ? A.courseSeen : '',
+      ambientActive: !!(A && A.activeNow),
+      ambientMasterTarget: A ? A.lastMasterTarget : 0,
+      ambientMasterGain: A ? +A.master.gain.value.toFixed(4) : 0,
+      ambientLevels: A ? A.targets : {},
+      birdsPlayed: A ? A.birdsPlayed : 0,
+      bellsPlayed: A ? A.bellsPlayed : 0,
+    };
+  }
+
   wrapInitOnce();
   setTimeout(ensureLoops, 1000);
 
@@ -265,6 +479,8 @@ export function installSoundPack(rally: any): any {
     radioOn: () => radioOn,
     pttClick,
     setHiss,
+    setAmbientEnabled,
+    ambientOn: () => ambEnabled,
     diag: () => {
       const a = rally && rally.audio;
       return {
@@ -276,6 +492,7 @@ export function installSoundPack(rally: any): any {
         radioOn,
         windGain: lastWind,
         waterfallGain: lastWf,
+        ...ambientDiag(),
       };
     },
   };

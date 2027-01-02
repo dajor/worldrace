@@ -1292,6 +1292,7 @@ export function installI18nVoice(rally: any): any {
     setVoiceMode: (m: string) => setVoiceMode(m),
     isOriginalVoice: () => useOriginalVoice(),
     useDeSamples: () => useDeSamples(),
+    isDeSpeaking: () => !!(deJu && deJu.speaking),
     ensureKidsVoiceForMenu: () => ensureKidsVoiceForMenu(),
     deVoiceDiag: () => ({ voiceMode, lang, loaded: !!(deJu && deJu.b && deJu.b[0]), stems: deJu && deJu.ix ? Object.keys(deJu.ix).length : 0, bufferDur: deJu && deJu.b && deJu.b[0] ? +deJu.b[0].duration.toFixed(2) : 0, speaking: !!(deJu && deJu.speaking), qLen: deJu && deJu.q ? deJu.q.length : 0, outIsVoiceIn: !!(deJu && rally.audio && deJu.out === rally.audio.n.voiceIn), lastPhrases: deJu ? deJu.lastPhrases || [] : [], loadFailed: deLoadFailed }),
     codes: () => ORDER.slice(),

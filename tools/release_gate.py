@@ -133,6 +133,7 @@ def main():
             ('leaderboard-persistence-top10-trophy', [py, '-u', 'tools/check_leaderboard_trophy.py', '--base', base_no_slash]),
             ('community-registered-drivers-guests-counters', [py, '-u', 'tools/check_community_stats.py', '--base', base_no_slash]),
             ('environment-atmosphere-and-speed-feel', [py, '-u', 'tools/check_atmosphere_speed.py', '--base', base_no_slash]),
+            ('ambient-soundscape-atmosphere', [py, '-u', 'tools/check_ambient_sound.py', '--base', base_no_slash]),
             ('sarvaz-reference-graphics-2-0', [py, '-u', 'tools/check_sarvaz_graphics.py', '--base', base_no_slash]),
             ('sri-lanka-tuktuk-bus-material-style', [py, '-u', 'tools/check_vehicle_style.py', '--base', base_no_slash]),
             ('kids-car-picker', [py, '-u', 'tools/check_kids_car_picker.py', '--base', base_no_slash]),
