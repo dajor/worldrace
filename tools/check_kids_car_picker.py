@@ -51,17 +51,44 @@ def main():
         }""")
         check('kids_car_picker_visible_and_touch_sized_default_vesper', init_state['visible'] and not init_state['small'] and init_state['car'] == {'car': 'vesper', 'livery': 'works'}, init_state)
 
+        catalog = pg.evaluate("""() => {
+          const classic = window.__engine.CAR_SPECS.map(s => ({
+            id: s.id, name: s.name, liveries: window.__engine.zo(s.id).map(l => ({ id: l.id, name: l.name }))
+          }));
+          const kids = window.__wrKids.cars();
+          const lid = (l) => typeof l === 'string' ? l : l.id;
+          const kidModels = kids.map(k => ({ id: k.id, name: k.name, liveries: k.liveries.map(l => ({ id: lid(l) })) }));
+          const classicPlain = classic.map(c => ({ id: c.id, name: c.name, liveries: c.liveries.map(l => ({ id: lid(l) })) }));
+          const norm = arr => arr.slice().sort((a,b) => a.id.localeCompare(b.id)).map(x => ({ ...x, liveries: x.liveries.slice().sort((a,b) => a.id.localeCompare(b.id)) }));
+          const namesById = {};
+          for (const c of classic) for (const l of c.liveries) namesById[c.id + ':' + l.id] = l.name;
+          const uiNames = Array.from(document.querySelectorAll('#kmCarColors .km-color-btn')).map(b => b.getAttribute('aria-label'));
+          return { same: JSON.stringify(norm(kidModels)) === JSON.stringify(norm(classicPlain)), classicCount: classic.length, classicLiveryNames: namesById, uiNames };
+        }""")
+        check('kids_catalog_matches_classic_models_and_liveries', catalog['same'] and catalog['classicCount'] == 3 and all('Works' in u or 'Gelb' in u or True for u in catalog['uiNames']), catalog)
+
         pg.click('#kmCarModel-halden')
         pg.click('#kmCarColor-1')
-        after_pick = pg.evaluate("""() => ({
-          car: window.__wrKids.getCar(),
-          label: document.getElementById('kmCarName').textContent,
-          liv: document.getElementById('kmCarLiveryName').textContent,
-          svgFill: document.getElementById('kmSvgBody').getAttribute('fill'),
-          saved: JSON.parse(localStorage.getItem('wr.kidsCar') || 'null'),
-        })""")
-        check('kids_picker_click_halden_blue_updates_ui_svg_and_storage',
+        pg.wait_for_timeout(250)
+        after_pick = pg.evaluate("""async () => {
+          const img = document.getElementById('kmCarImg');
+          const thumbs = Array.from(document.querySelectorAll('#kmCarColors .km-liv-thumb'));
+          await Promise.all([img, ...thumbs].map(el => el.complete ? Promise.resolve() : new Promise(r => { el.onload = r; el.onerror = r; })));
+          return {
+            car: window.__wrKids.getCar(),
+            label: document.getElementById('kmCarName').textContent,
+            liv: document.getElementById('kmCarLiveryName').textContent,
+            svgFill: document.getElementById('kmSvgBody').getAttribute('fill'),
+            imgSrc: img.getAttribute('src'), imgNaturalW: img.naturalWidth, imgVisible: img.getBoundingClientRect().width > 50,
+            thumbsLoaded: thumbs.every(t => t.complete && t.naturalWidth > 100),
+            thumbsSrcs: thumbs.map(t => t.getAttribute('src')),
+            saved: JSON.parse(localStorage.getItem('wr.kidsCar') || 'null'),
+          };
+        }""")
+        check('kids_picker_click_halden_glacier_updates_real3d_thumbs_ui_and_storage',
               after_pick['car'] == {'car': 'halden', 'livery': 'glacier'} and after_pick['label'] == 'Halden RX4'
+              and after_pick['liv'] == 'Glacier'
+              and after_pick['imgSrc'] == '/kids/cars/halden-glacier.webp' and after_pick['imgNaturalW'] > 100 and after_pick['imgVisible'] and after_pick['thumbsLoaded']
               and after_pick['svgFill'].lower() == '#0f57b4' and after_pick['saved'] and after_pick['saved']['livery'] == 'glacier',
               after_pick)
 

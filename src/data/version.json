@@ -1,6 +1,17 @@
 {
-  "version": "1.15.2",
+  "version": "1.16.0",
   "history": [
+    {
+      "version": "1.16.0",
+      "date": "2027-01-02",
+      "title": "Kids-Autoauswahl nutzt jetzt exakt den Classic-Autokatalog mit 3D-Bildern",
+      "changes": [
+        "Kids-Autoauswahl nutzt jetzt exakt den Classic-Autokatalog mit 3D-Bildern",
+        "Kids-Menue laedt Modelle und Lackierungen direkt aus CAR_SPECS und __engine.zo() inklusive Original-Lackierungsnamen (Works, Glacier, Moss, Aurora, Lagoon, Pine, Harbour)",
+        "Echte 3D-Vorschaubilder aller 9 Auto- und Lackierungskombinationen aus der Spielszene (public/kids/cars/) als grosses Autobild und antippbare Mini-Vorschaubilder",
+        "Regressionstest prueft Katalog-Gleichheit mit Classic, geladene 3D-Bilder, Fahrzeugwechsel im Rennen, Persistenz und Touch-Layout"
+      ]
+    },
     {
       "version": "1.15.2",
       "date": "2027-01-02",
