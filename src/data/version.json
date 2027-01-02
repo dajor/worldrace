@@ -1,6 +1,16 @@
 {
-  "version": "1.13.0",
+  "version": "1.14.0",
   "history": [
+    {
+      "version": "1.14.0",
+      "date": "2027-01-02",
+      "title": "Kids Autoauswahl (3 Modelle x 3 Lackierungen mit gespeicherter Wahl und echter Fahrt im ge",
+      "changes": [
+        "Kids Autoauswahl (3 Modelle x 3 Lackierungen mit gespeicherter Wahl und echter Fahrt im gewaehlten Auto) und Layout-Fix fuer kleine iPhone-Querformate (844x335)",
+        "Graphics 2.0 auf Wald (Kaarnajoki), Bayern und Sri Lanka: Planar-Spiegel-Seen, Pfuetzen, Nebel und Sonnenstrahlen, Leitplanken, Alpentunnel mit Funklicht-Kette und Durchfahrt, Blumenwiesen, Ozeanwellen, Sonnenuntergang, nasser Asphalt und Regen (mobil angepasst)",
+        "Kids Beifahrer auf Deutsch mit echtem Funk-/Headset-Klang: Beim Umstellen im Kids-Menue auf Deutsch spricht eine deutsche Sprach-Sample-Stimme ueber dieselbe Original-Radiokette wie Englisch (keine Navi-Stimme, offline-faehig); Sprachwechsel stoppt alte Stimmen sofort"
+      ]
+    },
     {
       "version": "1.13.0",
       "date": "2027-01-02",
