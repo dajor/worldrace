@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { createSarvazExtras } from './sarvazReference';
+import { createBiomeGraphics20 } from './biomeGraphics20';
 
 export function init(__ctx: any): void {
     const C = __ctx;
@@ -942,8 +943,9 @@ export function init(__ctx: any): void {
     }
 
     function makeOceanMesh(stage) {
-        const mat = stdMat({ color: 0xffffff, roughness: 0.2, metalness: 0.05 }, "oceanSL", (sh) => {
+        const mat = stdMat({ color: 0xffffff, roughness: 0.2, metalness: 0.05 }, "oceanSL_g20", (sh) => {
             sh.uniforms.uOceanTime = C.Ge.uTime;
+            sh.uniforms.uGfx20On = C.Ge.uBiomeGfxOn || (C.Ge.uBiomeGfxOn = { value: 1 });
             sh.vertexShader = sh.vertexShader
                 .replace("#include <common>", `#include <common>
 varying vec3 vOPos;`)
@@ -951,7 +953,7 @@ varying vec3 vOPos;`)
 vOPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
             sh.fragmentShader = sh.fragmentShader
                 .replace("#include <common>", `#include <common>
-uniform float uOceanTime; varying vec3 vOPos; vec3 oN; float oFoam; float oShallow;
+uniform float uOceanTime; uniform float uGfx20On; varying vec3 vOPos; vec3 oN; float oFoam; float oShallow;
 float oBx(float z){ return 95.0*sin(z*0.0016) + 40.0*sin(z*0.0037 + 1.3); }
 float oSx(float z){ return oBx(z) + 42.0 + 8.0*sin(z*0.0043 + 0.8); }`)
                 .replace("#include <map_fragment>", `{
@@ -976,7 +978,26 @@ float oSx(float z){ return oBx(z) + 42.0 + 8.0*sin(z*0.0043 + 0.8); }`)
   diffuseColor.rgb = mix(wc, vec3(0.92, 0.96, 0.98), oFoam);
 }`)
                 .replace("#include <roughnessmap_fragment>", `float roughnessFactor = mix(0.13, 0.85, oFoam);`)
-                .replace("#include <normal_fragment_maps>", `vec3 oNview = normalize((viewMatrix * vec4(oN, 0.0)).xyz); normal = oNview;`);
+                .replace("#include <normal_fragment_maps>", `vec3 oNview = normalize((viewMatrix * vec4(oN, 0.0)).xyz); normal = oNview;`)
+                .replace("#include <opaque_fragment>", `{
+    if (uGfx20On > 0.5) {
+        vec3 OV = normalize(uCam - vOPos);
+        float t = uOceanTime, d = vOPos.x - oSx(vOPos.z);
+        float s1 = sin(d * 0.072 - vOPos.z * 0.049 - t * 1.05);
+        float s2 = cos(d * 0.135 + vOPos.z * 0.083 - t * 1.62);
+        oN = normalize(oN + vec3(s1 * 0.17 + s2 * 0.09, 0.0, s2 * 0.12 - s1 * 0.07));
+        float cap = pow(max(0.0, s1 * 0.55 + s2 * 0.45), 9.0) * smoothstep(35.0, 160.0, d) * 0.42;
+        oFoam = clamp(max(oFoam, cap), 0.0, 1.0);
+        vec3 nW = normalize(oN + vec3(cos(vOPos.x * 0.53 + t * 2.7) * 0.055, 0.0, sin(vOPos.z * 0.61 - t * 2.3) * 0.055));
+        vec3 R = reflect(-OV, nW);
+        vec3 sunH = normalize(vec3(uSunDir.x, max(uSunDir.y, 0.06), uSunDir.z));
+        float rs = max(dot(normalize(vec3(R.x, max(R.y, 0.015), R.z)), sunH), 0.0);
+        float glitter = pow(rs, 150.0) * 2.4 + pow(rs, 16.0) * 0.32;
+        outgoingLight = mix(outgoingLight, outgoingLight + vec3(1.25, 0.62, 0.24) * glitter + vec3(1.1, 0.45, 0.14) * pow(rs, 5.0) * 0.20, 1.0);
+        outgoingLight = mix(outgoingLight, vec3(0.92, 0.95, 0.98) * 0.85, oFoam * 0.28);
+    }
+}
+#include <opaque_fragment>`);
         });
         const group = new C.qs();
         const geos = [];
@@ -1176,6 +1197,7 @@ float oSx(float z){ return oBx(z) + 42.0 + 8.0*sin(z*0.0043 + 0.8); }`)
         const groundH = (gx, gz) => { try { const g = stage.ground(gx, gz, { h: 0, nx: 0, ny: 0, nz: 0, surf: 0, s: 0, d: 0 }); return g && Number.isFinite(g.h) ? g.h : terr(gx, gz); } catch { return terr(gx, gz); } };
         const sarvaz = createSarvazExtras({ C, PB, stdMat, parentGroup: group, disposables, regMat, regGeo, stage, atOffset, frameAt, terr: groundH, scene });
         window.__wrSarvazGfx = { setEnabled: (v) => sarvaz.setEnabled(v), isEnabled: () => sarvaz.isEnabled(), stats: () => sarvaz.stats() };
+        window.__wrBiomeGfx = { course: 'snow', setEnabled: (v) => sarvaz.setEnabled(v), isEnabled: () => sarvaz.isEnabled(), stats: () => sarvaz.stats() };
         return {
             update(dt, cam) {
                 birds.update(dt || 0);
@@ -1183,6 +1205,7 @@ float oSx(float z){ return oBx(z) + 42.0 + 8.0*sin(z*0.0043 + 0.8); }`)
             },
             dispose() {
                 window.__wrSnowVariety = null;
+                if (window.__wrBiomeGfx && window.__wrBiomeGfx.course === "snow") window.__wrBiomeGfx = null;
                 window.__wrSarvazGfx = null;
                 group.removeFromParent();
                 for (const d of disposables) d.dispose && d.dispose();
@@ -1684,7 +1707,15 @@ float oSx(float z){ return oBx(z) + 42.0 + 8.0*sin(z*0.0043 + 0.8); }`)
             }
         }
 
-        return {
+        const g20 = createBiomeGraphics20({
+            C, PB, stdMat, parentGroup: group, disposables, regMat, regGeo, stage, course: 'forest',
+            roadPos: (si, d) => { const p = atOffset(si, d); return [p.x, p.z]; },
+            frameAt: (si) => { const f = frameAt(si); return { tx: f.tx, tz: f.tz }; },
+            groundH: groundAt,
+            avoidSolids: [],
+        });
+        window.__wrBiomeGfx = { course: 'forest', setEnabled: (v) => g20.setEnabled(v), isEnabled: () => g20.isEnabled(), planarNow: (cam) => g20.planarNow(cam), setExternalCam: (cam) => g20.setExternalCam(cam), stats: () => g20.stats() };
+        const baseForestObj = {
             update,
             dispose() {
                 window.__wrScenery = null;
@@ -1694,6 +1725,14 @@ float oSx(float z){ return oBx(z) + 42.0 + 8.0*sin(z*0.0043 + 0.8); }`)
             debug() {
                 return { course: stage.id, houseCount, cowCount, birdCount: forestBirds.count, waterfallCount: waterfalls.length, clearingCount, fordCount: fords.length, villageS, waterfallSamples: waterfalls.map((w) => w.index), clearingSamples: chosenClear.map((c) => c.i), points: { waterfalls: waterfalls.map((w) => ({ x: w.x, y: w.baseY + 16, z: w.z, i: w.index, side: w.side })), village: { i: villageS, d: 0 }, clearings: chosenClear.map((cc) => { const p = atOffset(cc.i, cc.side * 35); return { x: p.x, y: groundAt(p.x, p.z) + 2, z: p.z, i: cc.i, side: cc.side }; }) } };
             },
+        };
+        return {
+            update(dt, cam) { baseForestObj.update(dt); g20.update(dt || 0, cam); },
+            dispose() {
+                if (window.__wrBiomeGfx && window.__wrBiomeGfx.course === 'forest') window.__wrBiomeGfx = null;
+                baseForestObj.dispose();
+            },
+            debug() { const d = baseForestObj.debug(); d.g20 = g20.stats(); return d; },
         };
     }
 
@@ -2184,8 +2223,14 @@ transformed.z += aFlutter * 0.2 * cos(uTime * 3.8 + position.z * 0.4);`);
             advance(0);
             stage.__trafficVehicles = vehicles;
 
+            const g20 = createBiomeGraphics20({
+                C, PB, stdMat, parentGroup: group, disposables, regMat, regGeo, stage, course: 'srilanka',
+                roadPos, frameAt: (si) => { const r = roadPos(si, 0); return { tx: r[2], tz: r[3] }; },
+                groundH: (gx, gz) => stage.terr(gx, gz), avoidSolids: extraSolids,
+            });
+            window.__wrBiomeGfx = { course: 'srilanka', setEnabled: (v) => g20.setEnabled(v), isEnabled: () => g20.isEnabled(), setRain: (v) => g20.setRain(v), planarNow: (cam) => g20.planarNow(cam), setExternalCam: (cam) => g20.setExternalCam(cam), stats: () => g20.stats() };
             return {
-                update(dt) {
+                update(dt, cam) {
                     advance(dt || 0);
                     if (slBirds) slBirds.update(dt || 0);
                     const tm = (this._t = (this._t || 0) + (dt || 0));
@@ -2193,8 +2238,10 @@ transformed.z += aFlutter * 0.2 * cos(uTime * 3.8 + position.z * 0.4);`);
                         b.m.position.y = 0.05 + 0.14 * Math.sin(tm * 1.4 + b.ph);
                         b.m.rotation.set(0.03 * Math.sin(tm * 1.1 + b.ph), b.yaw, 0.045 * Math.sin(tm * 1.6 + b.ph * 1.7));
                     }
+                    g20.update(dt || 0, cam);
                 },
                 dispose() {
+                    if (window.__wrBiomeGfx && window.__wrBiomeGfx.course === 'srilanka') window.__wrBiomeGfx = null;
                     if (stage.__extraSolids === extraSolids)
                         stage.__extraSolids = [];
                     for (const d of disposables)
@@ -2204,6 +2251,7 @@ transformed.z += aFlutter * 0.2 * cos(uTime * 3.8 + position.z * 0.4);`);
                 debug() {
                     return {
                         course: id,
+                        g20: g20.stats(),
                         palmCount,
                         houseCount,
                         flagCount: slFlagCount,
@@ -2215,11 +2263,19 @@ transformed.z += aFlutter * 0.2 * cos(uTime * 3.8 + position.z * 0.4);`);
             };
         }
 
+        const g20bv = createBiomeGraphics20({
+            C, PB, stdMat, parentGroup: group, disposables, regMat, regGeo, stage, course: 'bavaria',
+            roadPos, frameAt: (si) => { const r = roadPos(si, 0); return { tx: r[2], tz: r[3] }; },
+            groundH: (gx, gz) => stage.terr(gx, gz), avoidSolids: extraSolids,
+        });
+        window.__wrBiomeGfx = { course: 'bavaria', setEnabled: (v) => g20bv.setEnabled(v), isEnabled: () => g20bv.isEnabled(), planarNow: (cam) => g20bv.planarNow(cam), setExternalCam: (cam) => g20bv.setExternalCam(cam), stats: () => g20bv.stats() };
         return {
-            update(dt) {
+            update(dt, cam) {
                 if (bvBirds) bvBirds.update(dt || 0);
+                g20bv.update(dt || 0, cam);
             },
             dispose() {
+                if (window.__wrBiomeGfx && window.__wrBiomeGfx.course === 'bavaria') window.__wrBiomeGfx = null;
                 if (stage.__extraSolids === extraSolids)
                     stage.__extraSolids = [];
                 for (const d of disposables)
@@ -2227,7 +2283,7 @@ transformed.z += aFlutter * 0.2 * cos(uTime * 3.8 + position.z * 0.4);`);
                 group.removeFromParent();
             },
             debug() {
-                return { course: id, cowCount, palmCount, houseCount, fencePosts: bvFencePosts, summitCross: bvCrossCount, birdCount: bvBirds ? bvBirds.count : 0 };
+                return { course: id, cowCount, palmCount, houseCount, fencePosts: bvFencePosts, summitCross: bvCrossCount, birdCount: bvBirds ? bvBirds.count : 0, g20: g20bv.stats() };
             },
         };
     };

@@ -23,6 +23,39 @@ const KIDS_LEVELS = [
   },
 ];
 
+const KIDS_CARS = [
+  {
+    id: 'vesper', name: 'Vesper Turbo 16', short: 'Vesper', num: '7',
+    liveries: [
+      { id: 'works', name: 'Gelb', colours: ['#f9b200', '#1e1b60', '#009e97'] },
+      { id: 'aurora', name: 'Weiß-Rot', colours: ['#eceae4', '#a81420', '#17264d'] },
+      { id: 'lagoon', name: 'Türkis', colours: ['#0d7c92', '#141a26', '#f09a1e'] },
+    ],
+  },
+  {
+    id: 'halden', name: 'Halden RX4', short: 'Halden', num: '27',
+    liveries: [
+      { id: 'works', name: 'Rot', colours: ['#c21d02', '#092231', '#0ebdb6'] },
+      { id: 'glacier', name: 'Blau', colours: ['#0f57b4', '#101317', '#ffc400'] },
+      { id: 'moss', name: 'Grün', colours: ['#17553a', '#1f1f1d', '#e0ac3a'] },
+    ],
+  },
+  {
+    id: 'tarn', name: 'Tarn 1800 GT', short: 'Tarn', num: '27',
+    liveries: [
+      { id: 'works', name: 'Orange', colours: ['#c84c0b', '#ede1be', '#39180e'] },
+      { id: 'pine', name: 'Tannengrün', colours: ['#123f2b', '#ede1be', '#d9a52c'] },
+      { id: 'harbour', name: 'Hellblau', colours: ['#5f93b8', '#ede1be', '#c8421a'] },
+    ],
+  },
+];
+
+function validKidsCar(carId: any, liveryId?: any) {
+  const m = KIDS_CARS.find((c) => c.id === carId) || KIDS_CARS[0];
+  const l = m.liveries.find((x) => x.id === liveryId) || m.liveries[0];
+  return { car: m.id, livery: l.id };
+}
+
 export function installKidsMode(rally: any): any {
   const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 
@@ -35,7 +68,23 @@ export function installKidsMode(rally: any): any {
     chooserOpen: false,
     menuOpen: false,
     inRun: false,
+    car: 'vesper',
+    livery: 'works',
   };
+  const perModelLivery: Record<string, string> = { vesper: 'works', halden: 'works', tarn: 'works' };
+  try {
+    const saved = JSON.parse(localStorage.getItem('wr.kidsCar') || 'null');
+    if (saved && saved.perModel && typeof saved.perModel === 'object') {
+      for (const m of KIDS_CARS) {
+        const lid = saved.perModel[m.id];
+        if (m.liveries.some((l) => l.id === lid)) perModelLivery[m.id] = lid;
+      }
+    }
+    const initSel = validKidsCar(saved && saved.car, saved && saved.livery);
+    kids.car = initSel.car;
+    perModelLivery[initSel.car] = initSel.livery;
+    kids.livery = perModelLivery[kids.car];
+  } catch {}
 
   const css = `
 body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.wr-kids-active [data-r="arr"],body.wr-kids-active [data-r="pen"]{display:none!important}
@@ -84,7 +133,19 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
 .km-go{background:#23a34a;color:#fff;border:none;border-radius:12px;padding:14px;font:800 17px system-ui,sans-serif;cursor:pointer;touch-action:manipulation;width:100%}
 .km-foot{margin-top:20px;background:rgba(255,255,255,.09);border-radius:12px;padding:12px 16px;color:#d7ebf8;font-size:13px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
 .km-toggle{background:#23a34a;color:#fff;border:none;border-radius:9px;padding:9px 13px;font:700 13px system-ui,sans-serif;cursor:pointer}
-.km-toggle.off{background:rgba(255,255,255,.22);color:#fff}
+.km-carbar{margin-top:14px;background:rgba(255,255,255,.12);border:2px solid rgba(242,194,48,.55);border-radius:16px;padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;color:#fff}
+.km-car-title{font:900 14px system-ui,sans-serif;color:#f2c230;white-space:nowrap;letter-spacing:.3px}
+.km-car-arrow{min-width:40px;min-height:40px;width:40px;height:40px;border-radius:50%;border:none;background:#f2c230;color:#14181a;font:900 15px system-ui,sans-serif;cursor:pointer;touch-action:manipulation;padding:0}
+.km-car-svg{width:112px;height:42px;flex:none;display:block;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.km-car-names{min-width:110px;text-align:left;line-height:1.15}
+.km-car-name{font:900 15px system-ui,sans-serif;color:#fff;white-space:nowrap}
+.km-car-livname{font:800 12px system-ui,sans-serif;color:#f2c230;margin-top:2px}
+.km-car-models,.km-car-colors{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.km-model-chip{min-height:40px;min-width:40px;padding:8px 12px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;font:800 13px system-ui,sans-serif;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+.km-model-chip.sel{background:#f2c230;border-color:#f2c230;color:#14181a}
+.km-color-btn{width:40px;height:40px;min-width:40px;min-height:40px;border-radius:50%;border:2px solid transparent;background:transparent;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;touch-action:manipulation}
+.km-color-btn.sel{border-color:#f2c230;background:rgba(242,194,48,.2)}
+.km-color-dot{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.85);display:block;box-shadow:0 2px 4px rgba(0,0,0,.3)}
 
 #wrKidsHud{position:fixed;z-index:32;left:50%;transform:translateX(-50%);top:max(52px,calc(env(safe-area-inset-top) + 48px));display:none;gap:7px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;flex-wrap:nowrap}
 #wrKidsHud.on{display:flex}
@@ -131,6 +192,11 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
   .km-body p{font-size:12px;margin-bottom:8px;line-height:1.3}
   .km-go{padding:10px;font-size:15px;min-height:44px}
   .km-foot{margin-top:12px;padding:10px 12px;gap:8px}
+  .km-carbar{margin-top:10px;padding:8px 8px;gap:6px;border-radius:14px}
+  .km-car-svg{width:92px;height:36px}
+  .km-car-names{min-width:96px}
+  .km-car-name{font-size:13px}
+  .km-model-chip{padding:7px 9px;font-size:12px}
   .km-foot > span{font-size:11px;line-height:1.3}
 }
 @media (orientation:landscape) and (max-height:540px){
@@ -161,6 +227,14 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
   .km-body p{display:none}
   .km-go{padding:9px;font-size:14px;min-height:38px}
   .km-foot{margin-top:8px;padding:7px 10px;font-size:11px}
+  .km-carbar{margin-top:6px;padding:4px 8px;gap:6px;flex-wrap:nowrap}
+  .km-car-title{display:none}
+  .km-car-svg{width:80px;height:30px}
+  .km-car-names{min-width:84px}
+  .km-car-name{font-size:12px}
+  .km-car-livname{font-size:11px}
+  .km-model-chip{padding:5px 9px;font-size:12px;min-height:40px}
+  .km-color-btn,.km-car-arrow{width:40px;height:40px;min-width:40px;min-height:40px}
   .km-toggle{padding:7px 10px;font-size:12px}
   #wrKidsResult{padding:10px}
   .kr-card{padding:14px 18px;border-radius:18px}
@@ -266,6 +340,38 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
             </div>
           </div>`).join('')}
       </div>
+      <div class="km-carbar" id="kmCarBar" role="group" aria-label="Mein Auto auswählen">
+        <span class="km-car-title">Mein Auto:</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap">
+          <button type="button" class="km-car-arrow" id="kmCarPrev" aria-label="Vorheriges Auto">◀</button>
+          <svg id="kmCarSvg" class="km-car-svg" viewBox="0 0 170 64" aria-hidden="true">
+          <path d="M14 46 L22 30 L52 27 L70 13 L114 13 L132 28 L152 32 L158 46 Z" fill="#f9b200" id="kmSvgBody"/>
+          <path d="M22 30 L52 27 L132 28 L152 32 L132 36 L48 35 Z" fill="#1e1b60" id="kmSvgStripe"/>
+          <path d="M20 42 L156 42 L158 46 L14 46 Z" fill="#009e97" id="kmSvgAccent"/>
+          <path d="M74 17 L88 17 L88 29 L62 29 Z" fill="#1b2b38"/>
+          <path d="M92 17 L111 17 L124 29 L92 29 Z" fill="#1b2b38"/>
+          <rect x="120" y="8" width="22" height="5" rx="2" fill="#1b2b38"/>
+          <circle cx="82" cy="40" r="10" fill="#ffffff" stroke="#172531" stroke-width="1.5"/>
+          <text id="kmSvgNum" x="82" y="44" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="12" fill="#172531">7</text>
+          <circle cx="40" cy="47" r="11" fill="#14181a"/><circle cx="40" cy="47" r="5" fill="#c8d2da"/>
+          <circle cx="132" cy="47" r="11" fill="#14181a"/><circle cx="132" cy="47" r="5" fill="#c8d2da"/>
+          <rect x="150" y="33" width="7" height="5" rx="1.5" fill="#fff6c0"/>
+          </svg>
+          <div class="km-car-names">
+            <div class="km-car-name" id="kmCarName">Vesper Turbo 16</div>
+            <div class="km-car-livname" id="kmCarLiveryName">Gelb</div>
+          </div>
+          <button type="button" class="km-car-arrow" id="kmCarNext" aria-label="Nächstes Auto">▶</button>
+        </div>
+        <div class="km-car-models" role="group" aria-label="Modell wählen">
+          ${KIDS_CARS.map((m) => `<button type="button" class="km-model-chip" data-km-model="${m.id}" id="kmCarModel-${m.id}" aria-label="Modell ${m.name}">${m.short}</button>`).join('')}
+        </div>
+        <div class="km-car-colors" id="kmCarColors">
+          <button type="button" class="km-color-btn" id="kmCarColor-0" data-km-color="0"><span class="km-color-dot"></span></button>
+          <button type="button" class="km-color-btn" id="kmCarColor-1" data-km-color="1"><span class="km-color-dot"></span></button>
+          <button type="button" class="km-color-btn" id="kmCarColor-2" data-km-color="2"><span class="km-color-dot"></span></button>
+        </div>
+      </div>
       <div class="km-foot">
         <span>Tipp: Lenken mit ◀ ▶ am Bildschirm. GAS und Kurvenhilfe lassen sich hier umschalten:</span>
         <div id="kmFootBtns" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -308,7 +414,50 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
     </div>`;
   document.body.appendChild(resultOverlay);
 
+  function persistKidsCar() {
+    try {
+      localStorage.setItem('wr.kidsCar', JSON.stringify({ car: kids.car, livery: kids.livery, perModel: { ...perModelLivery } }));
+    } catch {}
+  }
+
+  function renderCarPicker() {
+    const sel = validKidsCar(kids.car, kids.livery);
+    kids.car = sel.car; kids.livery = sel.livery;
+    const m = KIDS_CARS.find((c) => c.id === kids.car) || KIDS_CARS[0];
+    const li = m.liveries.find((l) => l.id === kids.livery) || m.liveries[0];
+    const q = (id: string) => menu.querySelector('#' + id) as HTMLElement | null;
+    if (!q('kmCarBar')) return;
+    if (q('kmCarName')) q('kmCarName')!.textContent = m.name;
+    if (q('kmCarLiveryName')) q('kmCarLiveryName')!.textContent = li.name;
+    if (q('kmSvgNum')) q('kmSvgNum')!.textContent = m.num;
+    (q('kmSvgBody') as any)?.setAttribute('fill', li.colours[0]);
+    (q('kmSvgStripe') as any)?.setAttribute('fill', li.colours[1]);
+    (q('kmSvgAccent') as any)?.setAttribute('fill', li.colours[2]);
+    menu.querySelectorAll('.km-model-chip').forEach((el: HTMLElement) => {
+      el.classList.toggle('sel', el.dataset.kmModel === kids.car);
+    });
+    for (let i = 0; i < 3; i++) {
+      const b = q('kmCarColor-' + i) as HTMLElement;
+      const lv = m.liveries[i];
+      b.classList.toggle('sel', lv.id === li.id);
+      b.setAttribute('aria-label', 'Farbe ' + lv.name + ' für ' + m.short);
+      const dot = b.querySelector('.km-color-dot') as HTMLElement;
+      dot.style.background = `linear-gradient(135deg, ${lv.colours[0]} 0 52%, ${lv.colours[1]} 52% 76%, ${lv.colours[2]} 76% 100%)`;
+    }
+  }
+
+  function setKidsCar(carId: string, liveryId?: string) {
+    const sel = validKidsCar(carId, liveryId || perModelLivery[carId]);
+    kids.car = sel.car;
+    kids.livery = sel.livery;
+    perModelLivery[sel.car] = sel.livery;
+    persistKidsCar();
+    renderCarPicker();
+    return { car: kids.car, livery: kids.livery };
+  }
+
   function updateToggles() {
+    renderCarPicker();
     const gasTxt = kids.autoGas ? 'Auto-Gas: AN' : 'Auto-Gas: aus';
     const asTxt = kids.assist ? 'Lenkhilfe: AN' : 'Lenkhilfe: aus';
     menu.querySelector('#kmToggleGas').textContent = gasTxt;
@@ -570,7 +719,8 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
     holdCar(false);
     updateToggles();
     try {
-      await rally.drive({ course: courseId, reverse: false, condition: 'clear', car: 'vesper' });
+      const sel = validKidsCar(kids.car, kids.livery);
+      await rally.drive({ course: courseId, reverse: false, condition: 'clear', car: sel.car, livery: sel.livery });
       kids.active = true;
       kids.inRun = true;
       lastPersistedAutoGear = false;
@@ -714,6 +864,37 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
     updateToggles();
   });
 
+  menu.querySelector('#kmCarPrev').addEventListener('click', (e) => {
+    e.stopPropagation(); e.preventDefault();
+    const combos: Array<[string, string]> = [];
+    for (const m of KIDS_CARS) for (const l of m.liveries) combos.push([m.id, l.id]);
+    const idx = combos.findIndex(([c, l]) => c === kids.car && l === kids.livery);
+    const next = combos[(idx - 1 + combos.length) % combos.length];
+    setKidsCar(next[0], next[1]);
+  });
+  menu.querySelector('#kmCarNext').addEventListener('click', (e) => {
+    e.stopPropagation(); e.preventDefault();
+    const combos: Array<[string, string]> = [];
+    for (const m of KIDS_CARS) for (const l of m.liveries) combos.push([m.id, l.id]);
+    const idx = combos.findIndex(([c, l]) => c === kids.car && l === kids.livery);
+    const next = combos[(idx + 1) % combos.length];
+    setKidsCar(next[0], next[1]);
+  });
+  menu.querySelectorAll('.km-model-chip').forEach((btn: HTMLElement) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation(); e.preventDefault();
+      setKidsCar(btn.dataset.kmModel || 'vesper');
+    });
+  });
+  for (let i = 0; i < 3; i++) {
+    const b = menu.querySelector('#kmCarColor-' + i) as HTMLElement;
+    b.addEventListener('click', (e) => {
+      e.stopPropagation(); e.preventDefault();
+      const m = KIDS_CARS.find((c) => c.id === kids.car) || KIDS_CARS[0];
+      setKidsCar(m.id, m.liveries[i].id);
+    });
+  }
+
   hudBar.querySelectorAll('button[data-k]').forEach((b: HTMLElement) => {
     b.addEventListener('click', (ev) => {
       ev.preventDefault();
@@ -806,7 +987,8 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
     ['chooser', 'Konto / Passkey (#mcAcctBtn)', 'accountModal'],
     ['chooser', 'Bestenliste (#mcBoardBtn)', 'boardModal (über Chooser, Schließen kehrt zum Chooser zurück)'],
     ['chooser', 'Abmelden (#mcLogoutBtn)', 'auth'],
-    ['kidsMenu', 'Level-Karte / Los geht’s (#data-go / km-card)', 'hud (Kids-Strecke startKidsLevel, kids.inRun=true)'],
+    ['kidsMenu', 'Level-Karte / Los geht’s (#data-go / km-card)', 'hud (Kids-Strecke startKidsLevel mit gewähltem kids.car / kids.livery, kids.inRun=true)'],
+    ['kidsMenu', 'Auto wählen (#kmCarModel-*, #kmCarColor-*, #kmCarPrev/#kmCarNext)', 'bleibt kidsMenu; Auto + Farbe gespeichert (wr.kidsCar) und aktiv bei nächstem Level-Start'],
     ['kidsMenu', 'Weiterfahren (#kmCloseMenuBtn, nur aus laufender Kids-Fahrt)', 'hud (resume, kids.menuOpen=false)'],
     ['kidsMenu', 'Strecken / Auto-Gas / Lenkhilfe im Kids-HUD', 'bleibt Kids (kids.inRun unverändert)'],
     ['kidsMenu', 'Modus wechseln (#kmModeChooserBtn)', 'chooser'],
@@ -850,6 +1032,9 @@ body.wr-kids-active [data-r="wrong"],body.wr-kids-active [data-r="stuck"],body.w
     openKidsMenu: () => openKidsMenu(true),
     setMode,
     startKidsLevel,
+    setCar: setKidsCar,
+    getCar: () => ({ car: kids.car, livery: kids.livery }),
+    cars: () => KIDS_CARS.map((m) => ({ id: m.id, name: m.name, liveries: m.liveries.map((l) => l.id) })),
     currentCourse: () => kids.currentCourse,
     tickRecovery,
     suppressSocialBar: () => kids.active || kids.chooserOpen,

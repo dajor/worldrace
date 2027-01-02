@@ -519,9 +519,14 @@ ${s
   lay(2, w * a * grass, wp.xz, .9, far, nf.g); lay(3, w * a * (1. - grass) * (1. - lit), wp.xz, 1., far, nf.b); lay(4, w * a * (1. - grass) * lit, wp.xz, 1., far, nf.g); layRock(5, w * rock, wp, N, 1.1, far); lay(7, w * wetB, wp.xz, .8, far, nf.b);`}
 }`;
 function fx(s, t, e, i) {
-    const snowPro = !!t && !(typeof location !== "undefined" && new URLSearchParams(location.hash.slice(1)).has("fresh"));
+    const isFreshHash = typeof location !== "undefined" && new URLSearchParams(location.hash.slice(1)).has("fresh");
+    const snowPro = !!t && !isFreshHash;
     if (snowPro)
         s.uSarvazOn = __ctx.Ge.uSarvazSnow || (__ctx.Ge.uSarvazSnow = { value: 1 });
+    const gfx20On = !t && !isFreshHash;
+    const gfx20Mode = e && e.key === "bavaria" ? 2 : e && e.key === "srilanka" ? 3 : 1;
+    if (gfx20On)
+        s.uGfx20On = __ctx.Ge.uBiomeGfxOn || (__ctx.Ge.uBiomeGfxOn = { value: 1 });
     let n = new __ctx.rn({ color: 16777215, roughness: 1, metalness: 0 });
     return ((n.name = i ? "road" : "land"),
         (n.envMapIntensity = 1),
@@ -540,7 +545,7 @@ uniform sampler2D uH; uniform vec4 uHp; varying vec3 vNw;`)
                         .replace("#include <beginnormal_vertex>", "vec3 objectNormal = vec3(0., 1., 0.);")),
                 (r.fragmentShader = r.fragmentShader
                     .replace("#include <common>", `#include <common>
-${i ? "varying vec4 vRoad; varying vec3 vKind; varying vec3 vNw;" : "varying vec3 vNw;"} vec3 gN; float gRo, gAO, gWet; ${snowPro ? "uniform float uSarvazOn;" : ""}`)
+${i ? "varying vec4 vRoad; varying vec3 vKind; varying vec3 vNw;" : "varying vec3 vNw;"} vec3 gN; float gRo, gAO, gWet; ${snowPro ? "uniform float uSarvazOn;" : ""}${gfx20On ? "uniform float uGfx20On;" : ""}`)
                     .replace("#include <map_pars_fragment>", "")
                     .replace("void main() {", gT(t, e) +
                     `
@@ -563,7 +568,33 @@ void main() {`)
             puddle = on * smoothstep(.55, .72, nz.b * .55 + nf.r * .3 + rut * .22 - loose * .2) * uWetAll; gWet = clamp(max(uWetAll * .85, wet * 1.2), 0., 1.);`}`
                     : "N = vec3(ct.r * 2. - 1.004, 0., ct.g * 2. - 1.004); N.y = sqrt(max(.02, 1. - dot(N.xz, N.xz))); natureGround(wp, N, ct.b * 51., ct.a, cn.r, far, nz, nf, 1.); float pol = 0.; gWet = uWetAll * .6;"}
           sC /= sW; sN /= sW; sR /= sW; sH /= sW;
-          sN *= 1. - .55 * smoothstep(60., 260., dist); ${t ? (snowPro && i ? "if (uSarvazOn < 0.5) { sR = mix(sR, .42, pol * .8); sC *= mix(1., .90, pol); sN *= mix(1., .55, pol); } else { sR = mix(sR, .36, pol * .85); sC *= mix(1., .92, pol); sN *= mix(1., .65, pol); float iceRut = on * exp(-pow((ad - .79) / .26, 2.)) * (.7 + .3 * nf.r) * (1. - edge); sR = mix(sR, .05, iceRut * .92); sC = mix(sC, sC * vec3(.78, .92, 1.08), iceRut * .85); float sastR = sin(dot(wp.xz, vec2(2.4, 1.3)) + nz.g * 7.); sN += vec2(.12, .08) * sastR * (1. - on) * (1. - far * .5); }" : "sR = mix(sR, .42, pol * .8); sC *= mix(1., .90, pol); sN *= mix(1., .55, pol);") : "sC *= mix(vec3(1.), vec3(.80, .79, .78), pol); sN *= mix(1., .6, pol);"}
+          sN *= 1. - .55 * smoothstep(60., 260., dist);
+          ${gfx20On && i && gfx20Mode === 1 ? `if (uGfx20On > 0.5) {
+              float pmG = smoothstep(0.53, 0.69, nz.b * 0.5 + nf.g * 0.33 + rut * 0.2) * on;
+              float ripG = sin(wp.x * 7.3 + uTime * 2.3) * cos(wp.z * 6.9 - uTime * 1.8);
+              sR = mix(sR, 0.04, pmG * 0.96);
+              sC *= mix(1.0, 0.45, pmG);
+              sN = mix(sN, vec2(ripG * 0.03), pmG);
+          }` : ""}${gfx20On && i && gfx20Mode === 3 ? `if (uGfx20On > 0.5) {
+              float wmS = smoothstep(0.44, 0.66, nz.g * 0.56 + nf.b * 0.36) * on;
+              vec2 rc = fract(wp.xz * 1.7) - 0.5;
+              float rr = sin(length(rc) * 36.0 - uTime * 21.0) * exp(-length(rc) * 4.2);
+              sR = mix(sR, 0.07, wmS * 0.9);
+              sC *= mix(1.0, 0.70, wmS * 0.85);
+              sN += vec2(rr * 0.04, -rr * 0.03) * wmS;
+          }` : ""}${gfx20On && !i && gfx20Mode === 2 ? `if (uGfx20On > 0.5) {
+              float rockM = smoothstep(0.80, 0.52, N.y);
+              float strata = 0.5 + 0.5 * sin(wp.y * 2.7 + nz.r * 5.0 + nf.g * 2.0);
+              sC *= mix(1.0, mix(0.80, 1.12, strata), rockM * 0.62);
+              sN += vec2(strata - 0.5, nf.r - 0.5) * 0.28 * rockM;
+              sC *= mix(vec3(1.0), vec3(0.95, 1.06, 0.91), (1.0 - rockM) * 0.7);
+              vec2 fc = floor(wp.xz * 11.0);
+              vec3 fh = fract(sin(vec3(dot(fc, vec2(127.1, 311.7)), dot(fc, vec2(269.5, 183.3)), dot(fc, vec2(419.2, 371.9)))) * 43758.5453);
+              float patchM = smoothstep(0.45, 0.62, nz.g) * (1.0 - far) * smoothstep(0.80, 0.94, N.y);
+              float fl = step(0.935, fh.x) * patchM;
+              vec3 flCol = mix(vec3(0.92, 0.74, 0.06), vec3(0.95, 0.94, 0.88), step(0.5, fh.y));
+              sC = mix(sC, flCol, fl * 0.88);
+          }` : ""} ${t ? (snowPro && i ? "if (uSarvazOn < 0.5) { sR = mix(sR, .42, pol * .8); sC *= mix(1., .90, pol); sN *= mix(1., .55, pol); } else { sR = mix(sR, .36, pol * .85); sC *= mix(1., .92, pol); sN *= mix(1., .65, pol); float iceRut = on * exp(-pow((ad - .79) / .26, 2.)) * (.7 + .3 * nf.r) * (1. - edge); sR = mix(sR, .05, iceRut * .92); sC = mix(sC, sC * vec3(.78, .92, 1.08), iceRut * .85); float sastR = sin(dot(wp.xz, vec2(2.4, 1.3)) + nz.g * 7.); sN += vec2(.12, .08) * sastR * (1. - on) * (1. - far * .5); }" : "sR = mix(sR, .42, pol * .8); sC *= mix(1., .90, pol); sN *= mix(1., .55, pol);") : "sC *= mix(vec3(1.), vec3(.80, .79, .78), pol); sN *= mix(1., .6, pol);"}
           float mac = texture2D(uNoise, wp.xz / 310.).r * .6 + nz.g * .4; sC *= ${t ? "mix(.94, 1.05, mac)" : "mix(vec3(.74, .76, .74), vec3(1.26, 1.2, 1.14), mac)"};
           ${t ? "" : "float dk = gWet * (1. - .35 * sH); sC *= mix(1., .52, dk); sR = mix(sR, .46 + .3 * sH, gWet * .8); puddle *= smoothstep(.62, .30, sH); sR = mix(sR, .05, puddle); sC *= mix(1., .55, puddle); sN *= 1. - puddle * .97;"}
           ${snowPro && !i ? "if (uSarvazOn > 0.5) { float sas = sin(dot(wp.xz, vec2(2.1, 1.2)) + nz.b * 6.) * .6 + sin(dot(wp.xz, vec2(-1.3, 2.6)) + nf.g * 7.) * .4; sN += vec2(sas * .42, sas * .3) * (1. - far * .35); sC *= mix(vec3(.91, .95, 1.04), vec3(1.05, 1.03, 1.0), .5 + .5 * sas); }" : ""}
@@ -580,7 +611,7 @@ void main() {`)
 #include <opaque_fragment>`
                     : "#include <opaque_fragment>")));
         }),
-        (n.customProgramCacheKey = () => "ground" + t + i + (e.key ? "-" + e.key : "") + (snowPro ? "-sar2" : "")),
+        (n.customProgramCacheKey = () => "ground" + t + i + (e.key ? "-" + e.key : "") + (snowPro ? "-sar2" : "") + (gfx20On ? "-g20m" + gfx20Mode : "")),
         dn(n));
 }
 var Zs = 64;
