@@ -1,6 +1,14 @@
 {
-  "version": "1.14.0",
+  "version": "1.15.0",
   "history": [
+    {
+      "version": "1.15.0",
+      "date": "2027-01-02",
+      "title": "Umgebungsgeraeusche fuer die Strecken: Sri Lanka Brandung und Meereswellen mit Schaumkrone",
+      "changes": [
+        "Umgebungsgeraeusche fuer die Strecken: Sri Lanka Brandung und Meereswellen mit Schaumkronen, Palmenwind und Vogelrufe; Bayern Kuhglocken-Herde in Stereo und Almenwind; Wald Vogelgesang und Kronenrauschen; Schnee-Hoehenwind - leiser und automatisch abgesenkt waehrend der Beifahrer spricht"
+      ]
+    },
     {
       "version": "1.14.0",
       "date": "2027-01-02",
