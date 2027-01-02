@@ -1,6 +1,15 @@
 {
-  "version": "1.12.0",
+  "version": "1.13.0",
   "history": [
+    {
+      "version": "1.13.0",
+      "date": "2027-01-02",
+      "title": "Kids-Menue: Autoauswahl mit 3 Modellen und je 3 Lackierungen (Vesper, Halden, Tarn) inklus",
+      "changes": [
+        "Kids-Menue: Autoauswahl mit 3 Modellen und je 3 Lackierungen (Vesper, Halden, Tarn) inklusive Farbvorschau, gespeicherter Wahl und Wechsel auch im Pause-Menue; das gewaehlte Auto faehrt wirklich auf der Strecke",
+        "Graphics 2.0 auf Kaarnajoki, Bavarian Alps und Colombo-Galle: Waldsee mit Planar-Spiegelung, Pfuetzen, Bodennebel und Sonnenstrahlen; bayerische Leitplanken, Alpentunnel mit Beleuchtung, Bergsee und Blumenwiesen; Sri Lanka Ozeanwellen mit Sonnenglitzer, Sonnenuntergang, nasse Asphaltstellen und tropischer Regen (mit mobilen Fallbacks, Physik und Bestenlisten unveraendert)"
+      ]
+    },
     {
       "version": "1.12.0",
       "date": "2027-01-01",
