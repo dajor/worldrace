@@ -131,6 +131,7 @@ def main():
             ('languages-tts', [py, '-u', 'tools/check_languages.py', '--base', base_no_slash]),
             ('cloud-auth-leaderboards-touch', [py, '-u', 'tools/check_cloud_touch.py', '--base', base_no_slash]),
             ('leaderboard-persistence-top10-trophy', [py, '-u', 'tools/check_leaderboard_trophy.py', '--base', base_no_slash]),
+            ('trophy-name-save-ux', [py, '-u', 'tools/check_trophy_save_ux.py', '--base', base_no_slash]),
             ('community-registered-drivers-guests-counters', [py, '-u', 'tools/check_community_stats.py', '--base', base_no_slash]),
             ('environment-atmosphere-and-speed-feel', [py, '-u', 'tools/check_atmosphere_speed.py', '--base', base_no_slash]),
             ('ambient-soundscape-atmosphere', [py, '-u', 'tools/check_ambient_sound.py', '--base', base_no_slash]),

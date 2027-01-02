@@ -59,7 +59,8 @@ export function installCloudSocial(rally: any): any {
   let trophyState: any = { status: 'idle' };
   let trophyDismissedFor: string | null = null;
   let trophyLastPayload: any = null;
-  let trophySavedNote = false;
+  let trophyMsgState: any = { kind: 'idle', text: '' };
+  let trBtnResetTimer: any = null;
 
   const css = `
 #wrSocialBar{position:fixed;left:12px;top:16px;z-index:34;display:none;flex-direction:column;gap:6px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:rgba(14,18,22,.9);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:7px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 8px 28px rgba(0,0,0,.32)}
@@ -262,6 +263,62 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
   #wrSocialBar .wr-full{min-height:48px;padding:0 12px}
   #wrSocialBar .wr-pill{min-height:44px;display:flex;align-items:center;justify-content:center;padding:7px 8px;white-space:normal;line-height:1.15;font-size:12px;box-sizing:border-box}
   #wrSocialBar .wr-sub-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* Clean trophy + name save UX (overrides earlier compact 2-col collisions) */
+.wr-tr-hd{display:flex;align-items:center;gap:10px;margin:2px 0 4px}
+.wr-tr-hd-medal{font-size:32px;line-height:1;flex:none}
+.wr-tr-hd-txt{flex:1;min-width:0}
+.wr-tr-hd-txt .wr-tr-title{margin:1px 0 0;text-align:left}
+.wr-tr-hd-time{flex:none;background:rgba(242,194,48,.18);border:1px solid rgba(242,194,48,.45);color:#ffe28a;border-radius:10px;padding:5px 9px;font:900 13px/1.15 system-ui,sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.wr-tr-hd-time .rk{display:block;font-size:11px;opacity:.9}
+.wr-tr-list{max-height:120px;margin:5px 0 6px}
+.wr-tr-row{grid-template-columns:28px minmax(0,1fr) auto;gap:8px}
+.wr-tr-label{font:700 12px/1.3 system-ui,sans-serif;color:#d5dee5;margin:5px 0 2px;text-align:left}
+.wr-tr-form{display:flex;flex-direction:row;gap:8px;align-items:center;margin:3px 0 4px}
+.wr-tr-form input{flex:1;min-width:0;min-height:44px;font-size:16px;padding:9px 12px;border-radius:11px}
+.wr-tr-form button{flex:none;min-width:96px;min-height:44px;padding:0 14px;border-radius:11px;background:#23a34a;color:#fff;font:800 14px/1 system-ui,sans-serif}
+.wr-tr-form button:disabled{opacity:.65;cursor:default}
+.wr-tr-form button.saved-btn{background:#16a34a}
+.wr-tr-name.tr-invalid{border:2px solid #ef4444!important}
+.wr-tr-msg{display:block;min-height:20px;font:700 12px/1.35 system-ui,sans-serif;text-align:center;border-radius:10px;padding:5px 9px;margin:4px 0 5px;color:#b7c3cb;background:rgba(255,255,255,.05);box-sizing:border-box}
+.wr-tr-msg.ok,.kr-trophy-slot .wr-tr-msg.ok{color:#14532d;background:#dcfce7;border:1.5px solid #22c55e;font-weight:800}
+.wr-tr-msg.err,.kr-trophy-slot .wr-tr-msg.err{color:#7f1d1d;background:#fee2e2;border:1.5px solid #ef4444;font-weight:800}
+.wr-tr-msg.saving,.kr-trophy-slot .wr-tr-msg.saving{color:#1e3a8a;background:#dbeafe;border:1.5px solid #60a5fa;font-weight:800}
+.kr-trophy-slot .wr-tr-msg{display:block!important}
+.kr-trophy-slot .wr-tr-body{display:block!important;margin:0!important}
+.kr-trophy-slot .wr-tr-form{display:flex!important;margin:3px 0 4px!important}
+.kr-trophy-slot .wr-tr-list{display:block!important;max-width:100%;overflow:auto;margin:4px 0 5px}
+.kr-trophy-slot .wr-tr-label{color:#3b4752}
+.kr-trophy-slot .wr-tr-msg{color:#4b5563}
+.kr-trophy-slot .wr-tr-msg.ok{color:#14532d}
+.kr-trophy-slot .wr-tr-msg.err{color:#7f1d1d}
+.kr-trophy-slot .wr-tr-msg.saving{color:#1e3a8a}
+.kr-trophy-slot .wr-tr-hint{color:#5b6470}
+.kr-trophy-slot .wr-tr-hd-time{background:#fff4c2;border-color:#e5c445;color:#5c3d00}
+.kr-trophy-slot .wr-tr-row.me{transition:background .2s,box-shadow .2s}
+@keyframes trSavedFlash{0%,100%{box-shadow:0 0 0 0 rgba(242,194,48,0)}25%{box-shadow:0 0 0 4px rgba(242,194,48,.95);background:#ffd43b}65%{background:#fff3b0}}
+.wr-tr-row.me.just-saved{animation:trSavedFlash 1.1s ease-in-out 2}
+.kr-trophy-slot .wr-tr-actions{display:none}
+
+@media (orientation:landscape) and (max-height:540px){
+  .kr-trophy-slot{margin:2px 0 4px}
+  .kr-trophy-slot .kr-tr-box{padding:6px 10px;border-width:2px;border-radius:14px}
+  .kr-trophy-slot .wr-tr-hd{margin:0 0 3px;gap:7px}
+  .kr-trophy-slot .wr-tr-hd-medal{font-size:20px}
+  .kr-trophy-slot .wr-tr-hd-txt .wr-tr-kicker{font-size:9px;letter-spacing:1px}
+  .kr-trophy-slot .wr-tr-hd-txt .wr-tr-title{font-size:13px;line-height:1.15;margin:0;display:block}
+  .kr-trophy-slot .wr-tr-hd-time{padding:3px 7px;font-size:11px}
+  .kr-trophy-slot .wr-tr-hd-time .rk{display:inline;margin-left:4px;font-size:10.5px}
+  .kr-trophy-slot .wr-tr-list{max-height:42px;margin:3px 0 4px;padding:0}
+  .kr-trophy-slot .wr-tr-row{grid-template-columns:22px minmax(0,1fr) auto;padding:2px 7px;font-size:11px;line-height:1.2;gap:6px}
+  .kr-trophy-slot .wr-tr-label{display:none}
+  .kr-trophy-slot .wr-tr-hint{display:none}
+  .kr-trophy-slot .wr-tr-pills{display:none}
+  .kr-trophy-slot .wr-tr-form{margin:2px 0}
+  .kr-trophy-slot .wr-tr-form input{min-height:40px;padding:4px 10px;font-size:16px}
+  .kr-trophy-slot .wr-tr-form button{min-height:40px;min-width:88px;padding:0 12px;font-size:13px}
+  .kr-trophy-slot .wr-tr-msg{min-height:23px;font-size:11.5px;padding:3px 7px;margin:3px 0 0}
 }
 `;
   const styleEl = document.createElement('style');
@@ -1008,46 +1065,52 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
 
   function buildTrophyInnerHtml(inKids: boolean): string {
     const st = trophyState;
+    const msgClass = stMsgClass();
+    const msgText = trophyMsgState.kind === 'idle' || !trophyMsgState.text
+      ? 'Ändere oben deinen Namen und tippe auf Sichern – er erscheint sofort in der Liste.'
+      : trophyMsgState.text;
     if (st.status === 'loading') {
       return `<div class="kr-tr-box"><div class="wr-tr-kicker">${inKids ? 'World Race Kids' : courseLabel(st.course)}</div>
-        <div class="wr-tr-medal">⏱️</div><p class="wr-tr-title">Lauf wird in die Bestenliste eingetragen …</p>
-        <p class="wr-tr-msg">${esc(st.myName || '')} · ${fmtTime(st.timeSec)}</p></div>`;
+        <div class="wr-tr-hd"><span class="wr-tr-hd-medal">⏱️</span><div class="wr-tr-hd-txt"><p class="wr-tr-title">Lauf wird in die Bestenliste eingetragen …</p></div></div>
+        <div class="wr-tr-msg saving">${esc(st.myName || '')} · ${fmtTime(st.timeSec)}</div></div>`;
     }
     if (st.status === 'error') {
       return `<div class="kr-tr-box"><div class="wr-tr-kicker">Bestenliste</div>
-        <div class="wr-tr-medal">⚠️</div><p class="wr-tr-title">Speichern fehlgeschlagen</p>
-        <p class="wr-tr-msg err">${esc(st.error || 'Verbindungsproblem')}</p>
-        <div class="wr-tr-actions"><button type="button" class="pri" data-tr-act="retry">Erneut versuchen</button></div></div>`;
+        <div class="wr-tr-hd"><span class="wr-tr-hd-medal">⚠️</span><div class="wr-tr-hd-txt"><p class="wr-tr-title">Eintragen fehlgeschlagen</p></div></div>
+        <div class="wr-tr-msg err">${esc(st.error || 'Verbindungsproblem')} – deine Zeit wurde noch nicht eingetragen.</div>
+        <div class="wr-tr-actions" style="display:flex"><button type="button" class="pri" data-tr-act="retry">Erneut versuchen</button></div></div>`;
     }
     const rank = Number(st.rank) || 0;
     const inTop10 = rank >= 1 && rank <= 10;
     const medal = inTop10 ? medalFor(rank) : '🏁';
     const title = rank === 1 ? (st.isCourseRecord ? 'Neuer Streckenrekord!' : 'Platz 1 – Stark!') : inTop10 ? `Top 10 – Platz #${rank}!` : (rank > 10 ? `Rang #${rank} von ${st.totalEntries}` : 'Lauf gespeichert');
     const diffTxt = !inTop10 && st.topTenCutoffSec && Number.isFinite(st.topTenCutoffSec)
-      ? `<p class="wr-tr-hint">Nur noch ${Math.max(0.1, (st.timeSec - st.topTenCutoffSec)).toFixed(1)} Sek. schneller für die Top 10 (aktuell ${fmtTime(st.topTenCutoffSec)}). Als Gast/Spieler kannst du gleich deinen Namen unten anpassen!</p>`
-      : `<p class="wr-tr-hint">Dein Name steht in der ${courseLabel(st.course)}${st.mode === 'kids' ? ' (Kids)' : ''}-Bestenliste!</p>`;
+      ? `<p class="wr-tr-hint">Nur noch ${Math.max(0.1, (st.timeSec - st.topTenCutoffSec)).toFixed(1)} Sek. schneller für die Top 10.</p>`
+      : `<p class="wr-tr-hint">Dein Lauf ist bereits in der Bestenliste gespeichert. Hier änderst du nur deinen Anzeigenamen.</p>`;
     return `<div class="kr-tr-box">
       <div class="wr-tr-kicker">${esc(courseLabel(st.course))}${st.mode === 'kids' ? ' · Kids' : ''} · ${st.totalEntries || 0} Fahrer</div>
-      <div class="wr-tr-medal-wrap"><span class="wr-tr-medal">${medal}</span></div>
-      <p class="wr-tr-title">${esc(title)}</p>
-      <div class="wr-tr-name-big">${esc(st.myName || 'Fahrer')}</div>
-      <div class="wr-tr-time-big">Zeit ${fmtTime(st.timeSec)}${rank ? ` · Rang #${rank}` : ''}</div>
+      <div class="wr-tr-hd">
+        <span class="wr-tr-hd-medal">${medal}</span>
+        <div class="wr-tr-hd-txt"><p class="wr-tr-title">${esc(title)}</p></div>
+        <div class="wr-tr-hd-time">${fmtTime(st.timeSec)}${rank ? `<span class="rk">#${rank}</span>` : ''}</div>
+      </div>
       <div class="wr-tr-pills">
         ${inTop10 ? '<span class="wr-tr-pill gold">🏆 In der Top 10!</span>' : ''}
         ${st.isPersonalBest ? '<span class="wr-tr-pill">Neue Bestzeit</span>' : ''}
       </div>
+      ${diffTxt}
       <div class="wr-tr-body">
       ${trophyTopTenRowsHtml(st.topTen || [], st.myId || null, st.myName || '')}
-      ${diffTxt}
+      <div class="wr-tr-label">Dein Name in der Bestenliste</div>
       <div class="wr-tr-form">
-        <input type="text" class="wr-tr-name" maxlength="24" placeholder="Dein Name für die Top 10" value="${esc(st.myName || '')}" aria-label="Dein Name für die Bestenliste" />
+        <input type="text" class="wr-tr-name" maxlength="24" placeholder="Dein Name für die Bestenliste" value="${esc(st.myName || '')}" aria-label="Dein Name für die Bestenliste" />
         <button type="button" data-tr-act="save-name">Sichern</button>
       </div>
-      <div class="wr-tr-msg" data-tr-msg>${trophySavedNote ? 'Name in der Bestenliste aktualisiert ✓' : 'Tipp: Trag hier deinen richtigen Namen ein – er erscheint sofort in der Liste!'}</div>
-      <div class="wr-tr-actions">
+      <div class="wr-tr-msg ${msgClass}" data-tr-msg>${esc(msgText)}</div>
+      ${inKids ? '' : `<div class="wr-tr-actions">
         <button type="button" class="pri" data-tr-act="open-board">🏆 Bestenliste</button>
-        ${inKids ? '' : '<button type="button" data-tr-act="hide">Verbergen</button>'}
-      </div>
+        <button type="button" data-tr-act="hide">Verbergen</button>
+      </div>`}
       </div>
     </div>`;
   }
@@ -1076,7 +1139,9 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
     const slot = document.getElementById('krTrophySlot');
     if (!slot) return;
     if (trophyState.status === 'idle') { slot.innerHTML = ''; return; }
-    const sig = JSON.stringify(trophyState) + ':' + trophySavedNote;
+    const active = document.activeElement as HTMLElement | null;
+    if (active && slot.contains(active) && active.classList.contains('wr-tr-name')) return;
+    const sig = JSON.stringify(trophyState);
     if (slot.dataset.sig === sig) return;
     slot.dataset.sig = sig;
     slot.innerHTML = buildTrophyInnerHtml(true);
@@ -1093,7 +1158,8 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
       && !(window.__wrAuthGate && window.__wrAuthGate.isOpen())
       && !(trophyState.status !== 'loading' && trophyDismissedFor === (trophyState.key || ''));
     if (!show) { trophyCard.classList.remove('on'); return; }
-    const sig = JSON.stringify(trophyState) + ':' + trophySavedNote + ':desktop';
+    if (document.activeElement && trophyCard.contains(document.activeElement) && document.activeElement.classList.contains('wr-tr-name')) { trophyCard.classList.add('on'); return; }
+    const sig = JSON.stringify(trophyState) + ':desktop';
     if (sig !== trophyRenderSig) {
       trophyRenderSig = sig;
       trophyCard.innerHTML = `<div class="wr-tr-head"><span class="wr-tr-kicker">🏆 Bestenliste Live</span><button type="button" class="wr-tr-x" data-tr-act="hide" aria-label="Schließen">×</button></div>` + buildTrophyInnerHtml(false);
@@ -1150,6 +1216,82 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
     trophyCard.style.bottom = 'auto';
   }
 
+  function stMsgClass(): string {
+    const k = trophyMsgState.kind;
+    return k === 'ok' ? 'ok' : k === 'err' ? 'err' : k === 'saving' ? 'saving' : '';
+  }
+
+  function setTrophyMsg(kind: string, text: string) {
+    if (trBtnResetTimer) { clearTimeout(trBtnResetTimer); trBtnResetTimer = null; }
+    trophyMsgState = { kind, text };
+    const cls = stMsgClass();
+    for (const el of Array.from(document.querySelectorAll('[data-tr-msg]')) as HTMLElement[]) {
+      el.className = 'wr-tr-msg' + (cls ? ' ' + cls : '');
+      el.textContent = kind === 'idle' ? 'Ändere oben deinen Namen und tippe auf Sichern – er erscheint sofort in der Liste.' : text;
+    }
+    for (const b of Array.from(document.querySelectorAll('[data-tr-act="save-name"]')) as HTMLButtonElement[]) {
+      b.disabled = kind === 'saving';
+      b.classList.toggle('saved-btn', kind === 'ok');
+      b.textContent = kind === 'saving' ? 'Speichert …' : kind === 'ok' ? 'Gespeichert ✓' : 'Sichern';
+      if (kind === 'ok') {
+        trBtnResetTimer = setTimeout(() => {
+          trBtnResetTimer = null;
+          for (const b2 of Array.from(document.querySelectorAll('[data-tr-act="save-name"]')) as HTMLButtonElement[]) {
+            if (!b2.disabled) { b2.textContent = 'Sichern'; b2.classList.remove('saved-btn'); }
+          }
+        }, 2600);
+      }
+    }
+  }
+
+  function flashOwnTrophyRow() {
+    for (const r of Array.from(document.querySelectorAll('.wr-tr-row.me'))) {
+      r.classList.remove('just-saved');
+      void (r as HTMLElement).offsetWidth;
+      r.classList.add('just-saved');
+    }
+    window.setTimeout(() => {
+      for (const r of Array.from(document.querySelectorAll('.wr-tr-row.me.just-saved'))) r.classList.remove('just-saved');
+    }, 2400);
+  }
+
+  async function triggerTrophySave(rootEl: HTMLElement) {
+    if (trophyMsgState.kind === 'saving') return;
+    const box = rootEl === trophyCard ? trophyCard : (document.getElementById('krTrophySlot') as HTMLElement);
+    const inp = box && (box.querySelector('.wr-tr-name') as HTMLInputElement);
+    if (!inp) return;
+    const val = (inp.value || '').trim();
+    if (!val) {
+      setTrophyMsg('err', 'Bitte gib zuerst einen Namen ein (mindestens 1 Zeichen).');
+      inp.classList.add('tr-invalid');
+      try { inp.focus(); } catch {}
+      return;
+    }
+    inp.classList.remove('tr-invalid');
+    try { inp.blur(); } catch {}
+    if (val === trophyState.myName) {
+      setTrophyMsg('ok', `✓ Gespeichert: „${val}“ steht bereits in der Bestenliste${trophyState.rank ? ` (Platz #${trophyState.rank})` : ''}.`);
+      flashOwnTrophyRow();
+      try { rally.ui.toast('Name in Bestenliste gespeichert ✓', 2800); } catch {}
+      return;
+    }
+    inp.disabled = true;
+    setTrophyMsg('saving', `„${val}“ wird in der Bestenliste gespeichert …`);
+    try {
+      await saveTrophyName(val);
+      for (const i2 of Array.from(box.querySelectorAll('.wr-tr-name')) as HTMLInputElement[]) { i2.disabled = false; i2.value = val; }
+      setTrophyMsg('ok', `✓ Gespeichert: „${val}“ steht jetzt in der Bestenliste${trophyState.rank ? ` auf Platz #${trophyState.rank}` : ''}!`);
+      flashOwnTrophyRow();
+      try { rally.ui.toast(`Name „${val}“ in Bestenliste gespeichert ✓`, 3200); } catch {}
+    } catch (e: any) {
+      const msg = (e && e.message) ? String(e.message).slice(0, 90) : 'Verbindungsproblem';
+      inp.disabled = false;
+      if (document.activeElement !== inp) inp.value = val;
+      setTrophyMsg('err', `Nicht gespeichert (${msg}). Bitte erneut auf Sichern tippen.`);
+      try { rally.ui.toast('Speichern fehlgeschlagen – bitte erneut versuchen', 3600); } catch {}
+    }
+  }
+
   function handleTrophyClick(ev: Event, rootEl: HTMLElement) {
     const t = (ev.target as HTMLElement).closest('[data-tr-act]') as HTMLElement;
     if (!t) return;
@@ -1164,14 +1306,37 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
     } else if (act === 'retry') {
       doTrophySubmit(trophyLastPayload, true);
     } else if (act === 'save-name') {
-      const box = rootEl === trophyCard ? trophyCard : (document.getElementById('krTrophySlot') as HTMLElement);
-      const inp = box && (box.querySelector('.wr-tr-name') as HTMLInputElement);
-      const val = (inp && inp.value || '').trim();
-      if (!val) return;
-      saveTrophyName(val);
+      triggerTrophySave(rootEl);
     }
   }
   trophyCard.addEventListener('click', (ev) => handleTrophyClick(ev, trophyCard));
+  const onTrInput = (ev: Event) => {
+    const t = ev.target as HTMLElement;
+    if (!t || !t.classList || !t.classList.contains('wr-tr-name')) return;
+    t.classList.remove('tr-invalid');
+    if (trophyMsgState.kind === 'ok' || trophyMsgState.kind === 'err') {
+      trophyMsgState = { kind: 'idle', text: '' };
+      for (const el of Array.from(document.querySelectorAll('[data-tr-msg]')) as HTMLElement[]) {
+        el.className = 'wr-tr-msg';
+        el.textContent = 'Tippe auf Sichern, um diesen Namen in der Bestenliste zu speichern.';
+      }
+      for (const b of Array.from(document.querySelectorAll('[data-tr-act="save-name"]')) as HTMLButtonElement[]) {
+        b.textContent = 'Sichern'; b.classList.remove('saved-btn');
+      }
+    }
+  };
+  const onTrKeydown = (ev: KeyboardEvent) => {
+    const t = ev.target as HTMLElement;
+    if (!t || !t.classList || !t.classList.contains('wr-tr-name') || ev.key !== 'Enter') return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    const root = t.closest('#wrTrophyCard') ? trophyCard : (document.getElementById('krTrophySlot') as HTMLElement);
+    if (root) triggerTrophySave(root as HTMLElement);
+  };
+  trophyCard.addEventListener('input', onTrInput);
+  trophyCard.addEventListener('keydown', onTrKeydown);
+  document.addEventListener('input', onTrInput);
+  document.addEventListener('keydown', onTrKeydown);
   document.addEventListener('click', (ev) => {
     const slot = document.getElementById('krTrophySlot');
     if (slot && slot.contains(ev.target as Node)) handleTrophyClick(ev, slot);
@@ -1197,7 +1362,7 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
       if (Date.now() - prev < 60000) return null;
     }
     lastSubmitByKey.set(dedupeKey, Date.now());
-    trophySavedNote = false;
+    trophyMsgState = { kind: 'idle', text: '' };
     const key = `${dedupeKey}:${Date.now()}`;
     trophyState = {
       status: 'loading',
@@ -1257,7 +1422,6 @@ body.wr-touch-ui .rlyBtn kbd{display:none}
     const ctx = { course: trophyState.course, reverse: trophyState.reverse ? '1' : '0', mode: trophyState.mode || 'classic' };
     const d = await api('/api/me', { method: 'PATCH', body: { displayName, context: ctx } });
     saveSession(d.token || token, d.user);
-    trophySavedNote = true;
     if (d.contextBoard) {
       const cb = d.contextBoard;
       trophyState = {
