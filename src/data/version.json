@@ -1,6 +1,14 @@
 {
-  "version": "1.15.0",
+  "version": "1.15.1",
   "history": [
+    {
+      "version": "1.15.1",
+      "date": "2027-01-02",
+      "title": "Bestenlisten-Name-Sichern auf dem Ergebnisbildschirm ueberarbeitet: deutlicher gruener Sic",
+      "changes": [
+        "Bestenlisten-Name-Sichern auf dem Ergebnisbildschirm ueberarbeitet: deutlicher gruener Sichern-Knopf, sofortige Erfolgsanzeige mit gruenem Banner und pulsierender eigener Zeile, klare Fehlermeldung bei Netzwerkfehler mit erhaltenem Text und erneuter Speicher-Moeglichkeit, keine Ueberlappung der Liste mehr, Enter zum Speichern und Schliessen der Bildschirmtastatur beim Tippen"
+      ]
+    },
     {
       "version": "1.15.0",
       "date": "2027-01-02",
